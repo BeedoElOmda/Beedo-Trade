@@ -1,0 +1,3 @@
+{"watchlist": ["COMI", "TMGH", "SWDY", "ETEL", "EAST", "EGAL", "ABUK", "FWRY"], "cash": 50000, "risk_pct": 2, "theme": "dark", "lang": "en",
+ "alerts": [], "portfolio": [{"symbol": "COMI", "qty": 300, "price": 72.5}, {"symbol": "TMGH", "qty": 500, "price": 48.0}, {"symbol": "SWDY", "qty": 400, "price": 61.2}],
+ "signals": {}, "ma": [5, 9, 18], "steps_off": [], "level": "intermediate"}

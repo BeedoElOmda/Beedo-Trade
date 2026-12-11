@@ -10,12 +10,17 @@ on:
       tag:
         description: "Release tag to attach the installer to (e.g. v1.5.0). Leave empty to only build."
         required: false
+      shots:
+        description: "Only take the design review screenshots (no installer)."
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # needed to attach files to a release
 
 jobs:
   windows:
+    if: ${{ !inputs.shots }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,3 +76,36 @@ jobs:
           for f in app/dist/*.exe app/dist/*.zip; do
             gh release upload "$TAG" "$f" || echo "$(basename "$f") is already attached to $TAG; kept it."
           done
+
+  # Design review: the app's own screens in Chromium (developer mode), before and after a proposed design.
+  design-shots:
+    if: ${{ inputs.shots }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the app in developer mode
+        working-directory: app
+        run: |
+          mkdir -p "$RUNNER_TEMP/appdata/BeedoTrade"
+          cp packaging/design/settings.json "$RUNNER_TEMP/appdata/BeedoTrade/settings.json"
+          uv sync
+          APPDATA="$RUNNER_TEMP/appdata" nohup uv run python -m beedo_app.main --serve > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/index.html > /dev/null && break; sleep 2; done
+      - name: Take the screenshots
+        working-directory: app/packaging/design
+        run: |
+          npm init -y > /dev/null && npm i playwright@1 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          node shots.mjs http://127.0.0.1:8765 shots/before
+          if [ -f proposal.css ]; then node shots.mjs http://127.0.0.1:8765 shots/after proposal.css $( [ -f proposal.js ] && echo proposal.js ); fi
+          cp "$RUNNER_TEMP/serve.log" shots/ || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-shots
+          path: app/packaging/design/shots
