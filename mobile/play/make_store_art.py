@@ -9,7 +9,7 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
 from make_icons import full_bleed  # noqa: E402  (the same square icon Android uses)
 
-STOPS = [(0.0, (0x3F, 0x70, 0xE6)), (0.55, (0x1D, 0x45, 0xA7)), (1.0, (0x10, 0x9E, 0xA5))]  # the icon's gradient
+STOPS = [(0.0, (0x15, 0x17, 0x1A)), (0.6, (0x1C, 0x1F, 0x23)), (1.0, (0x3B, 0x2A, 0x6B))]  # the 3.0 graphite theme with its violet accent
 
 
 def colour(t):
@@ -44,7 +44,7 @@ def feature_graphic(icon):
     d.text((390, 150), "Mo'ashir Trade", font=font(78, True), fill="white")
     d.text((394, 255), "EGX stock analysis with", font=font(34), fill=(235, 242, 255))
     d.text((394, 300), "technical and fundamental analysis", font=font(34), fill=(235, 242, 255))
-    d.text((394, 362), "Signals · Watchlist · Alerts · Gold & Silver", font=font(26), fill=(205, 225, 250))
+    d.text((394, 362), "Signals · Watchlist · Alerts · Gold & Silver", font=font(26), fill=(0xC4, 0xB5, 0xFD))
     return img
 
 
