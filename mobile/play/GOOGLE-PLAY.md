@@ -159,7 +159,7 @@ To redo the icon and banner after changing `app/packaging/icon.png`: `python mob
 - Native libraries aligned for 16 KB memory pages.
 - No trial or unlock code in the Android app (Google Play's payments policy doesn't allow unlocking features with codes sold outside Play).
 - Permissions: Internet, notifications, the ones WorkManager adds for the daily alert check, and the advertising ID that Google's ad library adds (from 2.3.3).
-- Ads: one AdMob banner at the top, outside the page, with the consent message for the EEA, UK and Switzerland. Built with your `ADMOB_APP_ID` and `ADMOB_BANNER_ID` variables, or Google's test IDs while they are empty.
+- Ads: one AdMob banner at the top, outside the page, with the consent message for the EEA, UK and Switzerland. Built with Mo'ashir Trade's own AdMob app and banner IDs; the debug test APK always shows Google's test ads.
 - No Android file on GitHub releases: the `.aab` is only a 7-day build artifact (from 2.3.3).
 
 ## 6. Test, then publish

@@ -19,10 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_PLAY_KEY: ${{ secrets.PLAY_UPLOAD_KEYSTORE != '' }}  # your Google Play upload key (mobile/play/make_upload_key.py)
-      # Your AdMob app and banner IDs (GitHub: Settings > Secrets and variables > Actions > Variables). When they are not
-      # set, Google's sample IDs are used, which only ever show test ads. See mobile/play/ADS.md.
-      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-3940256099942544~3347511713' }}
-      ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID || 'ca-app-pub-3940256099942544/9214589741' }}
+      # Mo'ashir Trade's AdMob app and top banner (these IDs ship inside the app, so they are not secrets). The GitHub
+      # variables ADMOB_APP_ID and ADMOB_BANNER_ID override them. The test APK is a debug build, and debug builds always
+      # ask for Google's test ads (AdBanner.java); only the Play bundle shows real ads. See mobile/play/ADS.md.
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-9892407897847325~2032359161' }}
+      ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID || 'ca-app-pub-9892407897847325/5396889101' }}
     steps:  # build only; the test job below attaches the APK once it starts cleanly
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,10 +57,10 @@ jobs:
           M=build/beedotrade/android/gradle/app/src/main/AndroidManifest.xml
           sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application|' "$M"
           grep -n "POST_NOTIFICATIONS" "$M"
-          # The small ad banner (android/AdBanner.java): your AdMob app ID and banner unit, or Google's test IDs
+          # The small ad banner (android/AdBanner.java): the AdMob app ID and banner unit
           sed -i "s|</application>|    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\" />\n        <meta-data android:name=\"io.github.beedoelomda.beedotrade.AD_UNIT_ID\" android:value=\"$ADMOB_BANNER_ID\" />\n    </application>|" "$M"
           grep -n "APPLICATION_ID\|AD_UNIT_ID" "$M"
-          case "$ADMOB_APP_ID" in ca-app-pub-3940256099942544*) echo "::warning title=Test ads::This build uses Google's test ad IDs. Set the ADMOB_APP_ID and ADMOB_BANNER_ID variables before you upload to Google Play (mobile/play/ADS.md).";; esac
+          case "$ADMOB_APP_ID" in ca-app-pub-3940256099942544*) echo "::warning title=Test ads::This build uses Google's test ad IDs. Set ADMOB_APP_ID and ADMOB_BANNER_ID to your own IDs before you upload to Google Play (mobile/play/ADS.md).";; esac
           briefcase build android --no-input
           briefcase package android -p debug-apk --no-input
           mkdir -p ../out && cp dist/*.apk "../out/Moashir-Trade-${VERSION}-android.apk"

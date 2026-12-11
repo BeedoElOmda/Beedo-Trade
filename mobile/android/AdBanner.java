@@ -23,7 +23,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * One small AdMob banner at the very top of the screen, above the app's own header, so it never covers the charts,
  * the tables or the tab bar at the bottom. The ad unit comes from the manifest (io.github.beedoelomda.beedotrade.AD_UNIT_ID),
- * which the build fills in from the GitHub variable ADMOB_BANNER_ID, or with Google's test unit when that is empty.
+ * which the build fills in with Mo'ashir Trade's banner. A debuggable build (the test APK) always uses Google's test
+ * unit instead, so testing never requests live ads; only the Play bundle, a release build, shows real ads.
  * Users in the EEA, the UK and Switzerland are asked for consent first (Google's User Messaging Platform).
  * Copied into the Briefcase Android project by .github/workflows/build-android.yml.
  */
@@ -91,6 +92,9 @@ public class AdBanner {
     private static String unitId(Activity activity) {
         try {
             ApplicationInfo info = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), PackageManager.GET_META_DATA);
+            if ((info.flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+                return TEST_UNIT;  // debug and test builds: Google's test ads only
+            }
             Bundle meta = info.metaData;
             String id = meta == null ? null : meta.getString("io.github.beedoelomda.beedotrade.AD_UNIT_ID");
             return id == null || id.isEmpty() ? TEST_UNIT : id;

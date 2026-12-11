@@ -2,30 +2,30 @@
 
 The Google Play app shows one small AdMob banner at the very top of the screen, above the app's own header. It never covers the charts, the tables or the tab bar. The Windows and Mac apps have no ads.
 
-Until you set your own AdMob IDs, every build uses **Google's sample IDs**, which only ever show test ads and earn nothing. The build prints a "Test ads" warning while that is the case. Don't upload a bundle with test IDs to the production track.
+The build already uses Mo'ashir Trade's own AdMob IDs:
 
-## 1. Create the AdMob app (once)
+| | ID |
+|---|---|
+| App ID | `ca-app-pub-9892407897847325~2032359161` |
+| Top banner ad unit | `ca-app-pub-9892407897847325/5396889101` |
+
+The Google Play bundle (a release build) shows real ads from this unit. The test APK is a debug build, and debug builds always ask for **Google's test ads**, so testing in the emulator or on your phone never requests live ads.
+
+## 1. AdMob setup (once)
+
+The app and the banner unit above are already created. What's left in AdMob:
 
 1. Sign in at [admob.google.com](https://admob.google.com) with the Google account you want to be paid on, and finish the payment and tax details.
-2. **Apps › Add app › Android**. If the app is already on Google Play choose **Yes** and search for Mo'ashir Trade; otherwise choose **No** and link it to the Play listing later.
-3. Copy the **App ID**. It looks like `ca-app-pub-1234567890123456~1234567890` (with a `~`).
-4. **Ad units › Add ad unit › Banner**, name it "Top banner". Copy the **ad unit ID**. It looks like `ca-app-pub-1234567890123456/1234567890` (with a `/`).
-5. **Privacy & messaging › European regulations**: create a GDPR consent message for the app and publish it. The app shows it to users in the EEA, the UK and Switzerland before any ad (Google's User Messaging Platform is built in).
+2. Once the app is live on Google Play, link it: **Apps › Mo'ashir Trade › App settings › Add store**.
+3. **Privacy & messaging › European regulations**: create a GDPR consent message for the app and publish it. The app shows it to users in the EEA, the UK and Switzerland before any ad (Google's User Messaging Platform is built in).
 
-## 2. Give the IDs to GitHub (once)
+## 2. Changing the IDs (only if you ever need to)
 
-On GitHub: **Settings › Secrets and variables › Actions › Variables › New repository variable**. These are variables, not secrets: AdMob IDs are not passwords.
-
-| Name | Value | Placeholder used until you set it |
-|---|---|---|
-| `ADMOB_APP_ID` | Your App ID (with `~`) | `ca-app-pub-3940256099942544~3347511713` (Google's sample app) |
-| `ADMOB_BANNER_ID` | Your banner ad unit ID (with `/`) | `ca-app-pub-3940256099942544/9214589741` (Google's sample adaptive banner) |
-
-The next build puts them into the app (`.github/workflows/build-android.yml`, step "Build the APK").
+The IDs live in `.github/workflows/build-android.yml` (the `ADMOB_APP_ID` and `ADMOB_BANNER_ID` lines). To use other IDs without editing it, add GitHub repository variables with those names (**Settings › Secrets and variables › Actions › Variables**); they take priority. These are not secrets: AdMob IDs ship inside the app.
 
 ## 3. While you test
 
-- Keep testing on your own phone with the sample IDs, or add your phone as a **test device** in AdMob (Settings › Test devices). Never tap your own live ads: AdMob can close the account for invalid clicks.
+- The test APK always shows test ads. On a phone with the Play version installed, add the phone as a **test device** in AdMob (Settings › Test devices) before you open the app. Never tap your own live ads: AdMob can close the account for invalid clicks.
 - Ads can take a few hours to start after a new ad unit is created. An empty strip at the top means no ad was available, not an error.
 
 ## 4. Optional: app-ads.txt
