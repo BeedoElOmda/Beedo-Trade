@@ -112,9 +112,14 @@ function showError(e, symbol) {
   box.innerHTML = `<b>Couldn't analyse ${esc(symbol || "this stock")}</b>${esc(e)}<div class="tiny" style="margin-top:6px">${tips}</div>`;
   box.classList.remove("hidden");
 }
-async function analyse(symbol) {
+async function analyse(symbol, quiet = false) {
   symbol = (symbol || "").trim().toUpperCase();
   if (!symbol) return;
+  if (quiet) {  // automatic update: keep the result on screen and swap it only for good new data
+    const d = await api("analyze", symbol);
+    if (d && !d.error && !d.cancelled && current && current.symbol === symbol && $("#page-analyze").classList.contains("active")) { keepOffline(d); render(d); }
+    return;
+  }
   go("analyze");
   $("#symbol").value = symbol;
   $("#error").classList.add("hidden");
@@ -478,7 +483,7 @@ $("#scanBtn").addEventListener("click", async () => {
   try {
     const rows = await api("scan", settings.watchlist);
     rows.sort((a, b) => (b.score ?? -99) - (a.score ?? -99) || (b.quality_score ?? -1) - (a.quality_score ?? -1));
-    fillTable("#wTable", rows);
+    fillTable("#wTable", rows); scanAt = Date.now();
   } finally { btn.disabled = false; btn.textContent = "Scan all"; }
 });
 const ratio = (v) => (v == null ? "–" : fmt(v, 2));
@@ -494,6 +499,7 @@ function resultRow(r) {
 }
 // Tables keep their rows so a header click can re-sort them; missing values always sort last
 const tableRows = {};
+let scanAt = 0;  // when the watchlist was last scanned (Home reuses a scan for 15 minutes)
 const ROW_FN = {};  // tables with their own columns (2.3: dividends, plan)
 function fillTable(id, rows) { tableRows[id] = rows; $(`${id} tbody`).innerHTML = rows.map(ROW_FN[id] || resultRow).join(""); }
 $$("th[data-sort]").forEach((th) => th.addEventListener("click", () => {
@@ -611,7 +617,7 @@ async function homeWatchlist() {
   if (!list.length) return homeCard(title,
     `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة"))}`);
   // this session's scan when there is one; otherwise a fresh check of the first 12 stocks
-  let rows = (tableRows["#wTable"] || []).filter((r) => list.includes(r.symbol));
+  let rows = Date.now() - scanAt < 15 * 60 * 1000 ? (tableRows["#wTable"] || []).filter((r) => list.includes(r.symbol)) : [];
   if (!rows.length) rows = ((await api("scan", list.slice(0, 12))) || []).filter((r) => !r.error);
   const sig = settings.signals || {}, rungOf = (s) => { const r = rows.find((x) => x.symbol === s); return r ? r.rung : sig[s]; };
   const buys = list.filter((s) => rungOf(s) >= 2), sells = list.filter((s) => rungOf(s) <= -2);
@@ -747,6 +753,8 @@ document.addEventListener("click", (e) => {
   $("#langBtn").textContent = settings.lang === "ar" ? "English" : "العربية";
   applyTheme(h.get("theme") || settings.theme); drawChips(); drawAlerts(); fillRunSettings(); drawRules();
   checkUpdate(false);
+  $("#autoUpdate").checked = settings.auto_update !== false; autoStamp();
+  if (!h.has("noalerts")) setInterval(autoRefresh, 60 * 1000);
   if (!h.has("noalerts")) { checkAlerts(false); setInterval(() => checkAlerts(false), 15 * 60 * 1000); }
   if (h.get("a")) analyse(h.get("a")).then(() => { if (h.has("weekly")) $('#tf [data-tf="w"]').click(); if (h.has("bt")) $("#btBtn").click(); if (h.has("tm")) $("#tmBtn").click(); });
   else if (h.get("p")) { go(h.get("p")); if (h.has("scan")) $("#scanBtn").click(); if (h.has("run")) $("#runScreener").click(); }
@@ -1216,3 +1224,45 @@ $("#setApply").addEventListener("click", async () => {
   } catch (e) { return toast(String(e)); }
   toast("Settings applied"); setTimeout(() => location.reload(), 800);
 });
+
+/* ---------- 3.0: automatic price updates ----------
+   Every 15 minutes while the EGX trades (Sunday to Thursday, 10:00 to 15:00 Cairo time, as TradingView's prices are
+   15 minutes delayed), the page in view fetches its prices again. Gold and silver trade around the clock on weekdays,
+   so the Gold & Silver page also updates outside EGX hours. Gold funds are read at most every 6 hours on the device. */
+const AUTO_MS = 15 * 60 * 1000;
+let autoAt = Date.now(), autoBusy = false;
+function cairoClock(now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" })
+    .formatToParts(now).map((x) => [x.type, x.value]));
+  return { day: p.weekday, min: Number(p.hour) * 60 + Number(p.minute) };
+}
+function egxOpen(now) { const c = cairoClock(now); return ["Sun", "Mon", "Tue", "Wed", "Thu"].includes(c.day) && c.min >= 600 && c.min <= 900; }
+function metalsOpen(now) { return !["Sat", "Sun"].includes(cairoClock(now).day); }
+function autoStamp() {
+  const el = $("#autoStamp"); if (!el) return;
+  if (settings.auto_update === false) { el.textContent = L("Automatic updates off", "التحديث التلقائي متوقف"); return; }
+  const t = new Intl.DateTimeFormat(AR_UI() ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(autoAt));
+  el.textContent = egxOpen() ? L(`Prices updated ${t}`, `آخر تحديث للأسعار ${t}`) : L("Market closed: prices update when it opens", "السوق مغلق: تُحدَّث الأسعار عند الفتح");
+}
+async function autoRefresh(force = false) {
+  if (settings.auto_update === false || autoBusy || document.hidden) return autoStamp();
+  if (!force && Date.now() - autoAt < AUTO_MS) return autoStamp();
+  const page = ($(".page.active") || {}).id || "", stocks = egxOpen();
+  autoBusy = true;
+  try {
+    if (page === "page-metals") { if (metalsOpen()) await loadMetals(); await loadGoldFunds(false); }
+    else if (stocks) {
+      if (page === "page-home") await renderHome();
+      else if (page === "page-portfolio") await loadPortfolio();
+      else if (page === "page-analyze" && current && current.symbol && !String(current.source || "").startsWith("CSV")) await analyse(current.symbol, true);
+      else if (page === "page-watchlist" && scanAt && settings.watchlist.length) {
+        const rows = await api("scan", settings.watchlist);
+        if (Array.isArray(rows)) { rows.sort((a, b) => (b.score ?? -99) - (a.score ?? -99) || (b.quality_score ?? -1) - (a.quality_score ?? -1)); fillTable("#wTable", rows); scanAt = Date.now(); }
+      }
+    }
+    if (metalsOpen()) api("fx").then((f) => { if (f && !f.error) { $("#fxRate").textContent = fmt(f.usd_egp); $("#fxChg").innerHTML = `${signed(f.usd_egp_change)} · ${esc(f.fx_date)}`; } });
+  } catch (e) { /* a failed update keeps the last prices on screen */ }
+  finally { autoAt = Date.now(); autoBusy = false; autoStamp(); }
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) autoRefresh(); });
+$("#autoUpdate").addEventListener("change", (e) => { save({ auto_update: e.target.checked }); settings.auto_update = e.target.checked; autoStamp(); });

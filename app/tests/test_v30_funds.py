@@ -99,3 +99,11 @@ def test_fundamentals_are_step_13():
     rep["quality"] = {"label": "Not enough data", "level": None, "score": None}
     ev = engine.evaluate(rep)
     assert ev["steps"][-1]["reading"].startswith("Not rated") and ev["score"] == base["score"]
+
+
+def test_prices_update_automatically():
+    web = Path(__file__).resolve().parents[1] / "beedo_app" / "web"
+    js, html, ar = [(web / n).read_text(encoding="utf-8") for n in ("app.js", "index.html", "i18n.js")]
+    assert 'id="autoUpdate"' in html and 'id="autoStamp"' in html
+    assert "setInterval(autoRefresh" in js and "AUTO_MS = 15 * 60 * 1000" in js
+    assert '"Update prices automatically"' in ar

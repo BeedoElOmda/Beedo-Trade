@@ -239,7 +239,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
   .brand { margin-inline-end: auto; padding: 0; } .brand .logo { width: 32px; height: 32px; border-radius: 9px; box-shadow: none; }
   .brand-sub, .ver { display: none; } .brand-name { font-size: 16px; color: #fff; }
   .sidebar-foot { flex-direction: row; align-items: center; margin: 0; padding: 0; gap: 6px; }
-  #fxBox, #guideBtn, #version { display: none !important; }  /* the dollar rate is on Gold & Silver; no PDF viewer here */
+  #fxBox, #guideBtn, #version, #autoStamp { display: none !important; }  /* the dollar rate is on Gold & Silver; no PDF viewer here */
   .sidebar-foot button { border-radius: 999px; padding: 6px 12px; color: #fff; background: rgba(255, 255, 255, .16);
     border-color: rgba(255, 255, 255, .28); }
   /* light theme on a phone: a light header with the violet line, so the whole screen follows the theme */

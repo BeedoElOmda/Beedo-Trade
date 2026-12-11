@@ -7,6 +7,7 @@ Text for the GitHub release v3.0.0 (Windows and Mac). The Google Play release no
 **Mo'ashir Trade 3.0: your dashboard, your budget, your rules.**
 
 - **Technical and fundamental analysis:** the company's fundamentals (valuation, profitability, debt, growth and dividend, from its reported figures) are now indicator 13 of the checklist. A Strong company adds +1 to the score and a Weak one -1; untick it like any other indicator.
+- **Automatic updates:** prices update by themselves every 15 minutes while the EGX is open, on the page you are viewing; gold and silver also on weekdays outside EGX hours. You can switch this off on the About page.
 - **New look:** the graphite and violet theme and icon. Buttons, ticks, links, the menu highlight and switches are violet, links are readable on the dark theme, gold fund names are gold, and the light theme now covers the side menu.
 - **Home dashboard by level:** the app opens on Home. Pick Rookie, Intermediate, Advanced or Professional, and Home shows the cards that fit: first steps and short lessons for a Rookie; market health, the next rate decisions and shortcuts for higher levels. Every level shows a Watchlist card beside Portfolio, with your buy and sell signals. Finished steps stay active, as "Rebuild watchlist" and the like.
 - **Budget and how to invest:** on the Portfolio page, enter your income, spending and savings. The app keeps an emergency fund first, shows what is free to invest now and each month, splits it across stocks, gold and deposits by your risk profile, and lists the steps.
@@ -28,6 +29,7 @@ Not investment advice. Mo'ashir Trade never places orders.
 **مؤشر تريد 3.0: لوحتك، وميزانيتك، وقواعدك.**
 
 - **التحليل الفني والأساسي:** أساسيات الشركة (التقييم والربحية والديون والنمو والتوزيعات) أصبحت المؤشر 13 في قائمة التحقق: الشركة القوية تضيف +1 إلى النقاط والضعيفة -1.
+- **التحديث التلقائي:** تتحدث الأسعار وحدها كل 15 دقيقة أثناء فتح البورصة، في الصفحة التي تعرضها، والذهب والفضة أيضًا في أيام الأسبوع خارج ساعات البورصة. يمكنك إيقافه من صفحة حول البرنامج.
 - **مظهر جديد** بالرمادي الداكن والبنفسجي في كل مكان: الأزرار وعلامات الاختيار والروابط، مع أيقونة جديدة، وأسماء صناديق الذهب بالذهبي، والمظهر الفاتح يشمل القائمة الجانبية.
 - **لوحة رئيسية حسب مستواك:** مبتدئ أو متوسط أو متقدم أو محترف، مع بطاقة قائمة المتابعة بجانب المحفظة.
 - **الميزانية وكيف تستثمر:** صندوق طوارئ أولًا، ثم ما يمكنك استثماره الآن وكل شهر، وتوزيعه بين الأسهم والذهب والودائع حسب ملف المخاطرة.

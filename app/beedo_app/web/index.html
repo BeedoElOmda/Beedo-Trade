@@ -30,6 +30,7 @@
       <button id="guideBtn" class="ghost small" title="Open the Mo'ashir Trade user guide">User guide</button>
       <button id="themeBtn" class="ghost small" title="Switch theme: dark, light or follow Windows / macOS">Theme</button>
       <button id="langBtn" class="ghost small" title="Switch language / تغيير اللغة">العربية</button>
+      <div class="muted tiny" id="autoStamp"></div>
       <div class="muted tiny" id="version"></div>
     </div>
   </aside>
@@ -416,6 +417,7 @@
               <li><b>Tailored to you:</b> What to do follows your risk profile once you answer My trading rules.</li>
               <li><b>Safer portfolio:</b> codes are checked, the same stock is kept once, and your data stays in a small database on this device.</li>
               <li><b>New look:</b> the graphite and violet theme and icon.</li>
+              <li><b>Automatic updates:</b> prices update by themselves every 15 minutes while the market is open.</li>
             </ul>
           </div>
           <div class="card span3">
@@ -430,7 +432,11 @@
               <li>Indicators: moving averages you choose (default 5 / 9 / 18), MACD 12 / 26 / 9, RSI 14 (Wilder), swing highs and lows, support and resistance, 20-day volume average, reversal candles and gaps.</li>
               <li>Chart and pattern indicators 10 and 11 are judged on the chart: the swing points are marked for you.</li>
               <li>Company fundamentals: TradingView's market data (last 12 months of reported results), rated with standard rules and compared with similar companies. Smaller companies often have too few reported figures to rate.</li>
+              <li>Gold, silver and the US dollar: Yahoo Finance's international prices, converted at the official USD/EGP rate.</li>
+              <li>Gold funds: each fund's latest unit price from SNDUK's public fund-price page, read at most every 6 hours (fund prices change once a day).</li>
             </ul>
+            <label class="check-line"><input type="checkbox" id="autoUpdate" checked> Update prices automatically</label>
+            <p class="muted tiny">Every 15 minutes while the EGX is open (Sunday to Thursday, 10:00 to 15:00 Cairo time), on the page you are viewing. Gold and silver also update on weekdays outside these hours.</p>
           </div>
           <div class="card span3">
             <h3>Important</h3>

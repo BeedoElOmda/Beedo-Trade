@@ -110,6 +110,7 @@ const welcome = [
   callout('warn', 'Not investment advice', 'Mo\'ashir Trade is a learning and decision-support tool. It never places orders, and free price data can be delayed. Always check the live price and the day\u2019s EGX disclosures before trading.'),
   h2('What\u2019s new in 3.0'),
   bullet([b('Technical and fundamental analysis: '), run('the company\u2019s fundamentals are now indicator 13 of the checklist. A Strong company adds +1 to the score and a Weak one -1 (section 4.4).')]),
+  bullet([b('Automatic updates: '), run('prices update by themselves every 15 minutes while the EGX is open (Sunday to Thursday, 10:00 to 15:00 Cairo time), on the page you are viewing. Gold and silver also update on weekdays outside these hours. The side menu shows when prices were last updated, and you can switch this off on the About page.')]),
   bullet([b('New look: '), run('the graphite and violet theme and icon. Buttons, ticks, links, the selected menu item and switches are violet, links are easy to read on the dark theme, gold fund names are gold, and the light theme now covers the side menu too.')]),
   bullet([b('Home: '), run('a dashboard that changes with your level, with a Watchlist card beside Portfolio. See "Home: your dashboard and level" below.')]),
   bullet([b('Budget and how to invest: '), run('enter your income, spending and savings to see your emergency fund, what is free to invest and a split by your risk profile (section 8.10).')]),
