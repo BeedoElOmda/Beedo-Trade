@@ -1,16 +1,20 @@
 :root, [data-theme="dark"] {
-  --bg: #0B1220; --panel: #111A2E; --panel-2: #16213A; --line: #22304D; --text: #E6ECF7; --muted: #8A9BBA;
-  --accent: #3B82F6; --accent-2: #60A5FA; --focus: #93C5FD;
-  --r3: #16A34A; --r2: #22C55E; --r1: #2DD4BF; --r0: #64748B; --rm1: #F59E0B; --rm2: #F97316; --rm3: #EF4444;
-  --ma5: #F472B6; --ma9: #FBBF24; --ma18: #38BDF8; --sup: #22C55E; --res: #EF4444;
-  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.25);
+  /* 3.0: Graphite & silver with an aqua accent and a violet signature touch */
+  --bg: #0B0C0E; --panel: #15171A; --panel-2: #1C1F23; --line: #2B2F35; --text: #F1F3F5; --muted: #9CA3AD;
+  --accent: #22D3EE; --accent-2: #67E8F9; --accent-fg: #04161A; --accent-ink: #0E7490; --focus: #67E8F9; --touch: #A78BFA;
+  --r3: #16A34A; --r2: #22C55E; --r1: #34D399; --r0: #6B7280; --rm1: #F59E0B; --rm2: #F97316; --rm3: #EF4444;
+  --ma5: #F472B6; --ma9: #FBBF24; --ma18: #C4CBD4; --sup: #22C55E; --res: #EF4444;
+  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.3);
 }
 [data-theme="light"] {
-  --bg: #F3F6FB; --panel: #FFFFFF; --panel-2: #F6F8FC; --line: #E2E8F2; --text: #0F172A; --muted: #5B6B86;
-  --accent: #2563EB; --accent-2: #3B82F6; --focus: #1D4ED8;
-  --r1: #0D9488; --r0: #94A3B8; --ma9: #D97706; --ma18: #0284C7;
-  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06);
+  --bg: #E9EDF1; --panel: #FFFFFF; --panel-2: #F2F5F8; --line: #D6DCE3; --text: #14171B; --muted: #5A636E;
+  --accent: #0E7490; --accent-2: #0B6577; --accent-fg: #FFFFFF; --accent-ink: #0E7490; --focus: #0E7490; --touch: #7C3AED;
+  --r1: #059669; --r0: #94A3B8; --ma9: #D97706; --ma18: #7B8490;
+  --shadow: 0 1px 2px rgba(20,23,27,.06), 0 8px 24px rgba(20,23,27,.06);
 }
+/* light mode keeps a dark graphite menu, so the app looks the same family in both modes */
+[data-theme="light"] .sidebar { --panel: #1A1D21; --panel-2: #272B31; --line: #2B2F35; --text: #F1F3F5; --muted: #A3ABB5;
+  --accent: #22D3EE; --accent-2: #67E8F9; --accent-fg: #04161A; --focus: #67E8F9; --touch: #A78BFA; color: var(--text); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -32,7 +36,7 @@ h1 { font-size: 24px; margin: 0 0 8px; letter-spacing: -.01em; } h3 { font-size:
 .sidebar { background: var(--panel); border-right: 1px solid var(--line); padding: 20px 14px; display: flex; flex-direction: column; gap: 24px; }
 .brand { display: flex; gap: 10px; align-items: center; padding: 0 6px; }
 .logo { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: #fff;
-  background: linear-gradient(135deg, #2563EB, #14B8A6); box-shadow: 0 6px 18px rgba(37,99,235,.35); }
+  background: #0E1013; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 .logo svg { width: 24px; height: 24px; stroke: none; } .logo svg path { stroke: #fff; }
 .brand-name { font-weight: 700; font-size: 16px; } .ver { font-size: 11px; font-weight: 600; color: var(--muted); }
 .fx { background: var(--panel-2); border-radius: 10px; padding: 8px 10px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
@@ -54,7 +58,7 @@ main { overflow: auto; padding: 22px 28px 40px; }
 .search input { flex: 1; border: 0; background: none; outline: none; padding: 6px 2px; text-transform: uppercase; letter-spacing: .04em; }
 .search input::placeholder { text-transform: none; letter-spacing: 0; color: var(--muted); }
 button.primary, button.ghost { border-radius: 9px; padding: 8px 16px; cursor: pointer; font-weight: 600; border: 1px solid transparent; }
-button.primary { background: var(--accent); color: #fff; } button.primary:hover { background: var(--accent-2); }
+button.primary { background: var(--accent); color: var(--accent-fg); } button.primary:hover { background: var(--accent-2); }
 button.primary:disabled { opacity: .6; cursor: progress; }
 button.ghost { background: var(--panel); border-color: var(--line); } button.ghost:hover { border-color: var(--accent); }
 button.small { padding: 6px 10px; font-size: 12px; }
@@ -108,7 +112,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
 .verdict { margin-top: 14px; padding: 10px 14px; border-radius: 10px; font-weight: 600; border-left: 4px solid var(--c, var(--r0));
   background: color-mix(in srgb, var(--c, var(--r0)) 12%, transparent); }
 .verdict .k { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
-.tone-good { --c: var(--r3); } .tone-neutral { --c: var(--accent); } .tone-warn { --c: var(--rm1); } .tone-bad { --c: var(--rm3); }
+.tone-good { --c: var(--r3); } .tone-neutral { --c: var(--accent-ink); } .tone-warn { --c: var(--rm1); } .tone-bad { --c: var(--rm3); }
 .q2 { --c: var(--r3); } .q1 { --c: var(--rm1); } .q0 { --c: var(--rm3); } .qn { --c: var(--r0); }
 .fund-head { display: flex; gap: 10px; align-items: center; }
 .fund-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 8px 0 10px; }
@@ -167,10 +171,10 @@ button.small { padding: 6px 10px; font-size: 12px; }
 .intro { text-align: start; max-width: 640px; margin: 20px auto 0; }
 .intro ol { padding-inline-start: 20px; margin: 8px 0; } .intro li { margin: 6px 0; }
 .intro-btns { display: flex; gap: 8px; flex-wrap: wrap; }
-.personal { border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.personal { border: 1px solid var(--touch); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: color-mix(in srgb, var(--touch) 8%, transparent); }
 .personal p { margin: 4px 0 0; }
 .personal-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.personal a { color: var(--accent); }
+.personal a { color: var(--touch); }
 
 .toggles { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .toggles label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
@@ -233,7 +237,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
   /* top bar in the icon's gradient (the Android app hides its own title bar) */
   .sidebar { flex-direction: row; align-items: center; justify-content: flex-end; padding: 10px 14px; gap: 8px; border: 0;
-    background: linear-gradient(100deg, #3F70E6 0%, #1D45A7 55%, #109EA5 100%); color: #fff; }
+    background: linear-gradient(100deg, #22262B 0%, #0E1013 60%, #123A42 100%); color: #fff; border-bottom: 2px solid #22D3EE; }
   .brand { margin-inline-end: auto; padding: 0; } .brand .logo { width: 32px; height: 32px; border-radius: 9px; box-shadow: none; }
   .brand-sub, .ver { display: none; } .brand-name { font-size: 16px; color: #fff; }
   .sidebar-foot { flex-direction: row; align-items: center; margin: 0; padding: 0; gap: 6px; }
@@ -337,3 +341,8 @@ button.x { color: var(--muted); border: 0; background: none; cursor: pointer; } 
 .news-item:last-child { border-bottom: 0; }
 .news-title { font-weight: 600; line-height: 1.4; }
 @media (max-width: 720px) { .cal-item { flex-direction: column; gap: 4px; } .cal-date { min-width: 0; flex-direction: row; gap: 8px; align-items: baseline; } }
+
+/* 3.0 signature: a violet dot after the name, aqua strip on the stock's header card, silver card headers */
+.touch-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--touch); margin-inline-start: 5px; vertical-align: 3px; }
+.card.hero { border-top: 3px solid var(--accent); }
+#page-calendar .card-head h3 { color: var(--touch); }

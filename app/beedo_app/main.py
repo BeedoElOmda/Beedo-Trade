@@ -617,7 +617,7 @@ def main():
         return serve()
     api = Api()
     api._window = webview.create_window(f"Mo'ashir Trade {VERSION}", str(BASE / "web" / "index.html"), js_api=api,
-                                       width=1360, height=880, min_size=(1024, 680), background_color="#0B1220")
+                                       width=1360, height=880, min_size=(1024, 680), background_color="#0B0C0E")
     try:  # the launcher's splash screen (packaged build only) stays up until the window is ready
         import pyi_splash
         close = lambda *_: pyi_splash.is_alive() and pyi_splash.close()

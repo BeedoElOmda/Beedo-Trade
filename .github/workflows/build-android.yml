@@ -47,9 +47,9 @@ jobs:
         run: |
           pip install briefcase
           briefcase create android --no-input
-          # Title bar and status bar in the icon blue (the template's default is Material purple)
+          # Title bar and status bar in the 3.0 graphite (the template's default is Material purple)
           C=build/beedotrade/android/gradle/app/src/main/res/values/colors.xml
-          sed -i -E 's|(name="colorPrimary">)[^<]*|\1#1D45A7|; s|(name="colorPrimaryDark">)[^<]*|\1#3F70E6|; s|(name="colorAccent">)[^<]*|\1#109EA5|' "$C"
+          sed -i -E 's|(name="colorPrimary">)[^<]*|\1#1A1D21|; s|(name="colorPrimaryDark">)[^<]*|\1#0E1013|; s|(name="colorAccent">)[^<]*|\1#22D3EE|' "$C"
           cat "$C"
           # Daily alert check and notifications: the Java job, and the permission to show notifications (Android 13+)
           J=build/beedotrade/android/gradle/app/src/main/java/io/github/beedoelomda/beedotrade
