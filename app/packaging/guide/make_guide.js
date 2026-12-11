@@ -275,6 +275,17 @@ const metalsSec = [
   ...shot('g_gold.png', 'Gold analysed with the 12-indicator checklist, in EGP per gram.'),
   h2('7.2  The gold/silver ratio'),
   P('The ratio is how many ounces of silver one ounce of gold buys. Historically it moves roughly between 40 and 120. Above about 80, silver is cheap compared with gold; below about 50, gold is cheap compared with silver. It is a context indicator, not a buy or sell signal.'),
+  h2('7.3  Calendar & News'),
+  P([run('Open '), ui('Calendar'), run(' in the menu. It lists the dates that move the EGX, the pound and gold, soonest first, each with a countdown:')]),
+  dataTable([2600, 6426], ['Event', 'Why it matters'], [
+    ['US Fed rate decision', 'Announced about 9 pm Cairo time, after the EGX close, so the market reacts the next session. Moves the dollar and gold.'],
+    ['CBE rate decision', 'The Central Bank of Egypt announces on Thursday evening, so the EGX reacts on Sunday. Moves deposit rates, banks and the pound.'],
+    ['Egypt debt', 'Dates when Egypt repays a listed Eurobond. Large repayments draw on dollar reserves and can weigh on the pound.'],
+  ]),
+  gap(80),
+  P([b('Higher risk near a decision: '), run('when you analyse a stock, gold or silver within 3 days before or after a Fed or CBE decision, a note above the signal says so. Prices can swing sharply around a decision, so consider a smaller position or waiting until it is out.')]),
+  P([b('News: '), run('the same page shows the latest headlines from Google News for the '), ui('EGX'), run(' or for '), ui('Gold & Silver'), run(', in Arabic when the app is in Arabic. Click a headline to read it on the publisher\u2019s site. Mo\u2019ashir Trade doesn\u2019t check or endorse the news.')]),
+  callout('tip', 'Dates update without a new version', 'The dates come from the Federal Reserve and the Central Bank of Egypt and are refreshed online, so new meetings appear as soon as they are announced. Debt dates are Egypt\u2019s listed Eurobonds and can change if a bond is bought back early.'),
 ];
 
 const csv = [

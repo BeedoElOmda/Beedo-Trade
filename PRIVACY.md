@@ -18,7 +18,8 @@ To show prices and analyses, the app requests public market data from these serv
 |---|---|
 | Yahoo Finance | Daily prices of EGX stocks, gold, silver and the dollar rate |
 | TradingView | The latest prices (15 minutes delayed), company figures and market health |
-| GitHub | Checking whether a newer version of Mo'ashir Trade exists (all apps; on Android the update button then opens Google Play) |
+| GitHub | Checking whether a newer version of Mo'ashir Trade exists (all apps; on Android the update button then opens Google Play), and the latest dates for the market calendar |
+| Google News | The latest EGX and gold headlines on the Calendar page. The request contains only the topic and the app's language. A headline you tap opens on the publisher's site, whose own policy applies |
 
 Their own privacy policies apply to those requests. Mo'ashir Trade does not send them your watchlist, portfolio or any personal information.
 

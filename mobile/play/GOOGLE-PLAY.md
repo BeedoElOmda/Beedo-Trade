@@ -139,6 +139,7 @@ WHAT YOU GET
 • Risk profile questionnaire: actions tailored to you as a Careful, Balanced or Bold investor, with your own limits
 • Back-test and "time machine" odds for a planned trade
 • Gold and silver in Egyptian pounds per gram (24k, 21k, 18k)
+• Market calendar: countdowns to US Fed and Central Bank of Egypt rate decisions, with the latest EGX and gold headlines
 • Arabic and English, light and dark themes
 • Works without an account; your data stays on your phone
 
@@ -169,6 +170,7 @@ Mo'ashir Trade is a learning and decision-support tool, not general investment a
 • استبيان تحمّل المخاطر: إجراءات مفصّلة لك كمستثمر متحفظ أو متوازن أو جريء، بحدودك أنت
 • اختبار تاريخي واحتمالات "آلة الزمن" للصفقة
 • الذهب والفضة بالجنيه المصري للجرام (عيار 24 و21 و18)
+• تقويم السوق: عدّ تنازلي لقرارات الفائدة من الفيدرالي الأمريكي والبنك المركزي المصري، مع آخر أخبار البورصة والذهب
 • العربية والإنجليزية، ومظهر فاتح وداكن
 • بدون حساب، وبياناتك تبقى على هاتفك
 
@@ -202,7 +204,7 @@ New personal developer accounts must run a **closed test with at least 12 tester
 1. **Internal testing** (Test and release › Testing › Internal testing):
    - **Testers** tab › **Create email list**, name it "Me", add your own Gmail, save, tick it.
    - **Releases** tab › **Create new release**. Accept **Play App Signing** when asked (Google keeps the final signing key; you keep the upload key).
-   - Upload `Moashir-Trade-2.3.3-play.aab`. Release name: `2.3.3`. Release notes (en-US): `First release: EGX signals tailored to your risk profile, alerts, gold and silver.`
+   - Upload `Moashir-Trade-2.3.3-play.aab`. Release name: `2.3.3`. Release notes (en-US): `First release: EGX signals tailored to your risk profile, alerts, gold and silver, and a market calendar with the latest news.`
    - **Next › Save and publish**. Open the **Copy link** on the Testers tab on your phone, accept, and install. Check that the app opens, the consent message shows if you're in Europe, and the banner appears (an empty strip is normal for the first hour of a new ad unit). Don't tap your own ad.
 2. **Closed testing** (Test and release › Testing › Closed testing › the "Alpha" track, or **Create track**):
    - **Countries / regions**: add Egypt (and any others you want).
