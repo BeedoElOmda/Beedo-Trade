@@ -14,7 +14,8 @@
       <div><div class="brand-name">Mo'ashir Trade<span class="touch-dot" aria-hidden="true"></span> <span class="ver" id="verTag"></span></div><div class="brand-sub">EGX technical analysis</div></div>
     </div>
     <nav>
-      <button class="nav-item active" data-page="analyze"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg>Analyze</button>
+      <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
+      <button class="nav-item" data-page="analyze"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg>Analyze</button>
       <button class="nav-item" data-page="watchlist"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Watchlist<i class="dot hidden" id="alertDot" title="New alerts"></i></button>
       <button class="nav-item" data-page="portfolio"><svg viewBox="0 0 24 24"><path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/></svg>Portfolio</button>
       <button class="nav-item" data-page="metals"><svg viewBox="0 0 24 24"><path d="M3 18h7l-2-5H5zM14 18h7l-2-5h-3zM8.5 11h7l-2-5h-3z"/></svg>Gold &amp; Silver</button>
@@ -34,8 +35,23 @@
   </aside>
 
   <main>
+    <!-- ================= HOME (3.0): dashboard by level ================= -->
+    <section class="page active" id="page-home">
+      <header class="page-head">
+        <div><h1>Home</h1>
+        <p class="muted">Your dashboard. Pick your level: it changes what Home shows and how much it explains.</p></div>
+      </header>
+      <div class="card level-card">
+        <div class="card-head"><h3>Your level</h3></div>
+        <div class="segmented level-seg" id="levelSeg" role="radiogroup" aria-label="Your level"><button data-level="rookie" role="radio" aria-checked="false">Rookie</button><button data-level="intermediate" role="radio" aria-checked="false">Intermediate</button><button data-level="advanced" role="radio" aria-checked="false">Advanced</button><button data-level="professional" role="radio" aria-checked="false">Professional</button></div>
+        <p class="muted tiny" id="levelWhat"></p>
+      </div>
+      <div class="home-grid" id="homeGrid"></div>
+      <p class="muted tiny disclaimer">Your level, holdings and budget are saved in a small database on this device only. Not investment advice.</p>
+    </section>
+
     <!-- ================= ANALYZE ================= -->
-    <section class="page active" id="page-analyze">
+    <section class="page" id="page-analyze">
       <header class="topbar">
         <form id="searchForm" class="search" autocomplete="off">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -251,6 +267,18 @@
           <tbody><tr><td colspan="11" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr></tbody>
         </table>
       </div>
+      <div class="card" id="budgetCard" style="margin-top:16px">
+        <div class="card-head"><h3>Budget and how to invest</h3></div>
+        <p class="muted">Keep an emergency fund first, then invest part of what is left each month. The split follows your risk profile from My trading rules. Your budget stays on this device only.</p>
+        <form id="budgetForm" class="filters">
+          <label>Monthly income (EGP)<input id="bIncome" type="number" min="0" step="any" required></label>
+          <label>Monthly spending (EGP)<input id="bExpenses" type="number" min="0" step="any" required></label>
+          <label>Savings now (EGP)<input id="bSavings" type="number" min="0" step="any" required></label>
+          <label>Months of spending to keep aside<select id="bMonths"><option>3</option><option selected>6</option><option>9</option><option>12</option></select></label>
+          <button class="primary" type="submit">Work it out</button>
+        </form>
+        <div id="budgetOut"></div>
+      </div>
       <div class="card" id="rulesCard" style="margin-top:16px">
         <div class="card-head"><h3>My trading rules</h3><button id="rulesRedo" class="ghost small hidden">Answer again</button></div>
         <p class="muted">This risk profile questionnaire measures two things, as a financial planner would: how much risk you are willing to take, and how much you can afford to take. The more careful of the two sets your rules. The analysis, the trade plan and the example plan then follow your rules. Your answers stay on this device only.</p>
@@ -266,7 +294,7 @@
         <div class="notice"><b>This is an example, not a recommendation.</b> It applies the rules you chose and the 12-indicator checklist to today's data. It does not know your full financial situation and is not investment advice. Check each stock yourself; you decide what to buy.</div>
         <div id="buildOut"></div>
       </div>
-      <p class="muted tiny disclaimer">Your holdings are saved only on this computer. Values use the last daily close, which can be delayed. Not investment advice.</p>
+      <p class="muted tiny disclaimer">Your holdings are saved only on this device, in its own small database. Values use the last daily close, which can be delayed. Not investment advice.</p>
     </section>
 
     <!-- ================= GOLD & SILVER ================= -->
@@ -281,6 +309,12 @@
         <div class="card skeleton h160"></div><div class="card skeleton h160"></div><div class="card skeleton h160"></div>
       </div>
       <p class="muted tiny" id="metalsNote"></p>
+      <div class="card" id="goldFunds" style="margin-top:16px">
+        <div class="card-head"><h3>Gold funds in Egypt</h3><span class="muted tiny" id="gfMeta"></span></div>
+        <p class="muted">The Egyptian Exchange has no listed gold-mining shares. Egyptians who want gold as an investment use gold funds instead: mutual funds that hold gold and are bought and sold through the fund manager or your bank, not on the EGX. Their price follows the gold price above, so use the Gold analysis to judge the trend.</p>
+        <div id="gfList" class="gf-list"></div>
+        <p class="muted tiny" id="gfNote"></p>
+      </div>
     </section>
 
     <!-- ================= CALENDAR & NEWS (3.0) ================= -->
@@ -328,10 +362,12 @@
           <select id="fSignal"><option value="2">First or Confirm Buy</option><option value="1">Any buy, including Alarm Buy</option><option value="-3">Any signal</option></select></label>
         <label>Sector
           <select id="fSector"><option value="">All sectors</option></select></label>
+        <label class="check-line"><input type="checkbox" id="fSharia"> Sharia-compliant only</label>
         <button id="runScreener" class="primary">Run screener</button>
         <button class="ghost" data-export="#sTable" data-name="Moashir-Trade-screener">Export to Excel</button>
       </div>
       <p class="muted tiny" id="sSummary"></p>
+      <p class="muted tiny" id="shariaSrc"></p>
       <div class="card table-wrap">
         <table class="table" id="sTable">
           <thead><tr><th data-sort="symbol">Stock</th><th data-sort="close" class="num">Close</th><th data-sort="rung">Signal</th><th data-sort="score" class="num" title="Total of the ticked indicators: 9 = Confirm, 5 = First, 2 = Alarm">Score</th><th data-sort="quality_score">Company</th><th data-sort="pe" class="num">P/E</th><th data-sort="pb" class="num">P/B</th><th data-sort="roe" class="num">ROE</th><th data-sort="net_margin" class="num">Net margin</th><th data-sort="debt_to_equity" class="num">Debt/Eq.</th><th data-sort="eps_growth" class="num">EPS growth</th><th data-sort="dividend_yield" class="num">Div. yield</th><th data-sort="market_cap" class="num">Mkt cap</th><th data-sort="perf_ytd" class="num">YTD</th><th data-sort="verdict">View</th></tr></thead>
@@ -370,6 +406,19 @@
         <p>Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: 12 indicators (11 chart indicators plus MACD), one signal, and separate advice for a cash holder and a shareholder.</p>
         <div class="grid">
           <div class="card span3">
+            <h3>What's new in 3.0</h3>
+            <ul class="plain">
+              <li><b>Home:</b> a dashboard for your level, from Rookie to Professional.</li>
+              <li><b>Budget and how to invest:</b> an emergency fund first, then what you can invest and how to split it (Portfolio page).</li>
+              <li><b>Sharia-compliant stocks:</b> a badge on stocks in the EGX33 Shariah Index, and a filter in the Screener.</li>
+              <li><b>Gold funds:</b> the gold funds sold in Egypt, on the Gold &amp; Silver page.</li>
+              <li><b>Calendar and News:</b> rate decisions and Egypt's debt dates, and headlines on your own stocks.</li>
+              <li><b>Tailored to you:</b> What to do follows your risk profile once you answer My trading rules.</li>
+              <li><b>Safer portfolio:</b> codes are checked, the same stock is kept once, and your data stays in a small database on this device.</li>
+              <li><b>New look:</b> the graphite and violet theme and icon.</li>
+            </ul>
+          </div>
+          <div class="card span3">
             <h3>The signal ladder</h3>
             <div class="ladder legend" id="ladderLegend"></div>
             <p class="muted">Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules. The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.</p>
@@ -394,7 +443,7 @@
             <p class="thanks">Special thanks to <b>Dr. Ahmed El Otefy</b>.</p>
             <p class="muted tiny" id="aboutInfo"></p>
             <h3>Copy your settings to another device</h3>
-            <p class="muted tiny">Your watchlist, alerts, portfolio, moving averages and ticked indicators as one code. Press "Show my code", copy it, paste it into this box on your other PC or phone, and press "Apply pasted code".</p>
+            <p class="muted tiny">Your watchlist, alerts, portfolio, level, budget, moving averages and ticked indicators as one code. Press "Show my code", copy it, paste it into this box on your other PC or phone, and press "Apply pasted code".</p>
             <textarea id="setCode" rows="3" spellcheck="false" class="set-code" aria-label="Settings code"></textarea>
             <div class="links"><button class="ghost small" id="setCopy">Show my code</button><button class="ghost small" id="setApply">Apply pasted code</button></div>
             <p class="muted tiny">Charts by <a href="#" data-url="https://www.tradingview.com/">TradingView</a> Lightweight Charts™ (Apache 2.0). Source: <a href="#" data-url="https://github.com/BeedoElOmda/Beedo-Trade">github.com/BeedoElOmda/Beedo-Trade</a></p>

@@ -494,6 +494,41 @@ def build_plan(amount, rules, candidates, income=False):
             "loss_total": round(lost, 2), "loss_pct": round(lost / amount * 100, 1), "loss_capped": loss_capped}
 
 
+# 3.0 budget: how much of what's left each month goes to investing, and how the invested money is split, by profile.
+# A starting point in the spirit of the course's money management, not advice: stocks carry the risk, gold protects
+# against a falling pound, deposits or money-market funds keep money safe and ready.
+INVEST_SHARE = {"Careful": 30, "Balanced": 50, "Bold": 70}  # % of the monthly surplus once the emergency fund is full
+SPLIT = {"Careful": {"stocks": 30, "gold": 20, "deposits": 50},
+         "Balanced": {"stocks": 50, "gold": 20, "deposits": 30},
+         "Bold": {"stocks": 70, "gold": 15, "deposits": 15}}
+
+
+def budget_plan(budget, profile=None):
+    """budget: {income, expenses, savings, months} (EGP a month; savings now; months of spending to keep aside, 3-12).
+    The emergency fund comes first; only savings above it are free to invest now, and once it's full a share of the
+    monthly surplus (by profile) is invested. Without a profile the Balanced split is used and flagged."""
+    income, expenses, savings = (float(budget[k]) for k in ("income", "expenses", "savings"))
+    months = int(budget.get("months") or 6)
+    if min(income, expenses, savings) < 0:
+        raise ValueError("negative amount")
+    if income <= 0:
+        return {"error": "Enter your monthly income."}
+    months = max(3, min(12, months))
+    label = profile if profile in SPLIT else "Balanced"
+    surplus = income - expenses
+    target = expenses * months
+    gap = max(0.0, target - savings)
+    free_now = max(0.0, savings - target)
+    monthly = round(max(0.0, surplus) * INVEST_SHARE[label] / 100, 2) if not gap else 0.0
+    fill_months = None if not gap else (int(-(-gap // surplus)) if surplus > 0 else None)
+    split = {k: round(free_now * v / 100, 2) for k, v in SPLIT[label].items()}
+    return {"inputs": {"income": income, "expenses": expenses, "savings": savings, "months": months},
+            "profile": label, "profile_set": profile in SPLIT, "surplus": round(surplus, 2),
+            "save_rate": round(surplus / income * 100, 1), "emergency_target": round(target, 2),
+            "emergency_gap": round(gap, 2), "fill_months": fill_months, "free_now": round(free_now, 2),
+            "monthly_invest": monthly, "invest_share": INVEST_SHARE[label], "split_pct": SPLIT[label], "split": split}
+
+
 def traded_today(rows, today, metals=("GOLD", "SILVER")):
     """True when at least one EGX stock has a daily bar dated today (YYYY-MM-DD in Cairo). The daily check after the close
     uses it to skip EGX holidays: the exchange is shut, so no stock has a bar for the day. Metals trade on EGX holidays,

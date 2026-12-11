@@ -103,7 +103,7 @@ The app itself still keeps everything on the phone. The answers below come from 
 | Device or other IDs (advertising ID, app set ID) | Collected and shared. Purposes: **Advertising or marketing**, **Analytics**, **Fraud prevention, security and compliance**. Required |
 | Everything else (personal info, financial info, messages, photos, contacts, files, health, web history) | Not collected |
 
-The watchlist, portfolio, alerts and risk profile never leave the phone, and the requests to Yahoo Finance and TradingView contain only stock codes.
+The watchlist, portfolio, alerts, budget and risk profile never leave the phone, and the requests to Yahoo Finance and TradingView contain only stock codes. From 3.0, News › My stocks asks Google News for headlines using the company names of the watchlist and portfolio stocks (no quantities, prices or amounts); the request goes straight from the phone to Google News and the developer receives nothing. Like the stock-code requests, this is the app fetching public content, so the answers above don't change; read Google's current Data safety guidance once more before you submit.
 
 **Advertising ID declaration** (Policy › App content › Advertising ID): **Yes**, the app uses an advertising ID, for **Advertising or marketing**. Google's ad library adds the permission `com.google.android.gms.permission.AD_ID`.
 
@@ -139,8 +139,13 @@ WHAT YOU GET
 • Risk profile questionnaire: actions tailored to you as a Careful, Balanced or Bold investor, with your own limits
 • Back-test and "time machine" odds for a planned trade
 • Gold and silver in Egyptian pounds per gram (24k, 21k, 18k)
-• Market calendar: countdowns to US Fed and Central Bank of Egypt rate decisions, with the latest EGX and gold headlines
-• Arabic and English, light and dark themes
+• Home dashboard for your level: Rookie, Intermediate, Advanced or Professional
+• Budget planner: emergency fund first, what you can invest, and a split across stocks, gold and deposits by your risk profile, with a how-to-invest guide
+• Sharia-compliant badge on stocks in the EGX33 Shariah Index, and a Sharia-only filter in the Screener, with the list's source and review date
+• Gold funds available in Egypt, with their managers and source
+• Market calendar: countdowns to US Fed and Central Bank of Egypt rate decisions
+• News on the stocks you follow and own, plus general EGX and gold headlines
+• Arabic and English, light and dark themes, new graphite and violet look
 • Works without an account; your data stays on your phone
 
 Mo'ashir Trade is a learning and decision-support tool, not general investment advice. It never places orders. Prices are up to 15 minutes delayed: always check the live price and the day's disclosures before trading. The app shows one small ad banner at the top; your watchlist and portfolio stay on your phone.
@@ -170,8 +175,13 @@ Mo'ashir Trade is a learning and decision-support tool, not general investment a
 • استبيان تحمّل المخاطر: إجراءات مفصّلة لك كمستثمر متحفظ أو متوازن أو جريء، بحدودك أنت
 • اختبار تاريخي واحتمالات "آلة الزمن" للصفقة
 • الذهب والفضة بالجنيه المصري للجرام (عيار 24 و21 و18)
-• تقويم السوق: عدّ تنازلي لقرارات الفائدة من الفيدرالي الأمريكي والبنك المركزي المصري، مع آخر أخبار البورصة والذهب
-• العربية والإنجليزية، ومظهر فاتح وداكن
+• لوحة رئيسية حسب مستواك: مبتدئ أو متوسط أو متقدم أو محترف
+• مخطط الميزانية: صندوق الطوارئ أولًا، وما يمكنك استثماره، وتوزيعه بين الأسهم والذهب والودائع حسب ملف المخاطرة، مع دليل خطوات الاستثمار
+• علامة "شرعي" على أسهم مؤشر EGX33 الشرعي، وفلتر للأسهم المتوافقة مع الشريعة، مع مصدر القائمة وتاريخ المراجعة
+• صناديق الذهب المتاحة في مصر، مع مديريها والمصدر
+• تقويم السوق: عدّ تنازلي لقرارات الفائدة من الفيدرالي الأمريكي والبنك المركزي المصري
+• أخبار الأسهم التي تتابعها وتملكها، وأخبار عامة عن البورصة والذهب
+• العربية والإنجليزية، ومظهر فاتح وداكن، وتصميم جديد بالرمادي والبنفسجي
 • بدون حساب، وبياناتك تبقى على هاتفك
 
 Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة استثمارية عامة، ولا تنفذ أي أوامر. الأسعار متأخرة حتى 15 دقيقة: تحقق دائمًا من السعر الحالي وإفصاحات اليوم قبل التداول. يعرض التطبيق إعلانًا صغيرًا واحدًا في الأعلى، وقائمة متابعتك ومحفظتك تبقى على هاتفك.
@@ -204,7 +214,7 @@ New personal developer accounts must run a **closed test with at least 12 tester
 1. **Internal testing** (Test and release › Testing › Internal testing):
    - **Testers** tab › **Create email list**, name it "Me", add your own Gmail, save, tick it.
    - **Releases** tab › **Create new release**. Accept **Play App Signing** when asked (Google keeps the final signing key; you keep the upload key).
-   - Upload `Moashir-Trade-3.0.0-play.aab`. Release name: `3.0`. Release notes (en-US): `First release: EGX signals tailored to your risk profile, alerts, gold and silver, and a market calendar with the latest news.`
+   - Upload `Moashir-Trade-3.0.0-play.aab`. Release name: `3.0`. Release notes (en-US): `First release: EGX signals tailored to your risk profile, a Home dashboard for your level, a budget planner, Sharia-compliant stocks, gold and silver with gold funds, alerts, and a market calendar with news on your stocks.` Arabic (ar): `الإصدار الأول: إشارات البورصة المصرية حسب ملف المخاطرة، ولوحة رئيسية حسب مستواك، ومخطط ميزانية، والأسهم المتوافقة مع الشريعة، والذهب والفضة مع صناديق الذهب، والتنبيهات، وتقويم السوق مع أخبار أسهمك.`
    - **Next › Save and publish**. Open the **Copy link** on the Testers tab on your phone, accept, and install. Check that the app opens, the consent message shows if you're in Europe, and the banner appears (an empty strip is normal for the first hour of a new ad unit). Don't tap your own ad.
 2. **Closed testing** (Test and release › Testing › Closed testing › the "Alpha" track, or **Create track**):
    - **Countries / regions**: add Egypt (and any others you want).

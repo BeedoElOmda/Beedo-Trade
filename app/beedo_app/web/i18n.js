@@ -11,7 +11,7 @@ const AR = {
   "· The daily and weekly signals disagree: be careful.": "· الإشارة اليومية والأسبوعية مختلفتان: توخَّ الحذر.",
   "Enter a price or a score to be alerted at": "أدخل سعرًا أو نقاطًا للتنبيه عندها",
   "Copy your settings to another device": "انقل إعداداتك إلى جهاز آخر", "Show my code": "اعرض الرمز", "Apply pasted code": "طبّق الرمز الملصق",
-  "Your watchlist, alerts, portfolio, moving averages and ticked indicators as one code. Press \"Show my code\", copy it, paste it into this box on your other PC or phone, and press \"Apply pasted code\".": "قائمة المتابعة والتنبيهات والمحفظة والمتوسطات المتحركة والمؤشرات المحددة في رمز واحد. اضغط «اعرض الرمز» وانسخه، ثم الصقه في هذا المربع على جهازك الآخر واضغط «طبّق الرمز الملصق».",
+  "Your watchlist, alerts, portfolio, level, budget, moving averages and ticked indicators as one code. Press \"Show my code\", copy it, paste it into this box on your other PC or phone, and press \"Apply pasted code\".": "قائمة المتابعة والتنبيهات والمحفظة والمستوى والميزانية والمتوسطات المتحركة والمؤشرات المحددة في رمز واحد. اضغط «اعرض الرمز» وانسخه، ثم الصقه في هذا المربع على جهازك الآخر واضغط «طبّق الرمز الملصق».",
   "Code copied": "تم نسخ الرمز", "Code ready: copy it from the box": "الرمز جاهز: انسخه من المربع", "That code isn't valid": "هذا الرمز غير صالح", "Settings applied": "تم تطبيق الإعدادات",
   "Theme: Dark": "المظهر: داكن", "Theme: Light": "المظهر: فاتح", "Theme: System": "المظهر: حسب النظام",
   "USD / EGP": "الدولار / الجنيه", "Import CSV": "استيراد CSV", "Save as PDF": "حفظ PDF", "Export to Excel": "تصدير إلى Excel",
@@ -122,7 +122,7 @@ const AR = {
   "What you own, what it is worth at the last close, and what the signal says a shareholder should do.": "ما تملكه، وقيمته عند آخر إغلاق، وما تقوله الإشارة لحامل السهم.",
   "Average buy price (EGP)": "متوسط سعر الشراء (جنيه)", "Add holding": "إضافة", "at the last close": "عند آخر إغلاق", "Loading prices…": "جارٍ تحميل الأسعار…",
   "Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.": "أضف ما تملكه أعلاه. للمعادن استخدم GOLD أو SILVER مع الكمية بالجرام.",
-  "Your holdings are saved only on this computer. Values use the last daily close, which can be delayed. Not investment advice.": "بياناتك محفوظة على هذا الجهاز فقط. القيم محسوبة على آخر إغلاق يومي وقد يكون متأخرًا. ليست نصيحة استثمارية.",
+  "Your holdings are saved only on this device, in its own small database. Values use the last daily close, which can be delayed. Not investment advice.": "ممتلكاتك محفوظة على هذا الجهاز فقط، في قاعدة بيانات صغيرة خاصة به. القيم محسوبة على آخر إغلاق يومي وقد يكون متأخرًا. ليست نصيحة استثمارية.",
   "Enter the quantity and the price you paid": "أدخل الكمية وسعر الشراء",
 
   // time machine
@@ -385,6 +385,25 @@ const AR = {
   "Headlines about the stocks in your watchlist and portfolio, and general news on the EGX, gold and silver.": "عناوين عن الأسهم في قائمة المتابعة والمحفظة، وأخبار عامة عن البورصة المصرية والذهب والفضة.",
   "Your watchlist and portfolio stocks, searched by company name over the last 14 days.": "أسهم قائمة المتابعة والمحفظة، بالبحث باسم الشركة في آخر 14 يومًا.",
   "Enter the quantity and the price you paid": "أدخل الكمية والسعر الذي اشتريت به",
+  // 3.0: Home dashboard by level, budget, Sharia-compliant stocks, gold funds
+  "Home": "الرئيسية", "Your dashboard. Pick your level: it changes what Home shows and how much it explains.": "لوحتك. اختر مستواك: يغيّر ما تعرضه الرئيسية ومقدار الشرح.",
+  "Your level": "مستواك", "Rookie": "مبتدئ", "Intermediate": "متوسط", "Advanced": "متقدم", "Professional": "محترف",
+  "Your level, holdings and budget are saved in a small database on this device only. Not investment advice.": "مستواك وممتلكاتك وميزانيتك محفوظة في قاعدة بيانات صغيرة على هذا الجهاز فقط. ليست نصيحة استثمارية.",
+  "Budget and how to invest": "الميزانية وكيف تستثمر",
+  "Keep an emergency fund first, then invest part of what is left each month. The split follows your risk profile from My trading rules. Your budget stays on this device only.": "احتفظ بصندوق طوارئ أولًا، ثم استثمر جزءًا من الفائض كل شهر. يتبع التوزيع ملف المخاطرة من قواعد التداول الخاصة بي. ميزانيتك تبقى على هذا الجهاز فقط.",
+  "Monthly income (EGP)": "الدخل الشهري (جنيه)", "Monthly spending (EGP)": "المصروف الشهري (جنيه)", "Savings now (EGP)": "المدخرات الحالية (جنيه)",
+  "Months of spending to keep aside": "أشهر المصروف التي تحتفظ بها جانبًا", "Work it out": "احسبها",
+  "Sharia-compliant only": "المتوافقة مع الشريعة فقط", "Gold funds in Egypt": "صناديق الذهب في مصر",
+  "The Egyptian Exchange has no listed gold-mining shares. Egyptians who want gold as an investment use gold funds instead: mutual funds that hold gold and are bought and sold through the fund manager or your bank, not on the EGX. Their price follows the gold price above, so use the Gold analysis to judge the trend.": "لا توجد في البورصة المصرية أسهم مدرجة لشركات تعدين الذهب. من يريد الذهب استثمارًا يلجأ إلى صناديق الذهب: صناديق استثمار تملك ذهبًا وتُشترى وتُباع عبر مدير الصندوق أو بنكك، لا في البورصة. سعرها يتبع سعر الذهب أعلاه، فاستخدم تحليل الذهب للحكم على الاتجاه.",
+  "Sharia": "شرعي",
+  "What's new in 3.0": "الجديد في الإصدار 3.0", "Home:": "الرئيسية:", "a dashboard for your level, from Rookie to Professional.": "لوحة حسب مستواك، من مبتدئ إلى محترف.",
+  "Budget and how to invest:": "الميزانية وكيف تستثمر:", "an emergency fund first, then what you can invest and how to split it (Portfolio page).": "صندوق طوارئ أولًا، ثم ما يمكنك استثماره وكيف توزعه (صفحة المحفظة).",
+  "Sharia-compliant stocks:": "الأسهم المتوافقة مع الشريعة:", "a badge on stocks in the EGX33 Shariah Index, and a filter in the Screener.": "علامة على أسهم مؤشر EGX33 الشرعي، وفلتر في فرز الأسهم.",
+  "Gold funds:": "صناديق الذهب:", "the gold funds sold in Egypt, on the Gold & Silver page.": "صناديق الذهب المتاحة في مصر، في صفحة الذهب والفضة.",
+  "Calendar and News:": "التقويم والأخبار:", "rate decisions and Egypt's debt dates, and headlines on your own stocks.": "قرارات الفائدة ومواعيد ديون مصر، وعناوين أخبار أسهمك.",
+  "Tailored to you:": "مفصّل لك:", "What to do follows your risk profile once you answer My trading rules.": "\"ماذا تفعل\" يتبع ملف المخاطرة بعد إجابتك عن قواعد التداول الخاصة بي.",
+  "Safer portfolio:": "محفظة أكثر أمانًا:", "codes are checked, the same stock is kept once, and your data stays in a small database on this device.": "الرموز تُراجع، والسهم نفسه يُحفظ مرة واحدة، وبياناتك تبقى في قاعدة بيانات صغيرة على هذا الجهاز.",
+  "New look:": "مظهر جديد:", "the graphite and violet theme and icon.": "ألوان وأيقونة بالرمادي الداكن والبنفسجي.",
 };
 // pieces reused by the rules below
 const UPDN = { above: "أعلى", below: "أدنى", up: "صعودًا", down: "هبوطًا", UP: "صعودًا", DOWN: "هبوطًا", rising: "صاعد", falling: "هابط" };

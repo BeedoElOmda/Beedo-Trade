@@ -28,6 +28,23 @@ async function api(name, ...args) {
 /* ---------- state ---------- */
 let settings = { watchlist: [], cash: 50000, risk_pct: 2, theme: "system", lang: "en", alerts: [], portfolio: [] };
 let current = null, charts = null;
+/* 3.0: stocks in the EGX33 Shariah Index get a small "Sharia" badge wherever a code is shown */
+let SHARIA = new Set(), shariaInfo = null;
+function halal(sym) {
+  if (!SHARIA.has(sym)) return "";
+  const t = L(`In the ${shariaInfo.index} (review from ${shariaInfo.effective}). A screening result, not a fatwa.`,
+    `ضمن مؤشر ${shariaInfo.index} (مراجعة ${shariaInfo.effective}). نتيجة فحص وليست فتوى.`);
+  return ` <span class="halal" title="${esc(t)}">${L("Sharia", "شرعي")}</span>`;
+}
+async function loadSharia() {
+  const s = await api("sharia");
+  if (!s || s.error || !Array.isArray(s.symbols)) return;
+  SHARIA = new Set(s.symbols); shariaInfo = s;
+  $("#shariaSrc").innerHTML = L(`Sharia-compliant: the ${esc(s.index)}, review in effect from ${esc(s.effective)}, as listed by <a href="#" data-url="${esc(s.source_url)}">${esc(s.source)}</a> on ${esc(s.updated)}. Being in the index is a screening result, not a fatwa.`,
+    `المتوافقة مع الشريعة: مؤشر ${esc(s.index)}، المراجعة السارية من ${esc(s.effective)}، كما نشرها <a href="#" data-url="${esc(s.source_url)}">${esc(s.source)}</a> في ${esc(s.updated)}. وجود السهم في المؤشر نتيجة فحص وليس فتوى.`);
+  for (const id of Object.keys(tableRows)) fillTable(id, tableRows[id]);
+  if (current) $("#rSym").innerHTML = esc(current.symbol) + halal(current.symbol);
+}
 const save = (patch) => { Object.assign(settings, patch); api("save_settings", patch); };
 const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), Math.max(2600, msg.length * 55)); };
 
@@ -36,10 +53,11 @@ function go(page) {
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
   $$(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
   if (page === "analyze" && charts) requestAnimationFrame(() => charts.fit());
-  if (page === "metals" && !metalsLoaded) loadMetals();
+  if (page === "metals" && !metalsLoaded) { loadMetals(); loadGoldFunds(); }
   if (page === "calendar" && !calLoaded) loadCalendar();
   if (page === "news") loadNews();
-  if (page === "portfolio") loadPortfolio();
+  if (page === "portfolio") { loadPortfolio(); fillBudget(); }
+  if (page === "home") renderHome();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
 $$(".nav-item").forEach((b) => b.addEventListener("click", () => go(b.dataset.page)));
@@ -161,7 +179,7 @@ function render(d) {
   current = d;
   show("result");
   const s = d.signal;
-  $("#rSym").textContent = d.symbol;
+  $("#rSym").innerHTML = esc(d.symbol) + halal(d.symbol);
   $("#rName").textContent = d.name;
   $("#rClose").textContent = `${fmt(d.last_bar.c)} EGP`;
   $("#rDate").textContent = d.snapshot ? d.source : `${d.last_bar.partial ? "Today so far (up to 15 minutes delayed)" : `Last close: ${d.last_bar.d}`} · ${d.source}`;
@@ -467,7 +485,7 @@ const ratio = (v) => (v == null ? "–" : fmt(v, 2));
 function resultRow(r) {
   if (r.error) return `<tr><td><b>${esc(r.symbol)}</b></td><td colspan="14" class="why">${esc(r.error)}</td></tr>`;
   return `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0" title="${esc(r.verdict ? r.verdict.text : "")}">
-    <td><b>${esc(r.symbol)}</b><div class="muted tiny ellipsis">${esc(r.name)}</div></td>
+    <td><b>${esc(r.symbol)}</b>${halal(r.symbol)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
     <td class="num">${fmt(r.close)}<div class="muted tiny">${esc(r.date)}</div></td><td>${badge(r.rung)}</td><td class="num">${r.score == null ? "–" : (r.score > 0 ? "+" : "") + r.score}</td>
     <td>${qbadge(r.quality, r.quality_level, r.quality_score)}</td>
     <td class="num">${ratio(r.pe)}</td><td class="num">${ratio(r.pb)}</td><td class="num">${pct(r.roe)}</td><td class="num">${pct(r.net_margin)}</td>
@@ -502,7 +520,7 @@ $("#runScreener").addEventListener("click", async () => {
   body.innerHTML = `<tr><td colspan="14" class="muted center">Rating every EGX company, then checking the best ones with the 12-indicator checklist…</td></tr>`;
   $("#sSummary").textContent = "";
   try {
-    const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value);
+    const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value, $("#fSharia").checked);
     if (r.error) { body.innerHTML = `<tr><td colspan="14" class="why">${esc(r.error)}</td></tr>`; return; }
     $("#sSummary").textContent = `Rated ${r.rated} companies · ${r.passed_quality} met the quality filter · checked the top ${r.checked} with the 12-indicator checklist` +
       (r.skipped_no_prices ? ` · ${r.skipped_no_prices} skipped (no price history)` : "") + ` · ${r.results.length} match. Click a column header to sort.`;
@@ -512,6 +530,190 @@ $("#runScreener").addEventListener("click", async () => {
 });
 $("#sTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 $("#wTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
+
+/* ---------- 3.0: Home dashboard by level, budget and how to invest ---------- */
+const LEVELS = {
+  rookie: { cards: ["steps", "budget", "portfolio", "learn"],
+    en: "Rookie: the first steps, explained one at a time, with your budget and what you own.",
+    ar: "مبتدئ: الخطوات الأولى مشروحة خطوة بخطوة، مع ميزانيتك وما تملكه." },
+  intermediate: { cards: ["portfolio", "budget", "market", "signals", "steps"],
+    en: "Intermediate: your portfolio and budget first, then the market and your watchlist signals.",
+    ar: "متوسط: محفظتك وميزانيتك أولًا، ثم حالة السوق وإشارات قائمة المتابعة." },
+  advanced: { cards: ["market", "signals", "portfolio", "calendar", "budget"],
+    en: "Advanced: the market, your signals and the next rate decisions, with your portfolio.",
+    ar: "متقدم: السوق وإشاراتك وقرارات الفائدة القادمة، مع محفظتك." },
+  professional: { cards: ["market", "signals", "portfolio", "calendar", "tools", "budget"],
+    en: "Professional: everything at a glance, with shortcuts to the screener, the plan and the exports.",
+    ar: "محترف: كل شيء في نظرة واحدة، مع اختصارات لفرز الأسهم والخطة والتصدير." },
+};
+const homeCard = (title, body, wide = false) => `<div class="card home-card${wide ? " wide" : ""}"><div class="card-head"><h3>${title}</h3></div>${body}</div>`;
+const kv = (k, v, cls = "") => `<div class="kf-row"><span>${k}</span><b class="${cls}">${v}</b></div>`;
+const goBtn = (page, label, extra = "") => `<button class="ghost small" data-home-go="${page}"${extra}>${label}</button>`;
+
+function homeSteps(rookie) {
+  const analysed = Object.keys(JSON.parse(localStorage.getItem("lastResults") || "{}")).length > 0;
+  const steps = [
+    [!!settings.budget, L("Set your budget", "حدّد ميزانيتك"), "portfolio", "#budgetCard",
+      L("Keep 3 to 12 months of spending aside before you invest, so you never have to sell at a bad time.", "احتفظ بمصروف 3 إلى 12 شهرًا جانبًا قبل أن تستثمر، حتى لا تضطر للبيع في وقت سيئ.")],
+    [!!settings.profile, L("Answer the risk questions", "أجب عن أسئلة المخاطرة"), "portfolio", "#rulesCard",
+      L("Six questions set how much you risk per trade and how many stocks you hold.", "ستة أسئلة تحدد ما تخاطر به في كل صفقة وعدد الأسهم التي تملكها.")],
+    [(settings.watchlist || []).length > 0, L("Build a watchlist", "أنشئ قائمة متابعة"), "watchlist", "",
+      L("Follow a few companies you understand. Start with strong ones, and Sharia-compliant ones if that matters to you.", "تابع شركات قليلة تفهمها. ابدأ بالقوية منها، والمتوافقة مع الشريعة إن كان ذلك يهمك.")],
+    [analysed, L("Analyse a stock and read its signal", "حلّل سهمًا واقرأ إشارته"), "analyze", "",
+      L("Buy only on a buy signal from your rules, and set the stop before you buy.", "اشترِ فقط عند إشارة شراء تسمح بها قواعدك، وحدّد وقف الخسارة قبل الشراء.")],
+    [(settings.portfolio || []).length > 0, L("Add what you own", "أضف ما تملكه"), "portfolio", "",
+      L("The app then tells you, each day, what a shareholder should do.", "سيخبرك التطبيق يوميًا بما يجب أن يفعله حامل السهم.")],
+  ];
+  const done = steps.filter((s) => s[0]).length;
+  return homeCard(L("How to invest: your next steps", "كيف تستثمر: خطواتك التالية"),
+    `<p class="muted tiny">${L(`${done} of ${steps.length} done`, `أنجزت ${done} من ${steps.length}`)}</p><ol class="home-steps">` +
+    steps.map(([ok, title, page, anchor, why]) => `<li class="${ok ? "done" : ""}"><span class="tick">${ok ? "✓" : ""}</span><div>
+      <a href="#" data-home-go="${page}" data-anchor="${anchor}">${title}</a>${rookie ? `<div class="muted tiny">${why}</div>` : ""}</div></li>`).join("") + `</ol>`, rookie);
+}
+
+async function homeBudget() {
+  const b = await api("budget");
+  if (!b || b.empty || b.error) return homeCard(L("Budget", "الميزانية"),
+    `<p class="muted">${L("Enter your income, spending and savings to see how much you can invest.", "أدخل دخلك ومصروفك ومدخراتك لترى المبلغ الذي يمكنك استثماره.")}</p>${goBtn("portfolio", L("Set your budget", "حدّد ميزانيتك"), ' data-anchor="#budgetCard"')}`);
+  const fund = b.emergency_gap ? L(`${fmt(b.emergency_gap, 0)} EGP still to save`, `باقٍ ${fmt(b.emergency_gap, 0)} جنيه للادخار`) : L("Full", "مكتمل");
+  return homeCard(L("Budget", "الميزانية"), kv(L("Free to invest now", "متاح للاستثمار الآن"), `${fmt(b.free_now, 0)} EGP`) +
+    kv(L("Invest each month", "استثمر شهريًا"), `${fmt(b.monthly_invest, 0)} EGP`) + kv(L("Emergency fund", "صندوق الطوارئ"), fund, b.emergency_gap ? "neg" : "pos") +
+    kv(L("You save", "تدّخر"), `${fmt(b.save_rate, 1)}%`) + goBtn("portfolio", L("Open budget", "افتح الميزانية"), ' data-anchor="#budgetCard"'));
+}
+
+async function homePortfolio() {
+  if (!(settings.portfolio || []).length) return homeCard(L("Portfolio", "المحفظة"),
+    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("portfolio", L("Add what you own", "أضف ما تملكه"))}`);
+  const p = await api("portfolio");
+  if (!p || p.error) return homeCard(L("Portfolio", "المحفظة"), `<p class="why">${esc(p ? p.error : L("Couldn't load the portfolio", "تعذّر تحميل المحفظة"))}</p>`);
+  const sells = p.rows.filter((r) => r.rung < 0).map((r) => r.symbol);
+  return homeCard(L("Portfolio", "المحفظة"), kv(L("Value", "القيمة"), `${fmt(p.value, 0)} EGP`) +
+    kv(L("Profit / loss", "الربح / الخسارة"), `${fmt(p.pl, 0)} EGP (${signed(p.pl_pct)})`, p.pl >= 0 ? "pos" : "neg") +
+    kv(L("Stocks", "الأسهم"), String(p.rows.length)) +
+    (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : "") + goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
+}
+
+async function homeMarket() {
+  const h = await api("market_health");
+  if (!h || h.error) return homeCard(L("Market", "السوق"), `<p class="muted">${L("Market data is not available right now.", "بيانات السوق غير متاحة الآن.")}</p>`);
+  const tone = { Healthy: "r2", Mixed: "r0", Weak: "rm3" }[h.label];
+  return homeCard(L("Market", "السوق"), `<span class="badge ${tone}">${esc(tr(h.label))}</span>` +
+    kv("EGX30", `${fmt(h.egx30, 0)} (${signed(h.egx30_change)})`) + kv(L("Stocks above 50-day average", "أسهم فوق متوسط 50 يومًا"), `${h.above_sma50_pct}%`) +
+    kv(L("Up / down today", "صاعد / هابط اليوم"), `${h.advancers} / ${h.decliners}`));
+}
+
+function homeSignals() {
+  const sig = settings.signals || {}, list = (settings.watchlist || []).filter((s) => sig[s] !== undefined);
+  if (!list.length) return homeCard(L("Watchlist signals", "إشارات قائمة المتابعة"),
+    `<p class="muted">${L("Check your watchlist once to see its signals here.", "افحص قائمة المتابعة مرة لترى إشاراتها هنا.")}</p>${goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة"))}`);
+  list.sort((a, b) => sig[b] - sig[a]);
+  return homeCard(L("Watchlist signals", "إشارات قائمة المتابعة"), `<div class="home-sigs">` +
+    list.slice(0, 10).map((s) => `<button class="sig-row" data-go="${esc(s)}"><b>${esc(s)}</b>${halal(s)}${badge(sig[s])}</button>`).join("") +
+    `</div><p class="muted tiny">${L("From your last watchlist check.", "من آخر فحص لقائمة المتابعة.")}</p>`);
+}
+
+async function homeCalendar() {
+  const c = await api("calendar");
+  if (!c || c.error || !c.events.length) return homeCard(L("Coming up", "القادم"), `<p class="muted">${L("No dates loaded.", "لا توجد مواعيد.")}</p>`);
+  return homeCard(L("Coming up", "القادم"), c.events.slice(0, 3).map((e) => kv(esc(AR_UI() ? e.ar : e.en),
+    `${esc(e.date)} · ${L(`${e.days_left} days`, `${e.days_left} يوم`)}`)).join("") + goBtn("calendar", L("Open calendar", "افتح التقويم")));
+}
+
+function homeLearn() {
+  const tips = [
+    [L("A signal is a sign, not a promise", "الإشارة علامة وليست وعدًا"), L("Confirm Buy means several indicators agree. Prices can still fall, so always set a stop.", "شراء مؤكد يعني أن عدة مؤشرات تتفق. قد يهبط السعر رغم ذلك، فحدّد دائمًا وقف الخسارة.")],
+    [L("Don't put it all in one stock", "لا تضع كل أموالك في سهم واحد"), L("Your rules cap each stock and each sector, so one bad company can't sink you.", "قواعدك تحدّ من نصيب كل سهم وكل قطاع، فلا تغرقك شركة واحدة سيئة.")],
+    [L("Gold protects against a falling pound", "الذهب يحمي من هبوط الجنيه"), L("A part in gold funds or gold balances the risk of stocks. See Gold & Silver.", "جزء في صناديق الذهب أو الذهب يوازن مخاطر الأسهم. راجع صفحة الذهب والفضة.")],
+  ];
+  return homeCard(L("Learn the basics", "تعلّم الأساسيات"), tips.map(([h, p]) => `<div class="tip"><b>${h}</b><p class="muted tiny">${p}</p></div>`).join("") +
+    `<button class="ghost small" id="homeGuide">${L("Open the user guide", "افتح دليل المستخدم")}</button>`);
+}
+
+function homeTools() {
+  return homeCard(L("Shortcuts", "اختصارات"), `<div class="btn-row">${goBtn("screener", L("Screener", "فرز الأسهم"))}${goBtn("portfolio", L("Example plan", "خطة مثال"), ' data-anchor="#buildCard"')}` +
+    `${goBtn("watchlist", L("Check watchlist", "افحص قائمة المتابعة"))}${goBtn("news", L("News", "الأخبار"))}</div>`);
+}
+
+let homeRun = 0;
+async function renderHome() {
+  const level = LEVELS[settings.level] ? settings.level : "rookie", run = ++homeRun;
+  $$("#levelSeg button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.level === level)));
+  $("#levelWhat").textContent = AR_UI() ? LEVELS[level].ar : LEVELS[level].en;
+  const make = { steps: () => homeSteps(level === "rookie"), budget: homeBudget, portfolio: homePortfolio, market: homeMarket,
+    signals: homeSignals, calendar: homeCalendar, learn: homeLearn, tools: homeTools };
+  const grid = $("#homeGrid");
+  grid.innerHTML = LEVELS[level].cards.map(() => `<div class="card skeleton h160"></div>`).join("");
+  const parts = await Promise.all(LEVELS[level].cards.map(async (c) => { try { return await make[c](); } catch (e) { return ""; } }));
+  if (run === homeRun) grid.innerHTML = parts.join("");
+}
+$("#levelSeg").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-level]");
+  if (!b) return;
+  save({ level: b.dataset.level }); settings.level = b.dataset.level; renderHome();
+});
+document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-home-go]");
+  if (g) {
+    e.preventDefault(); go(g.dataset.homeGo);
+    if (g.dataset.anchor) setTimeout(() => { const el = $(g.dataset.anchor); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
+  }
+  if (e.target.closest("#homeGuide")) $("#guideBtn").click();
+});
+
+/* Budget card (Portfolio page) */
+function fillBudget() {
+  const b = settings.budget;
+  if (!b || $("#bIncome").value) return;
+  $("#bIncome").value = b.income; $("#bExpenses").value = b.expenses; $("#bSavings").value = b.savings; $("#bMonths").value = String(b.months);
+  api("budget").then((r) => { if (r && !r.empty && !r.error) drawBudget(r); });
+}
+function drawBudget(b) {
+  const stat = (k, v, s = "") => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const names = { stocks: L("Stocks", "أسهم"), gold: L("Gold", "ذهب"), deposits: L("Deposits or money-market funds", "ودائع أو صناديق نقدية") };
+  const how = { stocks: L("follow your rules; the example plan below picks them", "اتبع قواعدك؛ الخطة المثال أدناه تختارها"),
+    gold: L("gold funds or gold; see Gold & Silver", "صناديق الذهب أو الذهب؛ راجع صفحة الذهب والفضة"),
+    deposits: L("bank certificates or money-market funds: safe and ready", "شهادات بنكية أو صناديق نقدية: آمنة وجاهزة") };
+  const steps = [
+    b.emergency_gap
+      ? (b.fill_months ? L(`Finish your emergency fund first: ${fmt(b.emergency_gap, 0)} EGP to go. Saving your monthly surplus fills it in about ${b.fill_months} months.`,
+                          `أكمل صندوق الطوارئ أولًا: باقٍ ${fmt(b.emergency_gap, 0)} جنيه. ادخار الفائض الشهري يكمله في نحو ${b.fill_months} شهرًا.`)
+                       : L(`Your spending is at or above your income, so the emergency fund (${fmt(b.emergency_gap, 0)} EGP to go) can't grow. Cut spending before investing.`,
+                          `مصروفك يساوي دخلك أو يزيد عليه، فلا يمكن أن يكبر صندوق الطوارئ (باقٍ ${fmt(b.emergency_gap, 0)} جنيه). قلّل المصروف قبل الاستثمار.`))
+      : L(`Your emergency fund of ${fmt(b.emergency_target, 0)} EGP is covered. Keep it in a bank account you can reach quickly.`,
+          `صندوق الطوارئ (${fmt(b.emergency_target, 0)} جنيه) مكتمل. احتفظ به في حساب بنكي يسهل الوصول إليه.`),
+    b.free_now ? L(`Invest the ${fmt(b.free_now, 0)} EGP above it in parts over a few weeks, not all on one day.`, `استثمر الـ ${fmt(b.free_now, 0)} جنيه الزائدة على دفعات خلال بضعة أسابيع، لا في يوم واحد.`)
+               : L("Nothing is free to invest yet: savings go to the emergency fund first.", "لا يوجد مبلغ متاح للاستثمار بعد: المدخرات تذهب لصندوق الطوارئ أولًا."),
+    b.monthly_invest ? L(`Each month, invest ${fmt(b.monthly_invest, 0)} EGP (${b.invest_share}% of what is left) with the same split.`, `كل شهر، استثمر ${fmt(b.monthly_invest, 0)} جنيه (${b.invest_share}% من الفائض) بنفس التوزيع.`) : "",
+    L("Before each buy, check the signal and set your stop. Sell signs on what you own come first.", "قبل كل شراء، راجع الإشارة وحدّد وقف الخسارة. علامات البيع على ما تملكه لها الأولوية."),
+  ].filter(Boolean);
+  $("#budgetOut").innerHTML = `<div class="stats">` +
+    stat(L("Left each month", "الفائض الشهري"), `<span class="${b.surplus >= 0 ? "pos" : "neg"}">${fmt(b.surplus, 0)} EGP</span>`, L(`${fmt(b.save_rate, 1)}% of income`, `${fmt(b.save_rate, 1)}% من الدخل`)) +
+    stat(L("Emergency fund", "صندوق الطوارئ"), `${fmt(b.emergency_target, 0)} EGP`, L(`${b.inputs.months} months of spending`, `مصروف ${b.inputs.months} أشهر`)) +
+    stat(L("Free to invest now", "متاح للاستثمار الآن"), `${fmt(b.free_now, 0)} EGP`) +
+    stat(L("Invest each month", "استثمر شهريًا"), `${fmt(b.monthly_invest, 0)} EGP`) + `</div>` +
+    `<h4>${L(`Split for a ${tr(b.profile)} profile`, `التوزيع لملف ${tr(b.profile)}`)}</h4>` +
+    (b.profile_set ? "" : `<p class="muted tiny">${L("You haven't answered My trading rules yet, so this uses the Balanced split.", "لم تُجب عن قواعدي للتداول بعد، فاستُخدم التوزيع المتوازن.")}</p>`) +
+    `<div class="split">` + Object.keys(b.split_pct).map((k) => `<div class="split-row"><div class="split-bar"><span style="width:${b.split_pct[k]}%"></span></div>
+      <div><b>${names[k]} · ${b.split_pct[k]}%</b>${b.free_now ? ` · ${fmt(b.split[k], 0)} EGP` : ""}<div class="muted tiny">${how[k]}</div></div></div>`).join("") + `</div>` +
+    `<h4>${L("How to invest it", "كيف تستثمره")}</h4><ol class="how">${steps.map((s) => `<li>${s}</li>`).join("")}</ol>` +
+    (b.split.stocks >= 1000 ? `<button class="ghost small" id="budgetPlan" data-amount="${Math.floor(b.split.stocks)}">${L(`Build an example plan with ${fmt(b.split.stocks, 0)} EGP`, `ابنِ خطة مثال بمبلغ ${fmt(b.split.stocks, 0)} جنيه`)}</button>` : "") +
+    `<p class="muted tiny">${L("A starting point for planning, not investment advice. Your own situation may call for a different split.", "نقطة بداية للتخطيط وليست نصيحة استثمارية. قد يناسب وضعك توزيعًا مختلفًا.")}</p>`;
+}
+$("#budgetForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("#budgetForm button[type=submit]");
+  await busy(btn, L("Working…", "جارٍ الحساب…"), async () => {
+    const r = await api("save_budget", { income: Number($("#bIncome").value), expenses: Number($("#bExpenses").value),
+      savings: Number($("#bSavings").value), months: Number($("#bMonths").value) });
+    if (!r || r.error) { toast(r ? r.error : L("Couldn't save the budget", "تعذّر حفظ الميزانية")); return; }
+    settings.budget = { ...r.inputs }; drawBudget(r);
+  });
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("#budgetPlan");
+  if (!b) return;
+  $("#buildAmount").value = b.dataset.amount; $("#buildCard").scrollIntoView({ behavior: "smooth" });
+});
 
 /* ---------- start ---------- */
 (async function init() {
@@ -535,7 +737,8 @@ $("#wTable").addEventListener("keydown", (e) => { const tr = e.target.closest("t
   if (!h.has("noalerts")) { checkAlerts(false); setInterval(() => checkAlerts(false), 15 * 60 * 1000); }
   if (h.get("a")) analyse(h.get("a")).then(() => { if (h.has("weekly")) $('#tf [data-tf="w"]').click(); if (h.has("bt")) $("#btBtn").click(); if (h.has("tm")) $("#tmBtn").click(); });
   else if (h.get("p")) { go(h.get("p")); if (h.has("scan")) $("#scanBtn").click(); if (h.has("run")) $("#runScreener").click(); }
-  loadSectors();
+  else go("home");
+  loadSectors(); loadSharia();
   $("#symbol").focus();
 })();
 
@@ -631,6 +834,16 @@ async function loadMetals() {
       <div class="ratio-bar"><span style="left:${ratioPos}%"></span></div><div class="range-ends"><span>40 · gold cheap</span><span>120 · silver cheap</span></div>
       <p class="muted tiny">How many ounces of silver one ounce of gold buys. Above about 80, silver is cheap compared with gold; below about 50, gold is.</p></div></div>`;
   $("#metalsNote").textContent = `${m.source}. These are international prices: Egyptian shop prices for jewellery and bars add a local premium and workmanship fees. Not investment advice.`;
+}
+/* 3.0: Egypt's gold funds (not EGX shares), with their source */
+async function loadGoldFunds() {
+  const g = await api("gold_funds");
+  if (!g || g.error) return;
+  const ar = AR_UI();
+  $("#gfMeta").textContent = L(`${g.count} funds by ${g.data_date}`, `${g.count} صناديق حتى ${g.data_date}`);
+  $("#gfList").innerHTML = g.funds.map((f) => `<div class="gf"><b>${esc(ar ? f.name_ar : f.name)}</b><span class="muted tiny">${esc(ar ? f.manager_ar : f.manager)}</span></div>`).join("");
+  $("#gfNote").innerHTML = L(`Source: <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>, ${esc(g.updated)}. The list names ${g.funds.length} of the ${g.count} funds. A fund's own documents give its fees and how to buy it. Not investment advice.`,
+    `المصدر: <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>، ${esc(g.updated)}. تذكر القائمة ${g.funds.length} من ${g.count} صناديق. نشرة كل صندوق توضّح رسومه وطريقة الشراء. ليست نصيحة استثمارية.`);
 }
 $("#metalsRefresh").addEventListener("click", () => { metalsLoaded = false; $("#metalsGrid").innerHTML = '<div class="card skeleton h160"></div>'.repeat(3); loadMetals(); });
 document.addEventListener("click", (e) => {
@@ -940,7 +1153,7 @@ async function loadPortfolio() {
     const del = (r) => `<td><button class="x" data-hold-del="${r.i}" aria-label="Remove ${esc(r.symbol)}">✕</button></td>`;
     body.innerHTML = p.rows.map((r) => r.error
       ? `<tr><td><b>${esc(r.symbol)}</b></td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td>${del(r)}</tr>`
-      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b><div class="muted tiny ellipsis">${esc(r.name)}</div></td>
+      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
         <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(r.date)}</div></td>
         <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl >= 0 ? "pos" : "neg"}">${fmt(r.pl, 0)}</span></td>
         <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${esc(r.action)}</td>${del(r)}</tr>`).join("");
@@ -990,7 +1203,8 @@ $("#pTable").addEventListener("keydown", (e) => { const tr = e.target.closest("t
 
 /* ---------- 2.1: the same settings on every device ---------- */
 const SHARED = { watchlist: Array.isArray, alerts: Array.isArray, portfolio: Array.isArray, ma: Array.isArray, steps_off: Array.isArray,
-  cash: (v) => typeof v === "number", risk_pct: (v) => typeof v === "number" };
+  cash: (v) => typeof v === "number", risk_pct: (v) => typeof v === "number",
+  level: (v) => typeof v === "string", budget: (v) => !!v && typeof v === "object" && !Array.isArray(v) };
 $("#setCopy").addEventListener("click", async () => {
   const s = await api("get_settings"), t = $("#setCode");
   t.value = btoa(unescape(encodeURIComponent(JSON.stringify(Object.fromEntries(Object.keys(SHARED).map((k) => [k, s[k]]))))));

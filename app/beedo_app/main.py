@@ -1,5 +1,5 @@
 """Beedo-Trade desktop app: a native window (Edge WebView2 on Windows, WebKit on macOS) around the course engine."""
-import csv, datetime as dt, json, os, re, subprocess, sys, threading, time, urllib.request, webbrowser
+import csv, datetime as dt, json, os, re, sqlite3, subprocess, sys, threading, time, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,7 +23,7 @@ else:
 
 import analyze  # noqa: E402  (shared with the Claude skill, so numbers always match)
 import dividends, fundamentals, metals, timemachine  # noqa: E402  (also shared with the skill)
-from beedo_app import engine, events, licence  # noqa: E402
+from beedo_app import engine, events, licence, sharia, store  # noqa: E402
 
 from beedo_app import __version__ as VERSION  # noqa: E402  (single source: beedo_app/__init__.py)
 MAC = sys.platform == "darwin"
@@ -89,9 +89,20 @@ class Api:
     # ---------- settings ----------
     def get_settings(self):
         try:
-            return {**DEFAULTS, **json.loads(SETTINGS.read_text(encoding="utf-8"))}
+            s = {**DEFAULTS, **json.loads(SETTINGS.read_text(encoding="utf-8"))}
         except (OSError, ValueError):
-            return dict(DEFAULTS)
+            s = dict(DEFAULTS)
+        # 3.0: holdings, level and budget live in the database on the device (moashir.db beside settings.json)
+        db = store.Store(DATA_DIR / "moashir.db")
+        try:
+            if not db.exists():  # first start of 3.0: move what older versions kept in settings.json
+                db.set_holdings(s.get("portfolio") or [])
+                db.put({k: s[k] for k in store.KV_KEYS if k in s})
+            s["portfolio"] = db.holdings()
+            s.update(db.values())
+        except (sqlite3.Error, OSError):
+            pass  # no database: settings.json keeps them, as before
+        return s
 
     def save_settings(self, patch):
         if patch and "ma" in patch:
@@ -106,11 +117,21 @@ class Api:
             off = sorted({int(n) for n in patch["steps_off"] if int(n) in engine.SCORED})
             patch = {**patch, "steps_off": off}
             engine.OFF.clear(); engine.OFF.update(off)
+        if patch and "level" in patch and patch["level"] not in store.LEVELS:
+            patch = {k: v for k, v in patch.items() if k != "level"}
         with self._save_lock:
             s = {**self.get_settings(), **(patch or {})}
+            db, in_db = store.Store(DATA_DIR / "moashir.db"), True
+            try:
+                if patch and "portfolio" in patch:
+                    s["portfolio"] = db.set_holdings(patch["portfolio"])  # one row per code, no duplicates
+                db.put(patch)
+            except (sqlite3.Error, OSError):
+                in_db = False  # keep them in settings.json instead
+            disk = {k: v for k, v in s.items() if not (in_db and (k == "portfolio" or k in store.KV_KEYS))}
             try:
                 DATA_DIR.mkdir(parents=True, exist_ok=True)
-                SETTINGS.write_text(json.dumps(s, indent=1), encoding="utf-8")
+                SETTINGS.write_text(json.dumps(disk, indent=1), encoding="utf-8")
             except OSError as e:
                 return {"error": f"Could not save settings: {e}"}
             return s
@@ -380,13 +401,16 @@ class Api:
         except Exception as e:
             return {"error": str(e)}
 
-    def screener(self, min_quality=2, min_rung=2, sector=""):
-        """Rates every EGX company, keeps those meeting the quality bar, then runs the course checklist on the best 40."""
+    def screener(self, min_quality=2, min_rung=2, sector="", sharia_only=False):
+        """Rates every EGX company, keeps those meeting the quality bar, then runs the course checklist on the best 40.
+        sharia_only keeps only the stocks in the EGX33 Shariah Index."""
         try:
             rows = fundamentals.market()
         except Exception as e:
             return {"error": str(e)}
-        rated = [fundamentals.rate(r, rows) for r in rows if not sector or r.get("sector") == sector]
+        halal = set(sharia.load()["symbols"]) if sharia_only else None
+        rated = [fundamentals.rate(r, rows) for r in rows if (not sector or r.get("sector") == sector)
+                 and (halal is None or r.get("symbol") in halal)]
         keep = [f for f in rated if f["quality"]["level"] is not None and f["quality"]["level"] >= int(min_quality)]
         keep.sort(key=lambda f: -f["quality"]["score"])
         checked = keep[:40]  # each technical check downloads a year of prices, so cap the work
@@ -396,6 +420,38 @@ class Api:
         hits.sort(key=lambda r: (-r["rung"], -(r["quality_score"] or 0)))
         return {"rated": len(rated), "passed_quality": len(keep), "checked": len(checked),
                 "skipped_no_prices": sum(1 for r in results if r.get("error")), "results": hits}
+
+    # ---------- 3.0: Sharia-compliant stocks, gold funds, budget ----------
+    def sharia(self):
+        """The EGX33 Shariah Index list, with its source and the date of its review."""
+        try:
+            return sharia.load()
+        except Exception as e:
+            return {"error": f"Could not load the Sharia-compliant list: {e}"}
+
+    def gold_funds(self):
+        return sharia.GOLD_FUNDS
+
+    def budget(self):
+        """The plan from the saved budget, without saving; {"empty": True} before a budget is entered."""
+        s = self.get_settings()
+        if not s.get("budget"):
+            return {"empty": True}
+        try:
+            return engine.budget_plan(s["budget"], (s.get("profile") or {}).get("label"))
+        except (TypeError, ValueError, KeyError):
+            return {"empty": True}
+
+    def save_budget(self, budget):
+        """Monthly income and spending, savings and the months of spending to keep aside -> what is free to invest."""
+        try:
+            b = engine.budget_plan(budget, (self.get_settings().get("profile") or {}).get("label"))
+        except (TypeError, ValueError, KeyError):
+            return {"error": "Fill in every amount with a number of 0 or more."}
+        if b.get("error"):
+            return b
+        self.save_settings({"budget": {**b["inputs"], "date": dt.date.today().isoformat()}})
+        return b
 
     # ---------- 2.3: my trading rules, example plan ----------
     def save_profile(self, answers):

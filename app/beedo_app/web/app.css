@@ -363,3 +363,45 @@ button.busy::before { content: ""; display: inline-block; width: 12px; height: 1
   nav::-webkit-scrollbar { display: none; }
   .nav-item { flex: 0 0 auto; min-width: 64px; }
 }
+
+/* 3.0: Sharia badge, screener checkbox, gold funds */
+.halal { display: inline-block; margin-inline-start: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
+  vertical-align: middle; color: #059669; background: color-mix(in srgb, #10B981 16%, transparent); border: 1px solid color-mix(in srgb, #10B981 40%, transparent); }
+[data-theme="dark"] .halal { color: #34D399; }
+.sym .halal { font-size: 12px; }
+.filters .check-line { flex-direction: row; align-items: center; gap: 8px; white-space: nowrap; padding-bottom: 10px; font-size: 13px; color: var(--text); }
+.check-line input { accent-color: var(--btn); width: 18px; height: 18px; }
+.gf-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.gf { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2, var(--panel)); }
+
+/* 3.0: Home dashboard, level picker, budget */
+.level-card .segmented { margin: 0; flex-wrap: wrap; }
+.level-card .segmented button { padding: 8px 16px; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.home-card { display: flex; flex-direction: column; gap: 6px; }
+.home-card.wide { grid-column: 1 / -1; }
+.home-card .btn-row, .home-card > button { margin-top: 8px; align-self: flex-start; }
+.home-card .btn-row { flex-wrap: wrap; }
+.home-steps { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 10px; }
+.home-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.home-steps .tick { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.home-steps li.done .tick { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); }
+.home-steps li.done a { color: var(--muted); text-decoration: line-through; }
+.home-steps a { font-weight: 600; color: var(--text); }
+.home-sigs { display: grid; gap: 6px; }
+.sig-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 10px; cursor: pointer; color: var(--text); text-align: start; }
+.sig-row b { margin-inline-end: auto; }
+.sig-row:hover { border-color: var(--btn); }
+.tip { border-inline-start: 3px solid var(--btn); padding-inline-start: 10px; }
+.tip p { margin: 2px 0 0; }
+.split { display: grid; gap: 10px; margin: 8px 0 12px; }
+.split-row { display: grid; grid-template-columns: 120px 1fr; gap: 12px; align-items: center; }
+.split-bar { height: 10px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+.split-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--btn), var(--btn-2)); }
+.how { padding-inline-start: 20px; display: grid; gap: 6px; margin: 6px 0 12px; }
+#budgetOut h4 { margin: 14px 0 4px; }
+@media (max-width: 760px) {
+  .home-grid { grid-template-columns: 1fr; }
+  .level-card .segmented { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .split-row { grid-template-columns: 70px 1fr; }
+}
