@@ -56,7 +56,7 @@ async function loadSharia() {
   for (const id of Object.keys(tableRows)) fillTable(id, tableRows[id]);
   if (current) $("#rSym").innerHTML = esc(current.symbol) + halal(current.symbol);
 }
-const save = (patch) => { Object.assign(settings, patch); api("save_settings", patch); };
+const save = (patch) => { Object.assign(settings, patch); return api("save_settings", patch); };  // await it before reading back from the engine
 const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), Math.max(2600, msg.length * 55)); };
 
 /* ---------- navigation ---------- */
@@ -1282,33 +1282,37 @@ $("#alertForm").addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const a = e.target.closest("[data-alert-del]"), h = e.target.closest("[data-hold-del]");
   if (a) { save({ alerts: settings.alerts.filter((_, i) => i !== Number(a.dataset.alertDel)) }); drawAlerts(); }
-  if (h) { e.stopPropagation(); save({ portfolio: settings.portfolio.filter((_, i) => i !== Number(h.dataset.holdDel)) }); loadPortfolio(); }
+  // 3.0.1: wait for the save, or the list reloads from the old copy and the removed row comes back
+  if (h) { e.stopPropagation(); save({ portfolio: settings.portfolio.filter((_, i) => i !== Number(h.dataset.holdDel)) }).then(loadPortfolio); }
 }, true);
 
 /* ---------- 1.5: portfolio ---------- */
+let pSeq = 0;  // 3.0.1: only the newest load may draw, or a slow older one brings a removed row back
 async function loadPortfolio() {
-  const body = $("#pTable tbody"), btn = $("#pRefresh");
+  const body = $("#pTable tbody"), btn = $("#pRefresh"), seq = ++pSeq;
   const merged = mergeHoldings(settings.portfolio);
-  if (merged.length !== (settings.portfolio || []).length) save({ portfolio: merged });  // duplicates saved by older versions
+  if (merged.length !== (settings.portfolio || []).length) await save({ portfolio: merged });  // duplicates saved by older versions
   if (!(settings.portfolio || []).length) {
     $("#pTotals").innerHTML = "";
-    body.innerHTML = `<tr><td colspan="11" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="10" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr>`;
     return;
   }
-  btn.disabled = true; body.innerHTML = `<tr><td colspan="11" class="muted center">Loading prices…</td></tr>`;
+  btn.disabled = true; body.innerHTML = `<tr><td colspan="10" class="muted center">Loading prices…</td></tr>`;
   try {
     const p = await api("portfolio");
-    if (!p || p.error) { body.innerHTML = `<tr><td colspan="11" class="why">${esc(p ? p.error : "Couldn't load the portfolio")}</td></tr>`; return; }
+    if (seq !== pSeq) return;
+    if (!p || p.error) { body.innerHTML = `<tr><td colspan="10" class="why">${esc(p ? p.error : "Couldn't load the portfolio")}</td></tr>`; return; }
     const stat = (k, v, s = "") => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     $("#pTotals").innerHTML = stat("Cost", `${fmt(p.cost, 0)} EGP`) + stat("Value", `${fmt(p.value, 0)} EGP`, "at the last close") +
       stat("Profit / loss", `<span class="${p.pl >= 0 ? "pos" : "neg"}">${fmt(p.pl, 0)} EGP</span>`) + stat("Return", signed(p.pl_pct));
-    const del = (r) => `<td><button class="x" data-hold-del="${r.i}" aria-label="Remove ${esc(r.symbol)}">✕</button></td>`;
+    // 3.0.1: the remove button sits beside the code, so it stays on screen on a phone (testers couldn't reach the last column)
+    const del = (r) => `<button class="x" data-hold-del="${r.i}" aria-label="${esc(L(`Remove ${r.symbol}`, `حذف ${r.symbol}`))}" title="${esc(L("Remove", "حذف"))}">✕</button>`;
     body.innerHTML = p.rows.map((r) => r.error
-      ? `<tr><td><b>${esc(r.symbol)}</b></td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td>${del(r)}</tr>`
-      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
+      ? `<tr><td><b>${esc(r.symbol)}</b>${del(r)}</td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td></tr>`
+      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
         <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td>
         <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl >= 0 ? "pos" : "neg"}">${fmt(r.pl, 0)}</span></td>
-        <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${esc(r.action)}</td>${del(r)}</tr>`).join("");
+        <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${esc(r.action)}</td></tr>`).join("");
   } finally { btn.disabled = false; }
 }
 $("#pRefresh").addEventListener("click", loadPortfolio);
@@ -1344,8 +1348,10 @@ $("#pForm").addEventListener("submit", (e) => {
   busy(btn, L("Checking…", "جارٍ التحقق…"), async () => {
     const c = await api("check_code", symbol);
     if (!c || !c.ok) return notEgx(c, symbol);  // the typed values stay in the boxes so they can be corrected
+    if (c.unchecked) toast(L(`Couldn't check ${symbol} online, so it was added as typed. If it shows no prices, remove it with ✕.`,
+                             `تعذّر التحقق من ${symbol} عبر الإنترنت، فتمت إضافته كما كُتب. إن لم تظهر له أسعار فاحذفه بزر ✕.`));
     const had = (settings.portfolio || []).some((h) => h.symbol === symbol);
-    save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price }]) });
+    await save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price }]) });
     if (had) toast(L(`${symbol} is already in your portfolio: the quantities were added and the average price updated`,
                      `${symbol} موجود في محفظتك بالفعل: تمت إضافة الكمية وتحديث متوسط سعر الشراء`));
     form.reset(); loadPortfolio();
