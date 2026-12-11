@@ -173,6 +173,8 @@ class Api:
     # ---------- trial version ----------
     def trial(self):
         """Trial end date, days left, this device's code, and whether an unlock code opens it."""
+        if ANDROID:  # the phone app comes from Google Play, where features can't be unlocked with outside codes
+            return {"store": True, "end": None, "days_left": None, "device": None, "unlocked": True, "until": None, "locked": False}
         s = self.get_settings()
         if not s.get("install_id"):  # Android has no machine id: a random id, kept with the settings
             s = self.save_settings({"install_id": licence.new_install_id()})

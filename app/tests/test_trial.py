@@ -40,3 +40,15 @@ def test_trial_locks_after_the_end_date(monkeypatch):
 def test_device_code_is_stable():
     a = licence.device_code("install-1")
     assert a == licence.device_code("install-1") and len(a) == 9 and a[4] == "-"
+
+
+def test_google_play_app_has_no_trial(tmp_path, monkeypatch):
+    from beedo_app import main
+    monkeypatch.setattr(main, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(main, "SETTINGS", tmp_path / "settings.json")
+    monkeypatch.setattr(main, "ANDROID", True)
+    monkeypatch.setattr(licence, "TRIAL_END", dt.date(2000, 1, 1))  # long past: a desktop copy would be locked
+    t = main.Api().trial()
+    assert t["store"] and not t["locked"] and not main.Api()._locked()
+    monkeypatch.setattr(main, "ANDROID", False)
+    assert main.Api().trial()["locked"]  # Windows and Mac keep the trial

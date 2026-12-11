@@ -24,7 +24,7 @@ On GitHub: **Mo'ashir Trade › Settings › Secrets and variables › Actions �
 | `PLAY_UPLOAD_KEYSTORE` | Paste the clipboard from step 1 (a long line of letters and numbers) |
 | `PLAY_UPLOAD_PASSWORD` | The password you chose |
 
-From then on, every release also gets `Mo'ashir Trade-<version>-play.aab`, signed with your key. That is the file you upload to Google Play. (The `.apk` stays for installing outside Play.)
+From then on, every release also gets `Moashir-Trade-<version>-play.aab`, signed with your key. That is the file you upload to Google Play. (From 2.3 the test `.apk` is only a build artifact on the Actions page, not a release file.)
 
 ## 3. Create the app in Play Console
 
@@ -51,6 +51,7 @@ From then on, every release also gets `Mo'ashir Trade-<version>-play.aab`, signe
 | Health | No |
 | App category | **Finance** |
 | Contact details | Your email (required by Google, shown on the store page) and optionally `https://github.com/BeedoElOmda/Beedo-Trade` as the website |
+| Foreground service | If Play Console asks about foreground service permissions: the app shows no foreground service of its own; the permission comes from Android's WorkManager library, used only for the once-a-day alert check after the close. Explain it that way in the form; the app starts no foreground service itself |
 
 **Data safety answers**
 
@@ -125,7 +126,7 @@ Mo'ashir Trade is a learning and decision-support tool, not investment advice. I
 • العربية والإنجليزية، ومظهر فاتح وداكن
 • بدون حساب، وبياناتك تبقى على هاتفك
 
-Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة استثمارية، ولا تنفذ أي أوامر. الأسعار بنهاية اليوم وقد تتأخر: تحقق دائمًا من السعر الحالي وإفصاحات اليوم قبل التداول.
+Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة استثمارية، ولا تنفذ أي أوامر. الأسعار متأخرة 15 دقيقة: تحقق دائمًا من السعر الحالي وإفصاحات اليوم قبل التداول.
 ```
 
 **Graphics** (in `mobile/play/store/`)
@@ -137,6 +138,14 @@ Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة
 | Phone screenshots (2 to 8) | `phone-1-analyze-COMI.png`, `phone-2-analyze-ETEL.png`, `phone-3-watchlist.png`, `phone-4-gold-silver.png` |
 
 To redo the icon and banner after changing `app/packaging/icon.png`: `python mobile/play/make_store_art.py`.
+
+## Release checks (checked on the 2.3.2 bundle; 2.3.3 builds the same way)
+
+- Target API level **36** (Android 16), which Google requires for new apps and updates since 31 August 2026. Minimum Android 7.0 (API 24).
+- Version code from the version number: 2.3.3 → `2030300`. Each release must be higher than the last one uploaded.
+- Native libraries aligned for 16 KB memory pages.
+- No trial or unlock code in the Android app (Google Play's payments policy doesn't allow unlocking features with codes sold outside Play).
+- Permissions: Internet, notifications, and the ones WorkManager adds for the daily alert check.
 
 ## 6. Test, then publish
 
