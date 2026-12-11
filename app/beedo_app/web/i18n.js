@@ -3,6 +3,15 @@
    Company names, stock codes and source names (TradingView, Yahoo Finance) stay in English on purpose. */
 "use strict";
 const AR = {
+  "Calendar reminders:": "تذكيرات التقويم:", "Past rate decisions:": "قرارات الفائدة السابقة:", "Readable dates:": "تواريخ أوضح:",
+  "press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.": "اضغط الجرس على أي موعد، أو فعّل التذكير بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي: تصلك التذكرة قبله بيوم وفي يومه.",
+  "the Calendar shows each CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with the source.": "يعرض التقويم كل قرار للبنك المركزي المصري والفيدرالي الأمريكي في 2025 و2026 (خفض أو تثبيت أو رفع) والسعر بعده، مع المصدر.",
+  "dates read 11 Dec 2026, in Arabic too, and indicator 13 shows Company quality on its own line under Fundamentals.": "تظهر التواريخ بصيغة 11 ديسمبر 2026، ويعرض المؤشر 13 جودة الشركة في سطر مستقل تحت التحليل الأساسي.",
+  /* 3.0: calendar reminders and past rate decisions */
+  "Remind me of every CBE and US Fed rate decision": "ذكّرني بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي",
+  "A reminder comes the day before and on the day: a notification on the phone, and an alert in the app on the computer. Press the bell on any date to be reminded of just that one.": "تصلك التذكرة قبل الموعد بيوم وفي يومه: إشعار على الهاتف، وتنبيه داخل التطبيق على الكمبيوتر. اضغط الجرس على أي موعد لتُذكَّر به وحده.",
+  "Past rate decisions": "قرارات الفائدة السابقة", "Central Bank of Egypt": "البنك المركزي المصري", "US Fed": "الفيدرالي الأمريكي",
+  "Date": "التاريخ", "Decision": "القرار", "Rate after": "السعر بعده",
   // menu and common buttons
   "Mo'ashir Trade": "مؤشر تريد",
   "Analyze": "تحليل", "Watchlist": "قائمة المتابعة", "Portfolio": "المحفظة", "Gold & Silver": "الذهب والفضة", "Screener": "فرز الأسهم", "Headlines from Google News. Tap one to read it on the publisher's site. Mo'ashir Trade doesn't check or endorse the news.": "العناوين من أخبار Google. اضغط على أي عنوان لقراءته في موقع الناشر. مؤشر تريد لا يراجع الأخبار ولا يتبناها.", "Interest-rate decisions and Egypt's debt repayments that move the EGX, the pound and gold, with the latest headlines.": "قرارات الفائدة ومواعيد سداد ديون مصر التي تحرّك البورصة المصرية والجنيه والذهب، مع آخر العناوين.", "Signals in the 3 days before or after a rate decision carry more risk: prices can swing sharply. Dates come from the Federal Reserve and the Central Bank of Egypt; bond repayments are Egypt's listed Eurobonds and can change if a bond is bought back early.": "الإشارات خلال 3 أيام قبل قرار الفائدة أو بعده تحمل مخاطرة أعلى لأن الأسعار قد تتحرك بقوة. المواعيد من الاحتياطي الفيدرالي والبنك المركزي المصري، ومواعيد السداد هي سندات مصر الدولية المدرجة وقد تتغير إذا اشترت مصر سندًا قبل موعده.", "Calendar": "التقويم", "Calendar & News": "التقويم والأخبار", "Coming up": "المواعيد القادمة", "News": "الأخبار", "EGX": "البورصة المصرية", "About": "عن البرنامج",
@@ -67,7 +76,7 @@ const AR = {
   "Combined view: company + chart": "الرؤية المجمّعة: الشركة + الرسم البياني",
   "Key figures": "أهم الأرقام", "Chart": "الرسم البياني", "Daily": "يومي", "Weekly": "أسبوعي",
   "Support / resistance": "الدعم / المقاومة", "Swing points": "القمم والقيعان",
-  "Company rating": "تقييم الشركة", "Technical and fundamental analysis": "التحليل الفني والأساسي", "MACD (12 / 26 / 9)": "مؤشر MACD (12 / 26 / 9)", "Fundamentals (company quality)": "التحليل الأساسي (جودة الشركة)",
+  "Company rating": "تقييم الشركة", "Technical and fundamental analysis": "التحليل الفني والأساسي", "MACD (12 / 26 / 9)": "مؤشر MACD (12 / 26 / 9)", "Fundamentals (company quality)": "التحليل الأساسي (جودة الشركة)", "Fundamentals": "التحليل الأساسي",
   "Not rated: too few reported figures for this company": "غير مقيَّمة: أرقام الشركة المعلنة قليلة",
   "Not counted. Rely on the technical indicators and keep positions small.": "لا تُحسب. اعتمد على المؤشرات الفنية وأبقِ المراكز صغيرة.",
   "From the company's reported figures (P/E, P/B, return on equity, margin, debt, growth, dividend). A Strong company adds +1 to the score, a Weak one -1. See Key figures and the scorecard.":

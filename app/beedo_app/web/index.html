@@ -328,8 +328,18 @@
       <div class="card">
         <div class="card-head"><h3>Coming up</h3><span class="muted tiny" id="calMeta"></span></div>
         <div id="calError" class="notice error hidden"></div>
+        <label class="check-line cal-all"><input type="checkbox" id="calAll"> Remind me of every CBE and US Fed rate decision</label>
+        <p class="muted tiny cal-help">A reminder comes the day before and on the day: a notification on the phone, and an alert in the app on the computer. Press the bell on any date to be reminded of just that one.</p>
         <div id="calList" class="cal-list"><div class="skeleton h160"></div></div>
         <p class="muted tiny">Signals in the 3 days before or after a rate decision carry more risk: prices can swing sharply. Dates come from the Federal Reserve and the Central Bank of Egypt; bond repayments are Egypt's listed Eurobonds and can change if a bond is bought back early.</p>
+      </div>
+      <div class="card rate-hist">
+        <div class="card-head"><h3>Past rate decisions</h3>
+          <div class="segmented" id="histSeg" role="radiogroup" aria-label="Central bank"><button data-bank="cbe" role="radio" aria-checked="true">Central Bank of Egypt</button><button data-bank="fed" role="radio" aria-checked="false">US Fed</button></div></div>
+        <div id="histNow" class="hist-now"></div>
+        <div class="hist-chart" id="histChart"></div>
+        <div class="table-wrap"><table class="table hist-table" id="histTable"><thead><tr><th>Date</th><th>Decision</th><th class="num">Rate after</th></tr></thead><tbody></tbody></table></div>
+        <p class="muted tiny" id="histSrc"></p>
       </div>
     </section>
 
@@ -418,6 +428,9 @@
               <li><b>Safer portfolio:</b> codes are checked, the same stock is kept once, and your data stays in a small database on this device.</li>
               <li><b>New look:</b> the graphite and violet theme and icon.</li>
               <li><b>Automatic updates:</b> prices update by themselves every 15 minutes while the market is open.</li>
+              <li><b>Calendar reminders:</b> press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.</li>
+              <li><b>Past rate decisions:</b> the Calendar shows each CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with the source.</li>
+              <li><b>Readable dates:</b> dates read 11 Dec 2026, in Arabic too, and indicator 13 shows Company quality on its own line under Fundamentals.</li>
             </ul>
           </div>
           <div class="card span3">

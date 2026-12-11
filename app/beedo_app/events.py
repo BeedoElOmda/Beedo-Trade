@@ -48,6 +48,88 @@ BUILTIN = {
     ],
 }
 
+# 3.0: past rate decisions (newest first in the app). CBE: overnight deposit / lending rate after the decision.
+# Fed: federal funds target range after the decision (the Fed's table lists the day after, when it takes effect).
+# Checked on 11 Dec 2026 against the Federal Reserve's own list of rate changes and the CBE's MPC press releases.
+FED_HIST_SRC = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm"
+CBE_HIST_SRC = "https://www.cbe.org.eg/en/monetary-policy"
+
+
+def _h(date, change_bp, low, high):
+    return {"date": date, "change_bp": change_bp, "low": low, "high": high}
+
+
+HISTORY = {
+    "updated": "2026-12-11",
+    "cbe": [_h("2025-02-20", 0, 27.25, 28.25), _h("2025-04-17", -225, 25.0, 26.0), _h("2025-05-22", -100, 24.0, 25.0),
+            _h("2025-07-10", 0, 24.0, 25.0), _h("2025-08-28", -200, 22.0, 23.0), _h("2025-10-02", -100, 21.0, 22.0),
+            _h("2025-11-20", 0, 21.0, 22.0), _h("2025-12-25", -100, 20.0, 21.0), _h("2026-02-12", -100, 19.0, 20.0),
+            _h("2026-04-02", 0, 19.0, 20.0), _h("2026-05-21", 0, 19.0, 20.0), _h("2026-07-09", 0, 19.0, 20.0),
+            _h("2026-08-20", 0, 19.0, 20.0), _h("2026-09-24", 0, 19.0, 20.0), _h("2026-10-29", 100, 20.0, 21.0)],
+    "fed": [_h("2025-01-29", 0, 4.25, 4.5), _h("2025-03-19", 0, 4.25, 4.5), _h("2025-05-07", 0, 4.25, 4.5),
+            _h("2025-06-18", 0, 4.25, 4.5), _h("2025-07-30", 0, 4.25, 4.5), _h("2025-09-17", -25, 4.0, 4.25),
+            _h("2025-10-29", -25, 3.75, 4.0), _h("2025-12-10", -25, 3.5, 3.75), _h("2026-01-28", 0, 3.5, 3.75),
+            _h("2026-03-18", 0, 3.5, 3.75), _h("2026-04-29", 0, 3.5, 3.75), _h("2026-06-17", 0, 3.5, 3.75),
+            _h("2026-07-29", 0, 3.5, 3.75), _h("2026-09-16", 25, 3.75, 4.0), _h("2026-10-28", 0, 3.75, 4.0),
+            _h("2026-12-09", 25, 4.0, 4.25)],
+}
+
+
+def _valid_history(h):
+    """Each bank: a list of decisions with an ISO date, a whole change in basis points and low <= high rates."""
+    try:
+        dt.date.fromisoformat(h["updated"])
+        for k in RATE_KINDS:
+            for e in h[k]:
+                dt.date.fromisoformat(e["date"])
+                if int(e["change_bp"]) != e["change_bp"] or not 0 <= float(e["low"]) <= float(e["high"]) < 100:
+                    return False
+        return True
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def history(data=None):
+    """Past CBE and Fed decisions, newest first: the decision (cut, hold or hike), the change and the rate after it.
+    The online calendar file can carry a newer "history" block, so new decisions show without a new app version."""
+    h = HISTORY
+    online = (data or {}).get("history")
+    if online and _valid_history(online) and online["updated"] >= HISTORY["updated"]:
+        h = online
+    out = {"updated": h["updated"], "sources": {"cbe": CBE_HIST_SRC, "fed": FED_HIST_SRC}}
+    for k in RATE_KINDS:
+        rows = []
+        for e in sorted(h[k], key=lambda e: e["date"], reverse=True):
+            c = int(e["change_bp"])
+            rows.append({**e, "decision": "hike" if c > 0 else "cut" if c < 0 else "hold"})
+        out[k] = rows
+    return out
+
+
+AR_DAYS = ("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+AR_MONTHS = ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+
+
+def reminders(prefs, today=None, data=None):
+    """Calendar events the user asked to be reminded of, the day before and on the day.
+    prefs: {"all_rates": bool, "dates": ["2026-12-17:cbe", ...]}."""
+    prefs = prefs or {}
+    want = set(prefs.get("dates") or [])
+    out = []
+    for e in upcoming(today, data, limit=50):
+        if e["days_left"] > 1:
+            continue
+        if f"{e['date']}:{e['kind']}" in want or (prefs.get("all_rates") and e["kind"] in RATE_KINDS):
+            d = dt.date.fromisoformat(e["date"])
+            day = f"{d.strftime('%a')} {d.day} {d.strftime('%b %Y')}"
+            when = "Today" if e["days_left"] == 0 else "Tomorrow"
+            day_ar = f"{AR_DAYS[d.weekday()]} {d.day} {AR_MONTHS[d.month - 1]} {d.year}"
+            out.append({"symbol": {"fed": "US Fed", "cbe": "CBE", "debt": "Egypt debt"}[e["kind"]], "kind": "calendar",
+                        "date": e["date"], "event": e["kind"], "text": f"{when}: {e['en']} ({day})",
+                        "text_ar": f"{'اليوم' if e['days_left'] == 0 else 'غدًا'}: {e['ar']} ({day_ar})"})
+    return out
+
+
 _cache = {}
 _lock = threading.Lock()
 

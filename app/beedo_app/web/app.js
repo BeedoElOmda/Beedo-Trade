@@ -3,6 +3,17 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+/* 3.0: dates read the natural way: "11 Dec 2026" in English, "11 ديسمبر 2026" in Arabic, never "2026-12-11" */
+const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?Z?)?/;
+function dt(s) {
+  const t = s == null ? "" : String(s), m = ISO_DAY.exec(t);
+  if (!m) return t;
+  let ar = false; try { ar = settings.lang === "ar"; } catch (e) { /* settings not ready */ }
+  let out = new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+    .format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)));
+  if (m[4]) out += ` ${m[4]}:${m[5]}`;
+  return out + t.slice(m[0].length);
+}
 const fmt = (n, d = 2) => (n == null || isNaN(n) ? "–" : Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RUNGS = { 3: "Confirm Buy", 2: "First Buy", 1: "Alarm Buy", 0: "Hold", "-1": "Alarm Sell", "-2": "First Sell", "-3": "Confirm Sell" };
 const rcls = (r) => (r >= 0 ? `r${r}` : `rm${-r}`);
@@ -32,16 +43,16 @@ let current = null, charts = null;
 let SHARIA = new Set(), shariaInfo = null;
 function halal(sym) {
   if (!SHARIA.has(sym)) return "";
-  const t = L(`In the ${shariaInfo.index} (review from ${shariaInfo.effective}). A screening result, not a fatwa.`,
-    `ضمن مؤشر ${shariaInfo.index} (مراجعة ${shariaInfo.effective}). نتيجة فحص وليست فتوى.`);
+  const t = L(`In the ${shariaInfo.index} (review from ${dt(shariaInfo.effective)}). A screening result, not a fatwa.`,
+    `ضمن مؤشر ${shariaInfo.index} (مراجعة ${dt(shariaInfo.effective)}). نتيجة فحص وليست فتوى.`);
   return ` <span class="halal" title="${esc(t)}">${L("Sharia", "شرعي")}</span>`;
 }
 async function loadSharia() {
   const s = await api("sharia");
   if (!s || s.error || !Array.isArray(s.symbols)) return;
   SHARIA = new Set(s.symbols); shariaInfo = s;
-  $("#shariaSrc").innerHTML = L(`Sharia-compliant: the ${esc(s.index)}, review in effect from ${esc(s.effective)}, as listed by <a href="#" data-url="${esc(s.source_url)}">${esc(s.source)}</a> on ${esc(s.updated)}. Being in the index is a screening result, not a fatwa.`,
-    `المتوافقة مع الشريعة: مؤشر ${esc(s.index)}، المراجعة السارية من ${esc(s.effective)}، كما نشرها <a href="#" data-url="${esc(s.source_url)}">${esc(s.source)}</a> في ${esc(s.updated)}. وجود السهم في المؤشر نتيجة فحص وليس فتوى.`);
+  $("#shariaSrc").innerHTML = L(`Sharia-compliant: the ${esc(s.index)}, review in effect from ${esc(dt(s.effective))}, as listed by <a href="#" data-url="${esc(s.source_url)}">${esc(s.source)}</a> on ${esc(dt(s.updated))}. Being in the index is a screening result, not a fatwa.`,
+    `المتوافقة مع الشريعة: مؤشر ${esc(s.index)}، المراجعة السارية من ${esc(dt(s.effective))}، كما نشرها <a href="#" data-url="${esc(s.source_url)}">${esc(s.source)}</a> في ${esc(s.updated)}. وجود السهم في المؤشر نتيجة فحص وليس فتوى.`);
   for (const id of Object.keys(tableRows)) fillTable(id, tableRows[id]);
   if (current) $("#rSym").innerHTML = esc(current.symbol) + halal(current.symbol);
 }
@@ -146,7 +157,7 @@ function fromOffline(symbol, err) {
   try {
     const hit = JSON.parse(localStorage.getItem("lastResults") || "{}")[symbol];
     if (!hit) return false;
-    render(hit.d); toast(`No internet: showing ${symbol} as saved on ${hit.at}`);
+    render(hit.d); toast(`No internet: showing ${symbol} as saved on ${dt(hit.at)}`);
     return true;
   } catch { return false; }
 }
@@ -187,7 +198,7 @@ function render(d) {
   $("#rSym").innerHTML = esc(d.symbol) + halal(d.symbol);
   $("#rName").textContent = d.name;
   $("#rClose").textContent = `${fmt(d.last_bar.c)} EGP`;
-  $("#rDate").textContent = d.snapshot ? d.source : `${d.last_bar.partial ? "Today so far (up to 15 minutes delayed)" : `Last close: ${d.last_bar.d}`} · ${d.source}`;
+  $("#rDate").textContent = d.snapshot ? d.source : `${d.last_bar.partial ? "Today so far (up to 15 minutes delayed)" : `Last close: ${dt(d.last_bar.d)}`} · ${d.source}`;
   $("#rBadge").outerHTML = `<div class="badge big ${rcls(s.rung)}" id="rBadge">${esc(s.label)}</div>`;
   $("#rWhy").textContent = s.why.charAt(0).toUpperCase() + s.why.slice(1) + ".";
   ladder($("#ladder"), s.rung);
@@ -204,7 +215,7 @@ function render(d) {
   drawActions(d);
   // tick box: count this step in the signal (steps 10-11 are judged by eye, so they have none)
   $("#checklist").innerHTML = d.steps.map((st) => `<li class="${st.off ? "off" : ""}">
-      <span class="num">${[10, 11].includes(st.n) ? "" : `<input type="checkbox" class="step-on" data-n="${st.n}" ${st.off ? "" : "checked"} title="Count this indicator in the signal" aria-label="Count indicator ${st.n} in the signal">`}${st.n}</span><span class="name">${esc(st.name)}</span>
+      <span class="num">${[10, 11].includes(st.n) ? "" : `<input type="checkbox" class="step-on" data-n="${st.n}" ${st.off ? "" : "checked"} title="Count this indicator in the signal" aria-label="Count indicator ${st.n} in the signal">`}${st.n}</span><span class="name">${esc(st.name)}${st.n === 13 ? `<span class="name-sub">Company quality</span>` : ""}</span>
       <span class="reading">${esc(st.reading)}${st.note ? `<span class="note">${esc(st.note)}</span>` : ""}</span>
       ${badge(st.rung)}${(d.impact || {})[st.n] ? `<span class="impact" title="What the signal would become">${st.off ? "Tick" : "Untick"} → ${esc(d.impact[st.n])}</span>` : ""}</li>`).join("");
   $("#nUp").innerHTML = d.next.up.map((x) => `<li>${esc(x)}</li>`).join("") || "<li class='muted'>Already fully bullish</li>";
@@ -491,7 +502,7 @@ function resultRow(r) {
   if (r.error) return `<tr><td><b>${esc(r.symbol)}</b></td><td colspan="14" class="why">${esc(r.error)}</td></tr>`;
   return `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0" title="${esc(r.verdict ? r.verdict.text : "")}">
     <td><b>${esc(r.symbol)}</b>${halal(r.symbol)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
-    <td class="num">${fmt(r.close)}<div class="muted tiny">${esc(r.date)}</div></td><td>${badge(r.rung)}</td><td class="num">${r.score == null ? "–" : (r.score > 0 ? "+" : "") + r.score}</td>
+    <td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td><td>${badge(r.rung)}</td><td class="num">${r.score == null ? "–" : (r.score > 0 ? "+" : "") + r.score}</td>
     <td>${qbadge(r.quality, r.quality_level, r.quality_score)}</td>
     <td class="num">${ratio(r.pe)}</td><td class="num">${ratio(r.pb)}</td><td class="num">${pct(r.roe)}</td><td class="num">${pct(r.net_margin)}</td>
     <td class="num">${ratio(r.debt_to_equity)}</td><td class="num">${signed(r.eps_growth)}</td><td class="num">${pct(r.dividend_yield)}</td>
@@ -635,7 +646,7 @@ async function homeCalendar() {
   const c = await api("calendar");
   if (!c || c.error || !c.events.length) return homeCard(L("Coming up", "القادم"), `<p class="muted">${L("No dates loaded.", "لا توجد مواعيد.")}</p>`);
   return homeCard(L("Coming up", "القادم"), c.events.slice(0, 3).map((e) => kv(esc(AR_UI() ? e.ar : e.en),
-    `${esc(e.date)} · ${L(`${e.days_left} days`, `${e.days_left} يوم`)}`)).join("") + goBtn("calendar", L("Open calendar", "افتح التقويم")));
+    `${esc(dt(e.date))} · ${L(`${e.days_left} days`, `${e.days_left} يوم`)}`)).join("") + goBtn("calendar", L("Open calendar", "افتح التقويم")));
 }
 
 function homeLearn() {
@@ -742,7 +753,7 @@ document.addEventListener("click", (e) => {
   const info = await api("info");
   $("#version").textContent = `Version ${info.version}`;
   $("#verTag").textContent = `v${info.version}`;
-  api("fx").then((f) => { if (!f || f.error) return; $("#fxRate").textContent = fmt(f.usd_egp); $("#fxChg").innerHTML = `${signed(f.usd_egp_change)} · ${esc(f.fx_date)}`; $("#fxBox").classList.remove("hidden"); });
+  api("fx").then((f) => { if (!f || f.error) return; $("#fxRate").textContent = fmt(f.usd_egp); $("#fxChg").innerHTML = `${signed(f.usd_egp_change)} · ${esc(dt(f.fx_date))}`; $("#fxBox").classList.remove("hidden"); });
   $("#aboutInfo").textContent = `Version ${info.version}. Your settings are saved in ${info.data_dir}.`;
   $("#cash").value = settings.cash; $("#risk").value = settings.risk_pct;
   (settings.ma || [5, 9, 18]).forEach((v, i) => { $$("#maForm input")[i].value = v; });
@@ -781,16 +792,91 @@ function renderEventNote(list) {
   box.innerHTML = `<b>${esc(head)}</b>${esc(title)} · ${esc(dayFmt(e.date))}. ${esc(L("Prices can swing sharply around it, so treat this signal with extra care and consider a smaller position or waiting.", "قد تتحرك الأسعار بقوة حوله، فتعامل مع هذه الإشارة بحذر أكبر وفكّر في مركز أصغر أو الانتظار."))}`;
 }
 let calLoaded = false, newsTopic = "egx", newsKind = "mine";
+/* 3.0: calendar reminders (the day before and on the day) and past rate decisions */
+let calHist = null, histBank = "cbe";
+const calPrefs = () => settings.cal_alerts || { all_rates: false, dates: [] };
+const calKey = (e) => `${e.date}:${e.kind}`;
+function bell(e) {
+  const p = calPrefs(), on = (p.all_rates && e.kind !== "debt") || (p.dates || []).includes(calKey(e));
+  const lock = p.all_rates && e.kind !== "debt";
+  return `<button class="bell${on ? " on" : ""}" data-bell="${esc(calKey(e))}" aria-pressed="${on}" ${lock ? "disabled" : ""}
+    title="${esc(lock ? L("On: you're reminded of every rate decision", "مفعّل: ستصلك تذكرة بكل قرار فائدة") : on ? L("Reminder on: press to turn off", "التذكير مفعّل: اضغط لإيقافه") : L("Remind me the day before and on the day", "ذكّرني قبلها بيوم وفي يومها"))}">
+    <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg><span>${esc(on ? L("Reminder on", "التذكير مفعّل") : L("Remind me", "ذكّرني"))}</span></button>`;
+}
+function askNotify() {  // the desktop app shows a system notification too where the browser engine allows it
+  try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) { /* not supported */ }
+}
+function sysNotify(h) {
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification("Mo'ashir Trade", { body: h.text }); } catch (e) { /* not supported */ }
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-bell]");
+  if (!b || b.disabled) return;
+  const p = calPrefs(), k = b.dataset.bell, dates = new Set(p.dates || []);
+  if (dates.has(k)) dates.delete(k); else { dates.add(k); askNotify(); toast(L("Reminder set: the day before and on the day", "تم ضبط التذكير: قبلها بيوم وفي يومها")); }
+  save({ cal_alerts: { ...p, dates: [...dates] } }); loadCalendar();
+});
+$("#calAll").addEventListener("change", (ev) => {
+  save({ cal_alerts: { ...calPrefs(), all_rates: ev.target.checked } });
+  if (ev.target.checked) askNotify();
+  loadCalendar();
+});
+$("#histSeg").addEventListener("click", (ev) => {
+  const b = ev.target.closest("button[data-bank]");
+  if (!b) return;
+  histBank = b.dataset.bank; drawHistory();
+});
+const ratePct = (v) => `${fmt(v, 2)}%`;
+function decisionText(e) {
+  const c = Math.abs(e.change_bp), size = c % 100 === 0 ? L(`${c / 100} point${c === 100 ? "" : "s"}`, `${c / 100} ${c === 100 ? "نقطة" : "نقاط"}`)
+    : L(`${c} bp`, `${c} نقطة أساس`);
+  return e.decision === "hold" ? L("Hold", "تثبيت") : e.decision === "cut" ? L(`Cut ${size}`, `خفض ${size}`) : L(`Hike ${size}`, `رفع ${size}`);
+}
+function drawHistory() {
+  $$("#histSeg button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.bank === histBank)));
+  const h = calHist, rows = h && h[histBank];
+  if (!rows || !rows.length) { $("#histNow").innerHTML = ""; $("#histChart").innerHTML = ""; $("#histTable tbody").innerHTML = ""; return; }
+  const fed = histBank === "fed", rate = (e) => fed ? `${fmt(e.low, 2)} – ${ratePct(e.high)}` : ratePct(e.low);
+  const rateFull = (e) => fed ? L(`${fmt(e.low, 2)} – ${ratePct(e.high)} target range`, `النطاق المستهدف ${fmt(e.low, 2)} – ${ratePct(e.high)}`)
+    : L(`${ratePct(e.low)} deposit · ${ratePct(e.high)} lending`, `${ratePct(e.low)} للإيداع · ${ratePct(e.high)} للإقراض`);
+  const last = rows[0], move = rows.find((e) => e.decision !== "hold"), year = last.date.slice(0, 4);
+  const inYear = rows.filter((e) => e.date.startsWith(year)), n = (d) => inYear.filter((e) => e.decision === d).length;
+  $("#histNow").innerHTML = `<div class="hist-big">${esc(rate(last))}</div><div><div><b>${esc(fed ? L("US federal funds rate now", "سعر الفائدة الأمريكي الآن") : L("CBE overnight deposit rate now", "سعر عائد الإيداع لليلة واحدة الآن"))}</b></div>
+    <div class="muted tiny">${esc(rateFull(last))}${move ? ` · ${esc(L(`last change: ${decisionText(move).toLowerCase()} on ${dt(move.date)}`, `آخر تغيير: ${decisionText(move)} في ${dt(move.date)}`))}` : ""}</div>
+    <div class="muted tiny">${esc(L(`${year}: ${n("cut")} cut, ${n("hike")} hike, ${n("hold")} hold`, `${year}: ${n("cut")} خفض، ${n("hike")} رفع، ${n("hold")} تثبيت`))}</div></div>`;
+  // step chart of the rate after each decision, oldest to newest
+  const pts = [...rows].reverse(), W = 640, H = 150, pad = 26, vals = pts.map((e) => e.low);
+  const lo = Math.floor(Math.min(...vals) - 0.5), hi = Math.ceil(Math.max(...vals) + 0.5);
+  const t0 = Date.parse(pts[0].date), t1 = Date.parse(pts[pts.length - 1].date) || t0 + 1;
+  const X = (d) => pad + (Date.parse(d) - t0) / Math.max(1, t1 - t0) * (W - 2 * pad), Y = (v) => H - pad - (v - lo) / Math.max(0.01, hi - lo) * (H - 2 * pad);
+  let path = `M${X(pts[0].date)},${Y(pts[0].low)}`;
+  pts.slice(1).forEach((e, i) => { path += ` H${X(e.date)} V${Y(e.low)}`; });
+  const dots = pts.filter((e) => e.decision !== "hold").map((e) => `<circle cx="${X(e.date)}" cy="${Y(e.low)}" r="4" class="${e.decision}"><title>${esc(dt(e.date))}: ${esc(decisionText(e))}, ${esc(rate(e))}</title></circle>`).join("");
+  $("#histChart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(L("Rate after each decision", "السعر بعد كل قرار"))}">
+    <line x1="${pad}" x2="${W - pad}" y1="${Y(hi)}" y2="${Y(hi)}" class="grid"/><line x1="${pad}" x2="${W - pad}" y1="${Y(lo)}" y2="${Y(lo)}" class="grid"/>
+    <text x="${pad}" y="${Y(hi) - 6}" class="lbl">${hi}%</text><text x="${pad}" y="${Y(lo) - 6}" class="lbl">${lo}%</text>
+    <text x="${pad}" y="${H - 6}" class="lbl">${esc(dt(pts[0].date))}</text><text x="${W - pad}" y="${H - 6}" class="lbl end">${esc(dt(pts[pts.length - 1].date))}</text>
+    <path d="${path}" class="step"/>${dots}</svg>`;
+  $("#histTable tbody").innerHTML = rows.map((e) => `<tr><td>${esc(dt(e.date))}</td>
+    <td><span class="dec ${e.decision}">${e.decision === "hold" ? "" : e.decision === "cut" ? "▼ " : "▲ "}${esc(decisionText(e))}</span></td>
+    <td class="num">${esc(rate(e))}</td></tr>`).join("");
+  const src = h.sources[histBank];
+  $("#histSrc").innerHTML = L(`Source: <a href="#" data-url="${esc(src)}">${fed ? "Federal Reserve, rate changes" : "Central Bank of Egypt, monetary policy"}</a>. Checked ${esc(dt(h.updated))}; new decisions are added to the app's calendar file.`,
+    `المصدر: <a href="#" data-url="${esc(src)}">${fed ? "الاحتياطي الفيدرالي، تغييرات الفائدة" : "البنك المركزي المصري، السياسة النقدية"}</a>. آخر مراجعة ${esc(dt(h.updated))}؛ تُضاف القرارات الجديدة إلى ملف التقويم في التطبيق.`);
+}
 async function loadCalendar() {
   calLoaded = true;
   const err = $("#calError"); err.classList.add("hidden");
   const c = await api("calendar");
   if (!c || c.error) { err.innerHTML = `<b>${esc(L("Couldn't load the calendar", "تعذّر تحميل التقويم"))}</b>${esc(c ? c.error : "")}`; err.classList.remove("hidden"); calLoaded = false; $("#calList").innerHTML = ""; }
   else {
-    $("#calMeta").textContent = L(`Updated ${c.updated}`, `آخر تحديث ${c.updated}`);
+    $("#calMeta").textContent = L(`Updated ${dt(c.updated)}`, `آخر تحديث ${dt(c.updated)}`);
+    if (c.reminders) settings.cal_alerts = c.reminders;
+    $("#calAll").checked = !!calPrefs().all_rates;
+    calHist = c.history || null; drawHistory();
     $("#calList").innerHTML = c.events.length ? c.events.map((e) => `<div class="cal-item ${e.kind}${e.days_left <= 3 && e.kind !== "debt" ? " soon" : ""}">
         <div class="cal-date"><b>${esc(dayFmt(e.date))}</b><span class="muted tiny">${esc(whenText(e.days_left))}</span></div>
-        <div class="cal-body"><span class="cal-kind">${esc(kindLabel(e.kind))}</span><div class="cal-title">${esc(AR_UI() ? e.ar : e.en)}</div>
+        <div class="cal-body"><span class="cal-kind">${esc(kindLabel(e.kind))}</span>${bell(e)}<div class="cal-title">${esc(AR_UI() ? e.ar : e.en)}</div>
         <div class="muted tiny">${esc(AR_UI() ? e.note_ar || "" : e.note_en || "")}${e.source ? ` <a href="#" data-url="${esc(e.source)}">${esc(L("Source", "المصدر"))}</a>` : ""}</div></div></div>`).join("")
       : `<p class="muted">${esc(L("No dates ahead yet. They appear here as soon as the banks publish them.", "لا مواعيد قادمة بعد. ستظهر هنا فور إعلانها."))}</p>`;
   }
@@ -839,7 +925,7 @@ async function loadMetals() {
   const buttons = (code) => `<div class="btn-row"><button class="primary small" data-go="${code}">Analyze</button>
     <button class="ghost small" data-watch="${code}">Add to watchlist</button></div>`;
   const card = (cls, title, x, body) => `<div class="card metal">
-      <div class="metal-top"><div class="metal-name"><i class="metal-dot ${cls}"></i>${title}</div><span class="muted tiny">${esc(x.date)}</span></div>${body}
+      <div class="metal-top"><div class="metal-name"><i class="metal-dot ${cls}"></i>${title}</div><span class="muted tiny">${esc(dt(x.date))}</span></div>${body}
       <div class="kf-row"><span>Per ounce</span><b>$${fmt(x.usd_oz)} · ${fmt(x.egp_oz, 0)} EGP</b></div>
       <div class="kf-row"><span>Change today (USD)</span><b>${signed(x.change_usd)}</b></div>
       <div class="kf-row"><span>1 year (USD)</span><b>${signed(x.perf_1y_usd)}</b></div>
@@ -850,7 +936,7 @@ async function loadMetals() {
       <div class="karats">${["24k", "21k", "18k"].map((k) => `<div class="karat"><div class="k">${k}</div><div class="v">${fmt(g.karats[k], 0)}</div></div>`).join("")}</div>`) + buttons("GOLD") + `</div>` +
     card("silver", "Silver", s, `<div><div class="muted tiny">999, per gram</div><div class="metal-big">${fmt(s.egp_gram)} EGP</div></div>`) + buttons("SILVER") + `</div>` +
     `<div class="card metal"><div class="metal-name">Market</div>
-      <div><div class="muted tiny">US dollar, official rate</div><div class="metal-big">${fmt(m.usd_egp)} EGP</div><div class="muted tiny">${signed(m.usd_egp_change)} today · ${esc(m.fx_date)}</div></div>
+      <div><div class="muted tiny">US dollar, official rate</div><div class="metal-big">${fmt(m.usd_egp)} EGP</div><div class="muted tiny">${signed(m.usd_egp_change)} today · ${esc(dt(m.fx_date))}</div></div>
       <div><div class="kf-title">Gold / silver ratio</div><div class="metal-big">${fmt(m.gold_silver_ratio, 1)}</div>
       <div class="ratio-bar"><span style="left:${ratioPos}%"></span></div><div class="range-ends"><span>40 · gold cheap</span><span>120 · silver cheap</span></div>
       <p class="muted tiny">How many ounces of silver one ounce of gold buys. Above about 80, silver is cheap compared with gold; below about 50, gold is.</p></div></div>`;
@@ -947,7 +1033,7 @@ $("#btBtn").addEventListener("click", async () => {
       ${stat("Trades", fmt(r.trades.length, 0), `${done} closed`)}${stat("Winners", `${r.wins} of ${r.trades.length}`, "trades in profit")}</div>
       <p class="muted tiny">${esc(r.from)} to ${esc(r.to)}</p>${isCourse(bt, BT_COURSE) ? "" : `<p class="muted tiny">Your settings differ from the defaults.</p>`}` +
       (r.trades.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Bought</th><th class="num">Price</th><th>Sold</th><th class="num">Price</th><th class="num">Result</th></tr></thead><tbody>${
-        r.trades.map((t) => `<tr><td>${esc(t.buy_date)}</td><td class="num">${fmt(t.buy)}</td><td>${t.open ? "Still open" : esc(t.sell_date)}</td><td class="num">${fmt(t.sell)}</td><td class="num">${signed(t.pct)}</td></tr>`).join("")}</tbody></table></div>`
+        r.trades.map((t) => `<tr><td>${esc(dt(t.buy_date))}</td><td class="num">${fmt(t.buy)}</td><td>${t.open ? "Still open" : esc(dt(t.sell_date))}</td><td class="num">${fmt(t.sell)}</td><td class="num">${signed(t.pct)}</td></tr>`).join("")}</tbody></table></div>`
         : `<p class="muted">The method gave no buy signal at your buy level in this period, so it stayed in cash.</p>`);
   } finally { btn.disabled = false; btn.textContent = "Run back-test"; }
 });
@@ -1048,7 +1134,7 @@ function drawRules(showQuiz = false) {
   const val = (k) => r[k] ?? (k === "max_loss_pct" ? [5, 10, 20, 30][(ans[3] || 3) - 1] : "");
   const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, t]) => `<option value="${k}" ${+v === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
   out.innerHTML = `<p class="profile-line"><span class="k">Your profile:</span> <b>${esc(p.label)}</b> <span class="muted">(score ${p.score} of 24)</span></p>` +
-    (p.date ? `<p class="muted tiny">Set on ${esc(p.date)}. Review your answers once a year, or sooner if your income, savings or plans change.</p>` : "") +
+    (p.date ? `<p class="muted tiny">Set on ${esc(dt(p.date))}. Review your answers once a year, or sooner if your income, savings or plans change.</p>` : "") +
     (p.ability ? `<p class="profile-line"><span class="k">Willingness:</span> <b>${esc(p.willingness)}</b> · <span class="k">Ability:</span> <b>${esc(p.ability)}</b></p>` : "") +
     (p.capped ? `<p class="muted">${p.ability ? "Your ability to take risk (when you need the money and how much of your savings it is) is lower than your willingness, so your rules follow the more careful of the two."
       : "Because you may need this money soon (or it is most of your savings), your rules are set to Careful."}</p>` : "") +
@@ -1115,6 +1201,7 @@ async function checkAlerts(manual) {
     const r = await api("check_alerts"), hits = (r && r.hits) || [];
     $("#alertHits").innerHTML = hits.map((h) => `<div class="notice alert click" data-go="${esc(h.symbol)}">${esc(h.text)}</div>`).join("");
     $("#alertDot").classList.toggle("hidden", !hits.length || $("#page-watchlist").classList.contains("active"));
+    hits.filter((h) => h.kind === "calendar").forEach(sysNotify);
     if (hits.length) toast(hits.length === 1 ? hits[0].text : `${hits.length} alerts: open the Watchlist page`);
     else if (manual) toast("No alerts right now");
   } finally { btn.disabled = false; }
@@ -1156,7 +1243,7 @@ async function loadPortfolio() {
     body.innerHTML = p.rows.map((r) => r.error
       ? `<tr><td><b>${esc(r.symbol)}</b></td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td>${del(r)}</tr>`
       : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
-        <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(r.date)}</div></td>
+        <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td>
         <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl >= 0 ? "pos" : "neg"}">${fmt(r.pl, 0)}</span></td>
         <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${esc(r.action)}</td>${del(r)}</tr>`).join("");
   } finally { btn.disabled = false; }
@@ -1260,7 +1347,7 @@ async function autoRefresh(force = false) {
         if (Array.isArray(rows)) { rows.sort((a, b) => (b.score ?? -99) - (a.score ?? -99) || (b.quality_score ?? -1) - (a.quality_score ?? -1)); fillTable("#wTable", rows); scanAt = Date.now(); }
       }
     }
-    if (metalsOpen()) api("fx").then((f) => { if (f && !f.error) { $("#fxRate").textContent = fmt(f.usd_egp); $("#fxChg").innerHTML = `${signed(f.usd_egp_change)} · ${esc(f.fx_date)}`; } });
+    if (metalsOpen()) api("fx").then((f) => { if (f && !f.error) { $("#fxRate").textContent = fmt(f.usd_egp); $("#fxChg").innerHTML = `${signed(f.usd_egp_change)} · ${esc(dt(f.fx_date))}`; } });
   } catch (e) { /* a failed update keeps the last prices on screen */ }
   finally { autoAt = Date.now(); autoBusy = false; autoStamp(); }
 }

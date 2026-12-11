@@ -317,8 +317,9 @@ class Api:
     def calendar(self):
         try:
             data = events.load()
-            return {"updated": data["updated"], "events": events.upcoming(dt.datetime.now(CAIRO).date(), data),
-                    "near": events.near(dt.datetime.now(CAIRO).date(), data)}
+            today = dt.datetime.now(CAIRO).date()
+            return {"updated": data["updated"], "events": events.upcoming(today, data), "near": events.near(today, data),
+                    "history": events.history(data), "reminders": self.get_settings().get("cal_alerts") or {}}
         except Exception as e:
             return {"error": f"Could not load the market calendar: {e}"}
 
@@ -594,13 +595,29 @@ class Api:
         s = self.get_settings()
         rows = {k: r for k, r in self._rows(s["watchlist"] + [a["symbol"] for a in s["alerts"]] +
                                             [h["symbol"] for h in s["portfolio"]]).items() if not r.get("error")}
+        cal = self.calendar_alerts(notify=False)
         if daily and not engine.traded_today(rows, dt.datetime.now(CAIRO).date().isoformat()):
-            return {"hits": [], "checked": len(rows), "closed": True}
-        hits = engine.alerts(rows, s["alerts"], s["signals"])
+            if NOTIFY:
+                self._notify_new(cal)
+            return {"hits": cal, "checked": len(rows), "closed": True}
+        hits = engine.alerts(rows, s["alerts"], s["signals"]) + cal
         self.save_settings({"signals": {k: r["rung"] for k, r in rows.items()}})
         if NOTIFY:
             self._notify_new(hits)
         return {"hits": hits, "checked": len(rows)}
+
+    def calendar_alerts(self, notify=True):
+        """3.0: reminders the user set on the Calendar page (a rate decision tomorrow or today), as alerts."""
+        try:
+            s = self.get_settings()
+            hits = events.reminders(s.get("cal_alerts"), dt.datetime.now(CAIRO).date())
+            if s.get("lang") == "ar":  # the phone notification in the app's language
+                hits = [{**h, "text": h["text_ar"]} for h in hits]
+        except Exception:
+            return []
+        if notify and NOTIFY:
+            self._notify_new(hits)
+        return hits
 
     def _notify_new(self, hits):
         """Each alert becomes a notification once a day: the check repeats every 15 minutes, and a price alert stays reached."""

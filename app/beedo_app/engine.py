@@ -184,10 +184,10 @@ def evaluate(r):
     if q is not None:
         if q.get("level") is None:
             unread.add(13)
-            steps.append(_step(13, "Fundamentals (company quality)", "Not rated: too few reported figures for this company", 0,
+            steps.append(_step(13, "Fundamentals", "Not rated: too few reported figures for this company", 0,
                                "Not counted. Rely on the technical indicators and keep positions small."))
         else:
-            steps.append(_step(13, "Fundamentals (company quality)", f"{q['label']}, {q['score']}/100: {q.get('why', '')}",
+            steps.append(_step(13, "Fundamentals", f"{q['label']}, {q['score']}/100: {q.get('why', '')}",
                                QUALITY_RUNG[q["level"]], "From the company's reported figures (P/E, P/B, return on equity, margin, "
                                "debt, growth, dividend). A Strong company adds +1 to the score, a Weak one -1. See Key figures and the scorecard."))
 

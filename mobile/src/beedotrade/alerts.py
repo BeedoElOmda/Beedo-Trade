@@ -27,7 +27,8 @@ def run(ctx):
     if os.environ.get("BEEDO_TEST_NOTIFY"):  # emulator test: prove a notification can be shown
         main.NOTIFY({"symbol": "TEST", "text": "Notifications work. Your alerts will appear here."})
     elif time.gmtime(time.time() + 2 * 3600).tm_wday in (4, 5):  # Friday and Saturday in Cairo: the EGX is closed
-        print("Beedo-Trade alert check: the market is closed today")
+        cal = main.Api().calendar_alerts()  # calendar reminders still come on the weekend
+        print(f"Beedo-Trade alert check: the market is closed today, {len(cal)} calendar reminders")
         return
     r = main.Api().check_alerts(daily=True)
     if r.get("closed"):  # an EGX holiday: no stock traded today

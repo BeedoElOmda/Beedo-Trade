@@ -8,6 +8,9 @@ Text for the GitHub release v3.0.0 (Windows and Mac). The Google Play release no
 
 - **Technical and fundamental analysis:** the company's fundamentals (valuation, profitability, debt, growth and dividend, from its reported figures) are now indicator 13 of the checklist. A Strong company adds +1 to the score and a Weak one -1; untick it like any other indicator.
 - **Automatic updates:** prices update by themselves every 15 minutes while the EGX is open, on the page you are viewing; gold and silver also on weekdays outside EGX hours. You can switch this off on the About page.
+- **Calendar reminders:** press the bell on any date in the Calendar, or switch on reminders for every CBE and US Fed rate decision. The reminder comes the day before and on the day: a notification on the phone, an alert in the app on the computer.
+- **Past rate decisions:** the Calendar now shows every CBE and US Fed decision of 2025 and 2026 (cut, hold or hike), the rate after it and a step chart, with the source.
+- **Readable dates:** dates read "11 Dec 2026" instead of "2026-12-11", in Arabic too. Indicator 13 shows "Company quality" on its own line under "Fundamentals".
 - **New look:** the graphite and violet theme and icon. Buttons, ticks, links, the menu highlight and switches are violet, links are readable on the dark theme, gold fund names are gold, and the light theme now covers the side menu.
 - **Home dashboard by level:** the app opens on Home. Pick Rookie, Intermediate, Advanced or Professional, and Home shows the cards that fit: first steps and short lessons for a Rookie; market health, the next rate decisions and shortcuts for higher levels. Every level shows a Watchlist card beside Portfolio, with your buy and sell signals. Finished steps stay active, as "Rebuild watchlist" and the like.
 - **Budget and how to invest:** on the Portfolio page, enter your income, spending and savings. The app keeps an emergency fund first, shows what is free to invest now and each month, splits it across stocks, gold and deposits by your risk profile, and lists the steps.
@@ -30,6 +33,9 @@ Not investment advice. Mo'ashir Trade never places orders.
 
 - **التحليل الفني والأساسي:** أساسيات الشركة (التقييم والربحية والديون والنمو والتوزيعات) أصبحت المؤشر 13 في قائمة التحقق: الشركة القوية تضيف +1 إلى النقاط والضعيفة -1.
 - **التحديث التلقائي:** تتحدث الأسعار وحدها كل 15 دقيقة أثناء فتح البورصة، في الصفحة التي تعرضها، والذهب والفضة أيضًا في أيام الأسبوع خارج ساعات البورصة. يمكنك إيقافه من صفحة حول البرنامج.
+- **تذكيرات التقويم:** اضغط الجرس على أي موعد في التقويم، أو فعّل التذكير بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي. تصلك التذكرة قبل الموعد بيوم وفي يومه: إشعار على الهاتف، وتنبيه داخل التطبيق على الكمبيوتر.
+- **قرارات الفائدة السابقة:** يعرض التقويم كل قرارات البنك المركزي المصري والفيدرالي الأمريكي في 2025 و2026 (خفض أو تثبيت أو رفع) والسعر بعد كل قرار ورسمًا بيانيًا، مع المصدر.
+- **تواريخ أوضح:** تظهر التواريخ بصيغة "11 ديسمبر 2026" بدل "2026-12-11". ويعرض المؤشر 13 "جودة الشركة" في سطر مستقل تحت "التحليل الأساسي".
 - **مظهر جديد** بالرمادي الداكن والبنفسجي في كل مكان: الأزرار وعلامات الاختيار والروابط، مع أيقونة جديدة، وأسماء صناديق الذهب بالذهبي، والمظهر الفاتح يشمل القائمة الجانبية.
 - **لوحة رئيسية حسب مستواك:** مبتدئ أو متوسط أو متقدم أو محترف، مع بطاقة قائمة المتابعة بجانب المحفظة.
 - **الميزانية وكيف تستثمر:** صندوق طوارئ أولًا، ثم ما يمكنك استثماره الآن وكل شهر، وتوزيعه بين الأسهم والذهب والودائع حسب ملف المخاطرة.
