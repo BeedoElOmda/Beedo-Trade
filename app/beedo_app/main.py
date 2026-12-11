@@ -708,6 +708,15 @@ def serve(port=8765):
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=str(BASE / "web"), **kw)
 
+        def send_head(self):
+            # On the phone every unpacked file is dated 1980, so "not modified since" kept 2.x pages after the 3.0 update
+            del self.headers["If-Modified-Since"]
+            return super().send_head()
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store")  # the web view must never keep an older version's pages
+            super().end_headers()
+
         def do_POST(self):
             name = self.path.removeprefix("/api/")
             fn = getattr(api, name, None) if not name.startswith("_") else None
