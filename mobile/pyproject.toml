@@ -12,7 +12,7 @@ author = "BeedoElOmda"
 [tool.briefcase.app.beedotrade]
 formal_name = "Mo’ashir Trade"
 description = "Egyptian Exchange (EGX) technical and fundamental analysis"
-build = 1  # Play version code 3000001: 3.0.0 again with the stale-pages fix (Play needs a new code per upload)
+build = 2  # Play version code 3000002: 3.0.0 with the stale-pages and portfolio-remove fixes (Play needs a new code per upload)
 sources = ["src/beedotrade", "src/beedo_app"]
 requires = ["certifi"]
 icon = "icons/beedotrade"  # PNGs made from app/packaging/icon.png by make_icons.py
