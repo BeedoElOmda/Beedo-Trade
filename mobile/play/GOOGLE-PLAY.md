@@ -2,6 +2,20 @@
 
 Everything Google Play asks for, ready to copy, and the steps in order. The pictures are in `mobile/play/store/`.
 
+## The whole path at a glance
+
+You do each of these yourself in Play Console; the sections below give the exact answers.
+
+1. Get the signed `.aab` for 2.3.3 (section 2, "Where to get the `.aab`").
+2. Create the app (section 3).
+3. Fill in every item under **Policy › App content** and the store settings (section 4).
+4. Fill in the main store listing in English and Arabic (section 5).
+5. Internal test: upload the `.aab`, accept Play App Signing, install it yourself (section 6, step 1).
+6. Closed test with at least 12 testers for 14 days in a row (section 6, step 2).
+7. Apply for production, then send the production release for review (section 6, step 3).
+
+Before you start, have ready: your developer account with identity verification finished, the email to show on the store page, and the Gmail addresses of at least 12 testers.
+
 ## 1. Create your upload key (once)
 
 Google Play only accepts a bundle (`.aab`) signed with your own **upload key**. You create it on your PC; nobody else sees the password.
@@ -26,9 +40,14 @@ On GitHub: **Mo'ashir Trade › Settings › Secrets and variables › Actions �
 
 From then on, every build makes `Moashir-Trade-<version>-play.aab`, signed with your key. That is the file you upload to Google Play.
 
-**Where to get the `.aab` (from 2.3.3):** nothing Android is attached to GitHub releases any more, so the phone app reaches people only through Google Play. When you publish a release (or run the workflow by hand: **Actions › Build Android app › Run workflow**), open that run and download **Moashir-Trade-play-bundle** under **Artifacts**. It is a zip with the `.aab` inside. Artifacts are deleted after 7 days; run the workflow again by hand for a fresh one. The test `.apk` is there too, as **Beedo-Trade-android**.
+**Where to get the `.aab` (from 2.3.3):** nothing Android is attached to GitHub releases any more, so the phone app reaches people only through Google Play. The bundle is built in either of two ways:
 
-**Ads:** set your AdMob IDs first, as `mobile/play/ADS.md` explains. Until then the bundle shows only Google's test ads.
+- **Publish the GitHub release v2.3.3.** This starts the build by itself.
+- **Or run it by hand:** on GitHub open **Actions › Build Android app › Run workflow**, leave the branch on **main** and press **Run workflow**.
+
+The build takes about 15 to 20 minutes. Then open that run (Actions › Build Android app › the newest run) and download **Moashir-Trade-play-bundle** under **Artifacts**, at the bottom of the run's summary page. It is a zip; unzip it to get `Moashir-Trade-2.3.3-play.aab`. Artifacts are deleted after 7 days; run the workflow again by hand for a fresh one. The test `.apk` is there too, as **Beedo-Trade-android**. The bundle appears only when the two upload-key secrets above are set.
+
+**Ads:** the build already uses Mo'ashir Trade's own AdMob IDs (`mobile/play/ADS.md`), so the bundle shows real ads. Finish the AdMob payment details and the European consent message before the production release.
 
 ## 3. Create the app in Play Console
 
@@ -43,6 +62,7 @@ From then on, every build makes `Moashir-Trade-<version>-play.aab`, signed with 
 
 | Item | Answer |
 |---|---|
+| Where | Most items are under **Policy › App content**; category and contact details are under **Grow › Store presence › Store settings** |
 | Privacy policy | `https://github.com/BeedoElOmda/Beedo-Trade/blob/main/PRIVACY.md` |
 | App access | All functionality is available without special access (no login) |
 | Ads | **Yes, my app contains ads** (one AdMob banner, see `ADS.md`) |
@@ -51,15 +71,26 @@ From then on, every build makes `Moashir-Trade-<version>-play.aab`, signed with 
 | News app | No |
 | Data safety | See the table below |
 | Government app | No |
-| Financial features | The app offers **none** of the listed financial services (no trading, payments, loans, crypto or banking). If the list has an "information / analysis only" option, choose that; otherwise choose "My app doesn't provide any financial features" |
+| Financial features | See "Financial features declaration" below |
 | Health | No |
 | App category | **Finance** |
 | Contact details | Your email (required by Google, shown on the store page) and optionally `https://github.com/BeedoElOmda/Beedo-Trade` as the website |
 | Foreground service | If Play Console asks about foreground service permissions: the app shows no foreground service of its own; the permission comes from Android's WorkManager library, used only for the once-a-day alert check after the close. Explain it that way in the form; the app starts no foreground service itself |
 
+**Financial features declaration** (Policy › App content › Financial features)
+
+Google's list (Banking and loans, Payments and transfers, Purchase agreements, Trading and funds, Support services) has no option for "analysis only". Google's financial services policy counts "personalized advice" about investing as a financial service, and from 2.3.3 the app tailors Buy and Sell actions to each user's risk profile and keeps a portfolio list. So declaring "My app doesn't provide any financial features" risks a rejection for an inaccurate declaration.
+
+- Tick **Support services › Financial advice**. That is the closest match for buy and sell signals tailored to the user.
+- Leave everything else unticked: the app doesn't trade, hold money, take payments, lend or link to a bank or broker.
+- Where the form asks for a description, use: "Educational technical-analysis signals for Egyptian Exchange stocks, tailored to the user's own risk questionnaire. The app never places orders, holds money, takes payments or connects to a broker or bank. All data stays on the phone."
+- If Play Console then asks for a licence for a country, decide with an adviser before you answer. In Egypt, investment advice is regulated by the Financial Regulatory Authority. You can also leave a country out under **Production › Countries / regions**.
+
+This declaration is yours to make; the text above is a suggestion based on what the app does.
+
 **Data safety answers (from 2.3.3, with ads)**
 
-The app itself still keeps everything on the phone. The answers below come from Google's ad library (Google Mobile Ads SDK). Check them against Google's page "Google Mobile Ads SDK: data disclosure" in the AdMob help before you submit, because Google updates it.
+The app itself still keeps everything on the phone. The answers below come from Google's ad library (Google Mobile Ads SDK). They follow Google's page "Google Play data disclosure" for the Google Mobile Ads SDK (developers.google.com/admob/android/play-data-disclosure), which lists the IP address (approximate location), app interactions (launches, taps, video views), diagnostics including crash logs, and device identifiers (advertising ID, app set ID), all for advertising, analytics and fraud prevention, and all encrypted in transit. Check that page again before you submit, because Google updates it.
 
 | Question | Answer |
 |---|---|
@@ -67,9 +98,9 @@ The app itself still keeps everything on the phone. The answers below come from 
 | Is all of the user data collected by your app encrypted in transit? | **Yes** |
 | Do you provide a way for users to request that their data is deleted? | **No** (the developer holds no user data; Google's ad data is managed through the user's Google and Android ad settings) |
 | Location › Approximate location | Collected and shared. Purposes: **Advertising or marketing**, **Analytics**, **Fraud prevention, security and compliance**. Not processed ephemerally. Required |
-| App activity › Other actions (ad views and taps) | Collected and shared, same purposes. Required |
+| App activity › App interactions (app launches, taps, ad views) | Collected and shared, same purposes. Required |
 | App info and performance › Crash logs, Diagnostics | Collected and shared. Purposes: **Analytics**, **Fraud prevention, security and compliance**. Required |
-| Device or other IDs (advertising ID) | Collected and shared. Purposes: **Advertising or marketing**, **Analytics**, **Fraud prevention, security and compliance**. Required |
+| Device or other IDs (advertising ID, app set ID) | Collected and shared. Purposes: **Advertising or marketing**, **Analytics**, **Fraud prevention, security and compliance**. Required |
 | Everything else (personal info, financial info, messages, photos, contacts, files, health, web history) | Not collected |
 
 The watchlist, portfolio, alerts and risk profile never leave the phone, and the requests to Yahoo Finance and TradingView contain only stock codes.
@@ -105,12 +136,13 @@ WHAT YOU GET
 • Market health: the EGX30 and how many stocks are in an uptrend, also per industry
 • Alerts on price, score and signal changes, as phone notifications, checked every trading day after the close
 • Trade plan: entry, stop, target and position size from your cash and risk
+• Risk profile questionnaire: actions tailored to you as a Careful, Balanced or Bold investor, with your own limits
 • Back-test and "time machine" odds for a planned trade
 • Gold and silver in Egyptian pounds per gram (24k, 21k, 18k)
 • Arabic and English, light and dark themes
 • Works without an account; your data stays on your phone
 
-Mo'ashir Trade is a learning and decision-support tool, not investment advice. It never places orders. Prices are 15 minutes delayed: always check the live price and the day's disclosures before trading.
+Mo'ashir Trade is a learning and decision-support tool, not general investment advice. It never places orders. Prices are up to 15 minutes delayed: always check the live price and the day's disclosures before trading. The app shows one small ad banner at the top; your watchlist and portfolio stay on your phone.
 ```
 
 **Short description, Arabic** (add a translation: Store listing › Manage translations › Arabic)
@@ -134,12 +166,13 @@ Mo'ashir Trade is a learning and decision-support tool, not investment advice. I
 • صحة السوق: مؤشر EGX30 ونسبة الأسهم الصاعدة، ولكل قطاع
 • تنبيهات السعر والنقاط وتغيّر الإشارة كإشعارات على الهاتف، تُفحص كل يوم تداول بعد الإغلاق
 • خطة تداول: الدخول ووقف الخسارة والهدف وحجم المركز
+• استبيان تحمّل المخاطر: إجراءات مفصّلة لك كمستثمر متحفظ أو متوازن أو جريء، بحدودك أنت
 • اختبار تاريخي واحتمالات "آلة الزمن" للصفقة
 • الذهب والفضة بالجنيه المصري للجرام (عيار 24 و21 و18)
 • العربية والإنجليزية، ومظهر فاتح وداكن
 • بدون حساب، وبياناتك تبقى على هاتفك
 
-Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة استثمارية، ولا تنفذ أي أوامر. الأسعار متأخرة 15 دقيقة: تحقق دائمًا من السعر الحالي وإفصاحات اليوم قبل التداول.
+Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة استثمارية عامة، ولا تنفذ أي أوامر. الأسعار متأخرة حتى 15 دقيقة: تحقق دائمًا من السعر الحالي وإفصاحات اليوم قبل التداول. يعرض التطبيق إعلانًا صغيرًا واحدًا في الأعلى، وقائمة متابعتك ومحفظتك تبقى على هاتفك.
 ```
 
 **Graphics** (in `mobile/play/store/`)
@@ -166,9 +199,19 @@ To redo the icon and banner after changing `app/packaging/icon.png`: `python mob
 
 New personal developer accounts must run a **closed test with at least 12 testers for 14 days in a row** before Google allows a public (production) release.
 
-1. **Internal testing** (Testing › Internal testing › Create new release): upload the `-play.aab` from the latest build's Artifacts (see step 2). Accept **Play App Signing** when asked (Google keeps the final signing key; you keep the upload key). Add yourself as a tester and install from the link to check it works.
-2. **Closed testing** (Testing › Closed testing): same `.aab`; add at least **12 testers** (their Gmail addresses, or a Google Group). Each tester opens the opt-in link and installs the app. Keep them opted in for **14 days**.
-3. After 14 days: **Apply for production** on the Dashboard and answer Google's questions about the test. When approved, create a production release with the latest `.aab`. Google's review usually takes from a few hours to a few days.
+1. **Internal testing** (Test and release › Testing › Internal testing):
+   - **Testers** tab › **Create email list**, name it "Me", add your own Gmail, save, tick it.
+   - **Releases** tab › **Create new release**. Accept **Play App Signing** when asked (Google keeps the final signing key; you keep the upload key).
+   - Upload `Moashir-Trade-2.3.3-play.aab`. Release name: `2.3.3`. Release notes (en-US): `First release: EGX signals tailored to your risk profile, alerts, gold and silver.`
+   - **Next › Save and publish**. Open the **Copy link** on the Testers tab on your phone, accept, and install. Check that the app opens, the consent message shows if you're in Europe, and the banner appears (an empty strip is normal for the first hour of a new ad unit). Don't tap your own ad.
+2. **Closed testing** (Test and release › Testing › Closed testing › the "Alpha" track, or **Create track**):
+   - **Countries / regions**: add Egypt (and any others you want).
+   - **Testers**: **Create email list** "Closed testers" with at least **12** Gmail addresses, tick it, and set a **Feedback URL or email address** (your email).
+   - **Create new release** › **Add from library** › pick the 2.3.3 bundle › same release notes › **Save and publish**. Google reviews the first closed release, usually within a few days.
+   - Send the testers the **Join on the web** link. Each one must open it, accept, and install from Play. Keep at least 12 of them opted in for **14 days in a row**; ask them to open the app a few times and send feedback, since Google asks about it.
+3. **Production**, after the 14 days:
+   - **Dashboard › Apply for production**. Google asks how you recruited testers, what feedback you got and what you changed, and how you know the app is ready. Answer from the test (for example: friends and colleagues who invest on EGX; feedback on wording and phone layout; fixes in 2.3.3).
+   - After Google approves (usually within 7 days), open **Production › Countries / regions** and add Egypt and any others, then **Create new release › Add from library** › 2.3.3 › **Save** › **Send for review** (Publishing overview). Review usually takes from a few hours to a few days.
 
 Testers who installed an older GitHub `.apk` must **uninstall it first**: the Play version is signed with a different key, so Android won't install it over the test build.
 
