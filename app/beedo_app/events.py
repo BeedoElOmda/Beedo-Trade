@@ -176,3 +176,60 @@ def news(topic="egx", lang="en", fetch=None):
     with _lock:
         _cache[key] = (time.time(), res)
     return res
+
+
+# ---------- 3.0: news about the user's own stocks ----------
+_SUFFIX = re.compile(r"\b(S\.?\s?A\.?\s?E\.?|SAE|S\.?A\.?|Co\.?|Company|Corp\.?|Corporation|Inc\.?|PLC|Ltd\.?|Limited)(?=\W|$)", re.I)
+
+
+def short_name(name):
+    """'COMMERCIAL INTERNATIONAL BANK (EGYPT) S.A.E.' -> 'Commercial International Bank': what news headlines use."""
+    base = re.sub(r"\s+", " ", re.sub(r"\(.*?\)", " ", name or "")).strip()
+    n = base
+    while True:  # legal endings only at the end: 'Egyptian Company for Mobile Services' keeps its 'Company'
+        m = re.search(r"\s+" + _SUFFIX.pattern + r"[\s,.]*$", n, re.I)
+        if not m:
+            break
+        n = n[: m.start()]
+    n = n.strip(" -,.")
+    if len(n.split()) < 2:  # 'Eastern Company' stays whole: 'Eastern' alone would match any headline
+        n = re.sub(r"\s+", " ", re.sub(r"\bS\.?\s?A\.?\s?E\.?(?=\W|$)|\bSAE\b", " ", base, flags=re.I)).strip(" -,.")
+    words = n.split()
+    cut = next((i for i, w in enumerate(words) if w.lower() == "for"), None)
+    if cut and words[0].lower() not in ("egyptian", "egypt", "arab", "the", "al", "el"):
+        words = words[:cut]  # 'Fawry For Banking Technology...' -> 'Fawry'
+    words = words[:4]
+    while words and words[-1].lower() in ("&", "and", "for", "of", "the", "-"):
+        words.pop()
+    return " ".join(w.capitalize() if w.isupper() and len(w) > 3 else w for w in words)
+
+
+def stock_url(name, lang):
+    q = f'"{name}" when:14d'
+    ceid = "EG:ar" if lang == "ar" else "EG:en"
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar" if lang == "ar" else "en-EG", "gl": "EG", "ceid": ceid})
+
+
+def stock_news(symbol, name, lang="en", fetch=None, per_stock=5):
+    """Headlines naming one company over the last 14 days. Arabic first when the app is in Arabic; if that edition
+    has fewer than 2 headlines the English edition is added, since most EGX company names are written in English."""
+    lang = "ar" if lang == "ar" else "en"
+    short = short_name(name)
+    if len(short) < 4:
+        return []
+    key = ("stock", symbol, lang)
+    with _lock:
+        hit = _cache.get(key)
+        if hit and time.time() - hit[0] < 15 * 60:
+            return hit[1]
+    get = fetch or _get
+    items = parse_feed(get(stock_url(short, lang)), limit=per_stock)
+    if lang == "ar" and len(items) < 2:
+        try:
+            items = parse_feed(get(stock_url(short, "en")), limit=per_stock) + items
+        except Exception:
+            pass
+    items = [{**x, "symbol": symbol} for x in items][:per_stock]
+    with _lock:
+        _cache[key] = (time.time(), items)
+    return items

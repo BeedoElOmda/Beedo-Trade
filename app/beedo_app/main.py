@@ -330,6 +330,50 @@ class Api:
         except Exception as e:
             return {"error": f"Could not load the news: {e}"}
 
+    def my_news(self):
+        """Headlines for the stocks in the watchlist and portfolio (up to 12), newest first, each tagged with its code."""
+        s = self.get_settings()
+        syms = [x for x in dict.fromkeys(s["watchlist"] + [h["symbol"] for h in s["portfolio"]]) if x not in metals.METALS][:12]
+        if not syms:
+            return {"items": [], "stocks": []}
+        try:
+            names = {r["symbol"]: r.get("name") for r in fundamentals.market()}
+        except Exception as e:
+            return {"error": f"Could not load the company names: {e}"}
+        lang = s.get("lang", "en")
+
+        def one(sym):
+            try:
+                return events.stock_news(sym, names.get(sym) or "", lang)
+            except Exception:
+                return []
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            found = [x for lst in ex.map(one, syms) for x in lst]
+        seen, items = set(), []
+        for x in sorted(found, key=lambda x: x["time"] or "", reverse=True):
+            if x["title"] not in seen:
+                seen.add(x["title"]); items.append(x)
+        return {"items": items[:40], "stocks": syms, "source": "Google News"}
+
+    def check_code(self, symbol):
+        """Is this a real EGX code? Checked against TradingView's list of EGX companies before a stock is saved,
+        so a typo doesn't end up in the portfolio or watchlist. Offline the code is accepted and marked unchecked."""
+        sym = (symbol or "").strip().upper()
+        if not sym.isalnum() or not 2 <= len(sym) <= 6:
+            return {"ok": False, "symbol": sym, "error": "Enter an EGX code such as COMI, TMGH or SWDY."}
+        if sym in metals.METALS:
+            return {"ok": True, "symbol": sym, "name": metals.METALS[sym]["label"]}
+        try:
+            rows = fundamentals.market()
+        except Exception:
+            return {"ok": True, "symbol": sym, "unchecked": True}
+        hit = next((r for r in rows if r.get("symbol") == sym), None)
+        if hit:
+            return {"ok": True, "symbol": sym, "name": hit.get("name") or sym}
+        near = [r["symbol"] for r in rows if r.get("symbol", "").startswith(sym[:3])] or \
+               [r["symbol"] for r in rows if r.get("symbol", "").startswith(sym[:2])]
+        return {"ok": False, "symbol": sym, "suggest": sorted(near)[:4]}
+
     def sectors(self):
         try:
             return sorted({r["sector"] for r in fundamentals.market() if r.get("sector")})

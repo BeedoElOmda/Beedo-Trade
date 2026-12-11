@@ -29,7 +29,7 @@ async function api(name, ...args) {
 let settings = { watchlist: [], cash: 50000, risk_pct: 2, theme: "system", lang: "en", alerts: [], portfolio: [] };
 let current = null, charts = null;
 const save = (patch) => { Object.assign(settings, patch); api("save_settings", patch); };
-const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 2600); };
+const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), Math.max(2600, msg.length * 55)); };
 
 /* ---------- navigation ---------- */
 function go(page) {
@@ -38,6 +38,7 @@ function go(page) {
   if (page === "analyze" && charts) requestAnimationFrame(() => charts.fit());
   if (page === "metals" && !metalsLoaded) loadMetals();
   if (page === "calendar" && !calLoaded) loadCalendar();
+  if (page === "news") loadNews();
   if (page === "portfolio") loadPortfolio();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
@@ -234,7 +235,9 @@ function renderFundamentals(d) {
   v.className = `verdict tone-${d.verdict ? d.verdict.tone : "neutral"}`;
   v.innerHTML = `<span class="k">Combined view: company + chart</span>${esc(d.verdict ? d.verdict.text : "")}`;
   $("#fundBadge").innerHTML = qbadge(q.label, q.level, q.score);
-  $("#fundMeta").textContent = [f.sector, f.industry !== f.sector ? f.industry : "", f.market_cap ? `market cap ${fmt(f.market_cap / 1e9, 1)} bn EGP` : ""].filter(Boolean).join(" · ");
+  const trName = (x) => (x && AR_UI() && typeof tr === "function" ? tr(x) || x : x);  // sector names in Arabic too
+  $("#fundMeta").textContent = [trName(f.sector), f.industry !== f.sector ? trName(f.industry) : "",
+    f.market_cap ? L(`market cap ${fmt(f.market_cap / 1e9, 1)} bn EGP`, `القيمة السوقية ${fmt(f.market_cap / 1e9, 1)} مليار جنيه`) : ""].filter(Boolean).join(" · ");
   $("#fundWhy").textContent = (f.error ? "Couldn't load fundamentals: " : "") + (q.why || "") + (f.bank ? " Bank: margin and debt checks don't apply to banks and are skipped." : "");
   const unit = (r) => (r.value == null ? "–" : `${fmt(r.value, r.unit === "%" ? 1 : 2)}${r.unit}`);
   const peer = (r) => { const p = (f.peers || {})[r.key]; return p ? `${p.group} median ${fmt(p.median, r.unit === "%" ? 1 : 2)}${r.unit}` : ""; };
@@ -441,8 +444,13 @@ $("#addForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const s = $("#addSym").value.trim().toUpperCase();
   if (!/^[A-Z0-9]{2,6}$/.test(s)) return toast("Enter an EGX code such as COMI");
-  if (!settings.watchlist.includes(s)) save({ watchlist: [...settings.watchlist, s] });
-  $("#addSym").value = ""; drawChips();
+  if (settings.watchlist.includes(s)) { $("#addSym").value = ""; return toast(L(`${s} is already in your watchlist`, `${s} موجود في قائمة المتابعة بالفعل`)); }
+  busy(e.target.querySelector('button[type="submit"]'), L("Checking…", "جارٍ التحقق…"), async () => {
+    const c = await api("check_code", s);
+    if (!c || !c.ok) return notEgx(c, s);
+    save({ watchlist: [...settings.watchlist, s] });
+    $("#addSym").value = ""; drawChips();
+  });
 });
 $("#scanBtn").addEventListener("click", async () => {
   const btn = $("#scanBtn"), body = $("#wTable tbody");
@@ -548,7 +556,7 @@ function renderEventNote(list) {
     : e.days === 0 ? L("Rate decision today: higher risk", "قرار فائدة اليوم: مخاطرة أعلى") : L("Rate decision just made: higher risk", "صدر قرار فائدة للتو: مخاطرة أعلى");
   box.innerHTML = `<b>${esc(head)}</b>${esc(title)} · ${esc(dayFmt(e.date))}. ${esc(L("Prices can swing sharply around it, so treat this signal with extra care and consider a smaller position or waiting.", "قد تتحرك الأسعار بقوة حوله، فتعامل مع هذه الإشارة بحذر أكبر وفكّر في مركز أصغر أو الانتظار."))}`;
 }
-let calLoaded = false, newsTopic = "egx";
+let calLoaded = false, newsTopic = "egx", newsKind = "mine";
 async function loadCalendar() {
   calLoaded = true;
   const err = $("#calError"); err.classList.add("hidden");
@@ -562,20 +570,34 @@ async function loadCalendar() {
         <div class="muted tiny">${esc(AR_UI() ? e.note_ar || "" : e.note_en || "")}${e.source ? ` <a href="#" data-url="${esc(e.source)}">${esc(L("Source", "المصدر"))}</a>` : ""}</div></div></div>`).join("")
       : `<p class="muted">${esc(L("No dates ahead yet. They appear here as soon as the banks publish them.", "لا مواعيد قادمة بعد. ستظهر هنا فور إعلانها."))}</p>`;
   }
-  loadNews();
 }
+/* News page: "My stocks" (watchlist and portfolio, by company name) or general news on the EGX or gold and silver */
 async function loadNews() {
-  const err = $("#newsError"); err.classList.add("hidden");
-  $("#newsList").innerHTML = '<div class="skeleton h160"></div>';
-  const n = await api("news", newsTopic);
-  if (!n || n.error) { err.innerHTML = `<b>${esc(L("Couldn't load the news", "تعذّر تحميل الأخبار"))}</b>${esc(n ? n.error : "")} ${esc(L("Check the internet connection and press Refresh.", "تحقق من الاتصال بالإنترنت واضغط تحديث."))}`; err.classList.remove("hidden"); $("#newsList").innerHTML = ""; return; }
+  const err = $("#newsError"), list = $("#newsList"), mine = newsKind === "mine";
+  err.classList.add("hidden");
+  $("#newsTopic").classList.toggle("hidden", mine); $("#newsMine").classList.toggle("hidden", !mine);
+  list.innerHTML = '<div class="skeleton h160"></div>';
+  const ask = mine ? "mine" : newsTopic;
+  const n = mine ? await api("my_news") : await api("news", newsTopic);
+  if (ask !== (newsKind === "mine" ? "mine" : newsTopic)) return;  // the user switched tabs while this was loading
+  if (!n || n.error) { err.innerHTML = `<b>${esc(L("Couldn't load the news", "تعذّر تحميل الأخبار"))}</b>${esc(n ? n.error : "")} ${esc(L("Check the internet connection and press Refresh.", "تحقق من الاتصال بالإنترنت واضغط تحديث."))}`; err.classList.remove("hidden"); list.innerHTML = ""; return; }
   const ago = (iso) => { if (!iso) return ""; const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
     return m < 60 ? L(`${m} min ago`, `منذ ${m} دقيقة`) : m < 1440 ? L(`${Math.round(m / 60)} h ago`, `منذ ${Math.round(m / 60)} ساعة`) : L(`${Math.round(m / 1440)} d ago`, `منذ ${Math.round(m / 1440)} يوم`); };
-  $("#newsList").innerHTML = n.items.length ? n.items.map((x) => `<a class="news-item" href="#" data-url="${esc(x.url)}" dir="auto">
-      <span class="news-title">${esc(x.title)}</span><span class="muted tiny">${esc(x.source)}${x.time ? ` · ${esc(ago(x.time))}` : ""}</span></a>`).join("")
-    : `<p class="muted">${esc(L("No headlines in the last 7 days.", "لا عناوين في آخر 7 أيام."))}</p>`;
+  if (mine && !(n.stocks || []).length) {
+    list.innerHTML = `<p class="muted">${esc(L("Add stocks to your watchlist or portfolio to see their news here.", "أضف أسهمًا إلى قائمة المتابعة أو المحفظة لترى أخبارها هنا."))}</p>`;
+    return;
+  }
+  list.innerHTML = n.items.length ? n.items.map((x) => `<a class="news-item" href="#" data-url="${esc(x.url)}" dir="auto">
+      <span class="news-title">${x.symbol ? `<span class="news-sym" dir="ltr">${esc(x.symbol)}</span>` : ""}${esc(x.title)}</span><span class="muted tiny">${esc(x.source)}${x.time ? ` · ${esc(ago(x.time))}` : ""}</span></a>`).join("")
+    : `<p class="muted">${esc(mine ? L("No headlines about your stocks in the last 14 days.", "لا عناوين عن أسهمك في آخر 14 يومًا.") : L("No headlines in the last 7 days.", "لا عناوين في آخر 7 أيام."))}</p>`;
 }
 $("#calRefresh").addEventListener("click", () => { calLoaded = false; $("#calList").innerHTML = '<div class="skeleton h160"></div>'; loadCalendar(); });
+$("#newsRefresh").addEventListener("click", loadNews);
+$("#newsKind").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-kind]"); if (!b) return;
+  $$("#newsKind button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+  newsKind = b.dataset.kind; loadNews();
+});
 $("#newsTopic").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-topic]"); if (!b) return;
   $$("#newsTopic button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
@@ -901,6 +923,8 @@ document.addEventListener("click", (e) => {
 /* ---------- 1.5: portfolio ---------- */
 async function loadPortfolio() {
   const body = $("#pTable tbody"), btn = $("#pRefresh");
+  const merged = mergeHoldings(settings.portfolio);
+  if (merged.length !== (settings.portfolio || []).length) save({ portfolio: merged });  // duplicates saved by older versions
   if (!(settings.portfolio || []).length) {
     $("#pTotals").innerHTML = "";
     body.innerHTML = `<tr><td colspan="11" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr>`;
@@ -923,13 +947,44 @@ async function loadPortfolio() {
   } finally { btn.disabled = false; }
 }
 $("#pRefresh").addEventListener("click", loadPortfolio);
+/* 3.0: a code is checked against the EGX list before it is saved, and the same stock bought twice becomes one
+   holding with the quantities added and the average price recalculated (no duplicate rows) */
+function mergeHoldings(list) {
+  const out = [];
+  for (const h of list || []) {
+    const j = out.findIndex((o) => o.symbol === h.symbol);
+    if (j < 0) { out.push({ ...h }); continue; }
+    const o = out[j], qty = o.qty + h.qty;
+    out[j] = { symbol: o.symbol, qty, price: Math.round(((o.qty * o.price + h.qty * h.price) / qty) * 100) / 100 };
+  }
+  return out;
+}
+function notEgx(c, s) {
+  const tip = c && c.suggest && c.suggest.length ? c.suggest.join(", ") : "";
+  toast(tip ? L(`${s} isn't an EGX code. Did you mean ${tip}?`, `${s} ليس رمز سهم في البورصة المصرية. هل تقصد ${tip}؟`)
+            : L(`${s} isn't an EGX code. Check the spelling.`, `${s} ليس رمز سهم في البورصة المصرية. راجع الكتابة.`));
+}
+async function busy(btn, label, work) {  // shows progress on the button and stops a second press while it works
+  if (btn.disabled) return;
+  const was = btn.textContent;
+  btn.disabled = true; btn.classList.add("busy"); btn.textContent = label;
+  try { return await work(); } finally { btn.disabled = false; btn.classList.remove("busy"); btn.textContent = was; }
+}
 $("#pForm").addEventListener("submit", (e) => {
   e.preventDefault();
+  const form = e.target, btn = form.querySelector('button[type="submit"]');
   const symbol = code($("#pSym")), qty = Number($("#pQty").value), price = Number($("#pPrice").value);
   if (!symbol) return;
   if (!(qty > 0) || !(price > 0)) return toast("Enter the quantity and the price you paid");
-  save({ portfolio: [...(settings.portfolio || []), { symbol, qty, price }] });
-  e.target.reset(); loadPortfolio();
+  busy(btn, L("Checking…", "جارٍ التحقق…"), async () => {
+    const c = await api("check_code", symbol);
+    if (!c || !c.ok) return notEgx(c, symbol);  // the typed values stay in the boxes so they can be corrected
+    const had = (settings.portfolio || []).some((h) => h.symbol === symbol);
+    save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price }]) });
+    if (had) toast(L(`${symbol} is already in your portfolio: the quantities were added and the average price updated`,
+                     `${symbol} موجود في محفظتك بالفعل: تمت إضافة الكمية وتحديث متوسط سعر الشراء`));
+    form.reset(); loadPortfolio();
+  });
 });
 $("#pTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 

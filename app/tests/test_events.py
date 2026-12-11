@@ -122,3 +122,71 @@ def test_api_calendar_and_news_never_raise(monkeypatch):
     assert cal["updated"] == events.BUILTIN["updated"] and isinstance(cal["events"], list)
     assert "error" in api.news("gold")
     assert isinstance(api._events_near(), list)
+
+
+# ---------- 3.0.1 feedback: news about my stocks, code checks ----------
+def _api():
+    import analyze
+    from beedo_app.main import Api
+    old = analyze.MA
+    try:
+        return Api()
+    finally:
+        analyze.MA = old
+
+
+@pytest.mark.parametrize("raw,short", [
+    ("COMMERCIAL INTERNATIONAL BANK (EGYPT) S.A.E.", "Commercial International Bank"),
+    ("EASTERN COMPANY S.A.E", "Eastern Company"),
+    ("Fawry For Banking Technology And Electronic Payment", "Fawry"),
+    ("Abou Kir Fertilizers & Chemicals", "Abou Kir Fertilizers"),
+    ("Egyptian Company for Mobile Services", "Egyptian Company for Mobile"),
+    ("EFG Holding S.A.E", "EFG Holding"),
+])
+def test_short_name_is_what_headlines_use(raw, short):
+    assert events.short_name(raw) == short
+
+
+def test_stock_news_tags_the_code_and_adds_english_when_arabic_is_thin():
+    calls = []
+
+    def fake(url):
+        calls.append(url)
+        return RSS if "ceid=EG%3Aen" in url else b"<rss><channel></channel></rss>"
+    items = events.stock_news("COMI", "Commercial International Bank (Egypt) SAE", "ar", fetch=fake)
+    assert len(calls) == 2 and items and all(x["symbol"] == "COMI" for x in items)
+    assert "%22Commercial+International+Bank%22" in calls[0]
+    events.stock_news("COMI", "Commercial International Bank (Egypt) SAE", "ar", fetch=fake)
+    assert len(calls) == 2  # cached
+    assert events.stock_news("AB", "AB", "en", fetch=fake) == []  # too short a name to search safely
+
+
+def test_my_news_covers_watchlist_and_portfolio_once(monkeypatch):
+    import fundamentals
+    api = _api()
+    monkeypatch.setattr(api, "get_settings", lambda: {"watchlist": ["COMI", "GOLD"], "portfolio": [{"symbol": "COMI", "qty": 1, "price": 1},
+                                                       {"symbol": "SWDY", "qty": 1, "price": 1}], "lang": "en"})
+    monkeypatch.setattr(fundamentals, "market", lambda: [{"symbol": "COMI", "name": "Commercial International Bank"},
+                                                         {"symbol": "SWDY", "name": "Elsewedy Electric Co"}])
+    seen = []
+    monkeypatch.setattr(events, "stock_news", lambda sym, name, lang: seen.append((sym, name)) or
+                        [{"title": f"{sym} news", "source": "X", "url": "https://x", "time": "2026-12-10T10:00+00:00", "symbol": sym}])
+    res = api.my_news()
+    assert res["stocks"] == ["COMI", "SWDY"] and sorted(s for s, _ in seen) == ["COMI", "SWDY"]
+    assert {x["symbol"] for x in res["items"]} == {"COMI", "SWDY"}
+    monkeypatch.setattr(api, "get_settings", lambda: {"watchlist": [], "portfolio": [], "lang": "en"})
+    assert api.my_news() == {"items": [], "stocks": []}
+
+
+def test_check_code_accepts_real_codes_and_suggests_for_typos(monkeypatch):
+    import fundamentals
+    api = _api()
+    monkeypatch.setattr(fundamentals, "market", lambda: [{"symbol": "AMOC", "name": "Alexandria Mineral Oils"},
+                                                         {"symbol": "COMI", "name": "CIB"}, {"symbol": "AMER", "name": "Amer Group"}])
+    assert api.check_code("amoc") == {"ok": True, "symbol": "AMOC", "name": "Alexandria Mineral Oils"}
+    assert api.check_code("GOLD")["ok"]
+    bad = api.check_code("AMOX")
+    assert not bad["ok"] and bad["suggest"] == ["AMOC"]
+    assert not api.check_code("C!")["ok"]
+    monkeypatch.setattr(fundamentals, "market", lambda: (_ for _ in ()).throw(OSError("offline")))
+    assert api.check_code("ABCD") == {"ok": True, "symbol": "ABCD", "unchecked": True}

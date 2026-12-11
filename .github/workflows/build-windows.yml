@@ -34,6 +34,13 @@ jobs:
             app/dist/*.exe
             app/dist/*.zip
           if-no-files-found: error
+      # The installer on its own, not zipped, so it downloads as the .exe itself (no portable copy alongside)
+      - name: Upload the installer alone
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          path: app/dist/*.exe
+          archive: false
       # Code signing by SignPath Foundation (each request is approved by hand in SignPath).
       # Active once the repository variables SIGNPATH_ORGANIZATION_ID, SIGNPATH_PROJECT_SLUG,
       # SIGNPATH_POLICY_SLUG and the secret SIGNPATH_API_TOKEN are set; skipped until then.

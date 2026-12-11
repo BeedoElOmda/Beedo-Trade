@@ -1,20 +1,19 @@
 :root, [data-theme="dark"] {
   /* 3.0: Graphite & silver with an aqua accent and a violet signature touch */
   --bg: #0B0C0E; --panel: #15171A; --panel-2: #1C1F23; --line: #2B2F35; --text: #F1F3F5; --muted: #9CA3AD;
-  --accent: #22D3EE; --accent-2: #67E8F9; --accent-fg: #04161A; --accent-ink: #0E7490; --focus: #67E8F9; --touch: #A78BFA;
+  --accent: #22D3EE; --accent-2: #67E8F9; --accent-fg: #04161A; --accent-ink: #0E7490; --focus: #A78BFA; --touch: #A78BFA;
+  --btn: #8B5CF6; --btn-2: #A78BFA; --btn-fg: #FFFFFF;
   --r3: #16A34A; --r2: #22C55E; --r1: #34D399; --r0: #6B7280; --rm1: #F59E0B; --rm2: #F97316; --rm3: #EF4444;
   --ma5: #F472B6; --ma9: #FBBF24; --ma18: #C4CBD4; --sup: #22C55E; --res: #EF4444;
   --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.3);
 }
 [data-theme="light"] {
   --bg: #E9EDF1; --panel: #FFFFFF; --panel-2: #F2F5F8; --line: #D6DCE3; --text: #14171B; --muted: #5A636E;
-  --accent: #0E7490; --accent-2: #0B6577; --accent-fg: #FFFFFF; --accent-ink: #0E7490; --focus: #0E7490; --touch: #7C3AED;
+  --accent: #0E7490; --accent-2: #0B6577; --accent-fg: #FFFFFF; --accent-ink: #0E7490; --focus: #7C3AED; --touch: #7C3AED;
+  --btn: #7C3AED; --btn-2: #6D28D9; --btn-fg: #FFFFFF;
   --r1: #059669; --r0: #94A3B8; --ma9: #D97706; --ma18: #7B8490;
   --shadow: 0 1px 2px rgba(20,23,27,.06), 0 8px 24px rgba(20,23,27,.06);
 }
-/* light mode keeps a dark graphite menu, so the app looks the same family in both modes */
-[data-theme="light"] .sidebar { --panel: #1A1D21; --panel-2: #272B31; --line: #2B2F35; --text: #F1F3F5; --muted: #A3ABB5;
-  --accent: #22D3EE; --accent-2: #67E8F9; --accent-fg: #04161A; --focus: #67E8F9; --touch: #A78BFA; color: var(--text); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   font: 14px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -45,8 +44,8 @@ nav { display: flex; flex-direction: column; gap: 4px; }
 .nav-item { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 0; border-radius: 10px; background: none;
   color: var(--muted); cursor: pointer; text-align: left; font-weight: 500; }
 .nav-item:hover { background: var(--panel-2); color: var(--text); }
-.nav-item.active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
-.nav-item.active svg { color: var(--accent-2); }
+.nav-item.active { background: color-mix(in srgb, var(--btn) 18%, transparent); color: var(--text); }
+.nav-item.active svg { color: var(--touch); }
 .sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding: 0 6px; }
 
 main { overflow: auto; padding: 22px 28px 40px; }
@@ -58,13 +57,13 @@ main { overflow: auto; padding: 22px 28px 40px; }
 .search input { flex: 1; border: 0; background: none; outline: none; padding: 6px 2px; text-transform: uppercase; letter-spacing: .04em; }
 .search input::placeholder { text-transform: none; letter-spacing: 0; color: var(--muted); }
 button.primary, button.ghost { border-radius: 9px; padding: 8px 16px; cursor: pointer; font-weight: 600; border: 1px solid transparent; }
-button.primary { background: var(--accent); color: var(--accent-fg); } button.primary:hover { background: var(--accent-2); }
+button.primary { background: var(--btn); color: var(--btn-fg); } button.primary:hover { background: var(--btn-2); }
 button.primary:disabled { opacity: .6; cursor: progress; }
-button.ghost { background: var(--panel); border-color: var(--line); } button.ghost:hover { border-color: var(--accent); }
+button.ghost { background: var(--panel); border-color: var(--line); } button.ghost:hover { border-color: var(--btn); }
 button.small { padding: 6px 10px; font-size: 12px; }
 .segmented { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; margin-left: auto; }
 .segmented button { border: 0; background: none; padding: 6px 14px; border-radius: 7px; cursor: pointer; color: var(--muted); font-weight: 600; }
-.segmented button[aria-checked="true"] { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.segmented button[aria-checked="true"] { background: color-mix(in srgb, var(--btn) 16%, var(--panel)); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btn) 45%, transparent); }
 
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .span2 { grid-column: span 2; } .span3 { grid-column: span 3; }
@@ -76,7 +75,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
 .empty { text-align: center; padding: 90px 20px; max-width: 640px; margin: 0 auto; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
 .chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-weight: 600; letter-spacing: .03em; }
-.chip:hover { border-color: var(--accent); }
+.chip:hover { border-color: var(--btn); }
 .chips.editable { justify-content: flex-start; margin: 0 0 16px; }
 .chip .x { margin-left: 8px; color: var(--muted); border: 0; background: none; cursor: pointer; padding: 0; }
 .chip .x:hover { color: var(--rm3); }
@@ -178,7 +177,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
 
 .toggles { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .toggles label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-.toggles input { accent-color: var(--accent); }
+.toggles input { accent-color: var(--btn); }
 .sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .health { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin: 0 0 14px; font-size: 13px; color: var(--muted); }
 .health b { color: var(--text); }
@@ -237,13 +236,18 @@ button.small { padding: 6px 10px; font-size: 12px; }
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
   /* top bar in the icon's gradient (the Android app hides its own title bar) */
   .sidebar { flex-direction: row; align-items: center; justify-content: flex-end; padding: 10px 14px; gap: 8px; border: 0;
-    background: linear-gradient(100deg, #22262B 0%, #0E1013 60%, #123A42 100%); color: #fff; border-bottom: 2px solid #22D3EE; }
+    background: linear-gradient(100deg, #22262B 0%, #0E1013 60%, #123A42 100%); color: #fff; border-bottom: 2px solid #8B5CF6; }
   .brand { margin-inline-end: auto; padding: 0; } .brand .logo { width: 32px; height: 32px; border-radius: 9px; box-shadow: none; }
   .brand-sub, .ver { display: none; } .brand-name { font-size: 16px; color: #fff; }
   .sidebar-foot { flex-direction: row; align-items: center; margin: 0; padding: 0; gap: 6px; }
   #fxBox, #guideBtn, #version { display: none !important; }  /* the dollar rate is on Gold & Silver; no PDF viewer here */
   .sidebar-foot button { border-radius: 999px; padding: 6px 12px; color: #fff; background: rgba(255, 255, 255, .16);
     border-color: rgba(255, 255, 255, .28); }
+  /* light theme on a phone: a light header with the violet line, so the whole screen follows the theme */
+  [data-theme="light"] .sidebar { background: linear-gradient(100deg, #FFFFFF 0%, #F2F5F8 60%, #EDE9FE 100%); color: var(--text);
+    border-bottom-color: var(--touch); }
+  [data-theme="light"] .brand-name { color: var(--text); }
+  [data-theme="light"] .sidebar-foot button { color: var(--text); background: var(--panel-2); border-color: var(--line); }
   /* watchlist on a phone: stock, close, signal, score, company rating and view; the ratios are one tap away on the stock */
   #wTable th:nth-child(n+6):nth-child(-n+14), #wTable td:nth-child(n+6):nth-child(-n+14) { display: none; }
   .ma-form > span { flex-basis: 100%; }  /* label on its own line, the three boxes and Apply together below it */
@@ -254,7 +258,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
   .nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 6px 2px; border-radius: 12px;
     font-size: 10.5px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nav-item svg { width: 22px; height: 22px; }
-  .nav-item.active { background: none; color: var(--accent-2); } .nav-item.active svg { color: var(--accent-2); }
+  .nav-item.active { background: none; color: var(--touch); } .nav-item.active svg { color: var(--touch); }
   main { padding: 14px 14px 80px; }  /* the Android window already ends above the system bar: no safe-area padding */
   .card { border-radius: 20px; padding: 16px; }
   .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; } .span2, .span3 { grid-column: auto; }
@@ -345,4 +349,17 @@ button.x { color: var(--muted); border: 0; background: none; cursor: pointer; } 
 /* 3.0 signature: a violet dot after the name, aqua strip on the stock's header card, silver card headers */
 .touch-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--touch); margin-inline-start: 5px; vertical-align: 3px; }
 .card.hero { border-top: 3px solid var(--accent); }
-#page-calendar .card-head h3 { color: var(--touch); }
+#page-calendar .card-head h3, #page-news .card-head h3 { color: var(--touch); }
+.news-sym { display: inline-block; font-size: 11px; font-weight: 700; color: var(--touch); border: 1px solid color-mix(in srgb, var(--touch) 50%, transparent);
+  border-radius: 6px; padding: 0 6px; margin-inline-end: 8px; vertical-align: 1px; }
+#page-news .card-head { justify-content: flex-start; }
+/* a button that is working shows a small spinner */
+button.busy::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; vertical-align: -2px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  /* eight pages: the bottom bar scrolls sideways instead of squeezing the labels */
+  nav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-item { flex: 0 0 auto; min-width: 64px; }
+}

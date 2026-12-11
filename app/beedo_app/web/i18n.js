@@ -357,6 +357,34 @@ const AR = {
   "Chemicals: Major Diversified": "الكيماويات", "Gas Distributors": "توزيع الغاز", "Food Distributors": "توزيع الأغذية", "Apparel/Footwear Retail": "تجزئة الملابس والأحذية",
   "Information Technology Services": "خدمات تكنولوجيا المعلومات", "Industrial Machinery": "الآلات الصناعية", "Specialty Stores": "متاجر متخصصة",
   "Electronic Components": "المكونات الإلكترونية", "Internet Software/Services": "برمجيات وخدمات الإنترنت",
+  // 3.0: every other TradingView industry, so no sector or activity name is left in English
+  "Advertising/Marketing Services": "الدعاية والتسويق", "Aerospace & Defense": "الطيران والدفاع", "Air Freight/Couriers": "الشحن الجوي والبريد السريع",
+  "Airlines": "شركات الطيران", "Auto Parts: OEM": "قطع غيار السيارات", "Automotive Aftermarket": "خدمات ما بعد بيع السيارات",
+  "Beverages: Alcoholic": "المشروبات الكحولية", "Beverages: Non-Alcoholic": "المشروبات", "Biotechnology": "التكنولوجيا الحيوية",
+  "Cable/Satellite TV": "التلفزيون الفضائي والكابلات", "Casinos/Gaming": "الكازينوهات والألعاب", "Catalog/Specialty Distribution": "التوزيع المتخصص",
+  "Coal": "الفحم", "Computer Communications": "معدات شبكات الحاسب", "Computer Peripherals": "ملحقات الحاسب", "Computer Processing Hardware": "أجهزة الحاسب",
+  "Consumer Sundries": "مستلزمات استهلاكية", "Data Processing Services": "خدمات معالجة البيانات", "Department Stores": "المتاجر الكبرى",
+  "Discount Stores": "متاجر الخصم", "Drugstore Chains": "سلاسل الصيدليات", "Electronic Equipment/Instruments": "الأجهزة والمعدات الإلكترونية",
+  "Electronic Production Equipment": "معدات الإنتاج الإلكتروني", "Electronics/Appliance Stores": "متاجر الأجهزة والإلكترونيات",
+  "Electronics/Appliances": "الأجهزة المنزلية والإلكترونيات", "Environmental Services": "الخدمات البيئية", "Financial Publishing/Services": "خدمات المعلومات المالية",
+  "Food: Major Diversified": "الأغذية", "Forest Products": "المنتجات الخشبية", "Home Improvement Chains": "متاجر تجهيز المنازل",
+  "Industrial Conglomerates": "مجموعات صناعية", "Insurance Brokers/Services": "وساطة وخدمات التأمين", "Integrated Oil": "شركات البترول المتكاملة",
+  "Internet Retail": "التجارة الإلكترونية", "Managed Health Care": "الرعاية الصحية المُدارة", "Media Conglomerates": "مجموعات إعلامية",
+  "Medical Specialties": "المستلزمات الطبية", "Miscellaneous Manufacturing": "صناعات متنوعة", "Motor Vehicles": "السيارات",
+  "Office Equipment/Supplies": "الأدوات والمعدات المكتبية", "Oil & Gas Pipelines": "خطوط أنابيب البترول والغاز", "Oil & Gas Production": "إنتاج البترول والغاز",
+  "Other Consumer Specialties": "منتجات استهلاكية أخرى", "Other Metals/Minerals": "معادن أخرى", "Personnel Services": "خدمات التوظيف",
+  "Pharmaceuticals: Generic": "الأدوية (المثيلة)", "Precious Metals": "المعادن النفيسة", "Publishing: Newspapers": "نشر الصحف", "Railroads": "السكك الحديدية",
+  "Real Estate Investment Trusts": "صناديق الاستثمار العقاري", "Recreational Products": "منتجات الترفيه", "Restaurants": "المطاعم",
+  "Savings Banks": "بنوك الادخار", "Semiconductors": "أشباه الموصلات", "Specialty Insurance": "تأمين متخصص", "Telecommunications Equipment": "معدات الاتصالات",
+  "Tools & Hardware": "العدد والأدوات", "Trucking": "النقل بالشاحنات", "Trucks/Construction/Farm Machinery": "الشاحنات ومعدات البناء والزراعة",
+  "Water Utilities": "المياه", "Agricultural Commodities/Milling": "السلع الزراعية والمطاحن",
+
+  // 3.0: separate Calendar and News pages, portfolio checks
+  "My stocks": "أسهمي", "General news": "أخبار عامة", "Which news": "أي أخبار",
+  "Interest-rate decisions and Egypt's debt repayments that move the EGX, the pound and gold.": "قرارات الفائدة ومواعيد سداد ديون مصر التي تحرّك البورصة المصرية والجنيه والذهب.",
+  "Headlines about the stocks in your watchlist and portfolio, and general news on the EGX, gold and silver.": "عناوين عن الأسهم في قائمة المتابعة والمحفظة، وأخبار عامة عن البورصة المصرية والذهب والفضة.",
+  "Your watchlist and portfolio stocks, searched by company name over the last 14 days.": "أسهم قائمة المتابعة والمحفظة، بالبحث باسم الشركة في آخر 14 يومًا.",
+  "Enter the quantity and the price you paid": "أدخل الكمية والسعر الذي اشتريت به",
 };
 // pieces reused by the rules below
 const UPDN = { above: "أعلى", below: "أدنى", up: "صعودًا", down: "هبوطًا", UP: "صعودًا", DOWN: "هبوطًا", rising: "صاعد", falling: "هابط" };
