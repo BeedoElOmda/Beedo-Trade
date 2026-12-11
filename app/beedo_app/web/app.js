@@ -658,7 +658,7 @@ async function homeMarket() {
   const h = await homeApi("market_health");
   if (!h || h.error) return homeCard(L("Market", "السوق"), `<p class="muted">${L("Market data is not available right now.", "بيانات السوق غير متاحة الآن.")}</p>`);
   const tone = { Healthy: "r2", Mixed: "r0", Weak: "rm3" }[h.label];
-  return homeCard(L("Market", "السوق"), `<span class="badge ${tone}">${esc(tr(h.label))}</span>` +
+  return homeCard(L("Market", "السوق"), `<span class="badge ${tone}">${esc(h.label)}</span>` +
     kv("EGX30", `${fmt(h.egx30, 0)} (${signed(h.egx30_change)})`) + kv(L("Stocks above 50-day average", "أسهم فوق متوسط 50 يومًا"), `${h.above_sma50_pct}%`) +
     kv(L("Up / down today", "صاعد / هابط اليوم"), `${h.advancers} / ${h.decliners}`));
 }
@@ -694,7 +694,7 @@ async function homeToday() {
   const ok = h && !h.error;
   const egx = tile("EGX30", ok ? fmt(h.egx30, 0) : "–", ok ? signed(h.egx30_change) : L("Not available", "غير متاح"), null);
   const tone = ok ? { Healthy: "r2", Mixed: "r0", Weak: "rm3" }[h.label] : "";
-  const health = tile(L("Market health", "صحة السوق"), ok ? `<span class="badge ${tone}">${esc(tr(h.label))}</span>` : "–",
+  const health = tile(L("Market health", "صحة السوق"), ok ? `<span class="badge ${tone}">${esc(h.label)}</span>` : "–",
     ok ? L(`${h.above_sma50_pct}% above the 50-day average`, `${h.above_sma50_pct}% فوق متوسط 50 يومًا`) : L("Not available", "غير متاح"), null);
   const n = (settings.alerts || []).length, next = c && !c.error && c.events.length ? c.events[0] : null;
   const alerts = tile(L("Alerts", "التنبيهات"), L(`${n} set`, `${n} مُفعّل`),

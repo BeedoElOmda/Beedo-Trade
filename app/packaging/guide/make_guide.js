@@ -114,6 +114,7 @@ const welcome = [
   bullet([b('Calendar reminders: '), run('press the bell on any date in the Calendar, or switch on reminders for every CBE and US Fed rate decision. The reminder comes the day before and on the day: a notification on the phone, an alert in the app on the computer.')]),
   bullet([b('Past rate decisions: '), run('the Calendar shows every CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with a step chart and the source.')]),
   bullet([b('Readable dates: '), run('dates read 11 Dec 2026 instead of 2026-12-11. Indicator 13 shows Company quality on its own line under Fundamentals.')]),
+  bullet([b('Design: '), run('a Today strip and Portfolio and Watchlist side by side on Home; on Analyze the signal comes first with the key numbers (score, stop, target, weekly trend, your position) and the chart sits beside What to do; up and down carry arrows as well as colours; the menu is grouped into Markets, My money and Info with the EGX open or closed status; on the phone five tabs sit at the bottom and More opens the rest.')]),
   bullet([b('New look: '), run('the graphite and violet theme and icon. Buttons, ticks, links, the selected menu item and switches are violet, links are easy to read on the dark theme, gold fund names are gold, and the light theme now covers the side menu too.')]),
   bullet([b('Home: '), run('a dashboard that changes with your level, with a Watchlist card beside Portfolio. See "Home: your dashboard and level" below.')]),
   bullet([b('Budget and how to invest: '), run('enter your income, spending and savings to see your emergency fund, what is free to invest and a split by your risk profile (section 8.10).')]),
@@ -126,7 +127,7 @@ const welcome = [
   bullet([b('No trial: '), run('the trial and its unlock code are gone. Mo\u2019ashir Trade works fully for everyone, on Windows, Mac and Android.')]),
   bullet([b('Phones: '), run('the Google Play app shows one small ad banner at the top, never over the charts. Windows and Mac have no ads.')]),
   h2('Home: your dashboard and level'),
-  P([run('Mo\u2019ashir Trade opens on '), ui('Home'), run('. Pick your level at the top; it changes which cards Home shows and how much they explain. Your choice is saved on the device.')]),
+  P([run('Mo\u2019ashir Trade opens on '), ui('Home'), run('. A Today strip at the top shows your portfolio\u2019s change today, the EGX30, market health and your alerts. Pick your level in the box at the top right; it changes which cards Home shows and how much they explain. Your choice is saved on the device.')]),
   ...shot('en-01-home', 'Home for a Rookie: the next steps, your watchlist, your budget and your portfolio.'),
   dataTable([2400, 6626], ['Level', 'What Home shows'], [
     ['Rookie', 'How to invest: your next steps (budget, risk questions, watchlist, first analysis, what you own), each explained, with your watchlist, your budget, your portfolio and three short lessons.'],
@@ -135,7 +136,7 @@ const welcome = [
     ['Professional', 'Everything at a glance, plus shortcuts to the Screener, the example plan, the watchlist check and News.'],
   ]),
   gap(80),
-  P([run('Every level shows a '), b('Watchlist'), run(' card beside Portfolio: how many stocks you follow, how many have a buy or a sell signal, and the three strongest. Click a stock to analyse it, and any card\u2019s button to open its page.')]),
+  P([run('Every level shows a '), b('Watchlist'), run(' card beside Portfolio. Both use one table: the code, the price, today\u2019s change with an up or down arrow, and the signal. Watchlist adds how many stocks have a buy or a sell signal; Portfolio adds the value and the profit or loss. Click a stock to analyse it, and any card\u2019s button to open its page.')]),
   P([run('In '), b('How to invest'), run(', a finished step stays active and says what to do next time, such as '), ui('Rebuild watchlist'), run(' or '), ui('Update your budget'), run('.')]),
 ];
 
