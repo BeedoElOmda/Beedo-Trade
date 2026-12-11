@@ -3,6 +3,10 @@
    Company names, stock codes and source names (TradingView, Yahoo Finance) stay in English on purpose. */
 "use strict";
 const AR = {
+  "Markets": "الأسواق", "My money": "أموالي", "Info": "معلومات", "More": "المزيد", "Today": "اليوم", "Key numbers": "الأرقام الأساسية",
+  "Your level changes what Home shows and how much it explains": "مستواك يغيّر ما تعرضه الرئيسية ومقدار الشرح",
+  "Design:": "التصميم:",
+  "a Today strip and side-by-side Portfolio and Watchlist on Home, the signal first on Analyze, arrows beside the colours, a grouped menu with the market status, and five tabs at the bottom on the phone.": "شريط اليوم والمحفظة وقائمة المتابعة جنبًا إلى جنب في الرئيسية، والإشارة أولًا في التحليل، وأسهم بجانب الألوان، وقائمة مجمّعة مع حالة السوق، وخمسة تبويبات أسفل شاشة الهاتف.",
   "Calendar reminders:": "تذكيرات التقويم:", "Past rate decisions:": "قرارات الفائدة السابقة:", "Readable dates:": "تواريخ أوضح:",
   "press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.": "اضغط الجرس على أي موعد، أو فعّل التذكير بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي: تصلك التذكرة قبله بيوم وفي يومه.",
   "the Calendar shows each CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with the source.": "يعرض التقويم كل قرار للبنك المركزي المصري والفيدرالي الأمريكي في 2025 و2026 (خفض أو تثبيت أو رفع) والسعر بعده، مع المصدر.",

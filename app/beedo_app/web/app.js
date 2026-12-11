@@ -62,6 +62,10 @@ const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList
 /* ---------- navigation ---------- */
 function go(page) {
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+  $$(".sheet-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+  const inMore = !!$(`.nav-item.more-only[data-page="${page}"]`);
+  $("#navMore").classList.toggle("active", inMore);
+  closeMore();
   $$(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
   if (page === "analyze" && charts) requestAnimationFrame(() => charts.fit());
   if (page === "metals" && !metalsLoaded) { loadMetals(); loadGoldFunds(); }
@@ -71,7 +75,16 @@ function go(page) {
   if (page === "home") renderHome();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
-$$(".nav-item").forEach((b) => b.addEventListener("click", () => go(b.dataset.page)));
+$$(".nav-item[data-page], .sheet-item").forEach((b) => b.addEventListener("click", () => go(b.dataset.page)));
+/* phone: five tabs, the other pages in a sheet opened by More */
+function closeMore() { const m = $("#moreSheet"); if (m && !m.classList.contains("hidden")) { m.classList.add("hidden"); $("#navMore").setAttribute("aria-expanded", "false"); } }
+$("#navMore").addEventListener("click", () => {
+  const m = $("#moreSheet"), open = m.classList.contains("hidden");
+  m.classList.toggle("hidden", !open); $("#navMore").setAttribute("aria-expanded", String(open));
+  if (open) (m.querySelector(".sheet-item.active") || m.querySelector(".sheet-item")).focus();
+});
+$("#moreSheet").addEventListener("click", (e) => { if (e.target.id === "moreSheet") closeMore(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMore(); });
 
 /* ---------- theme ---------- */
 const sysDark = window.matchMedia("(prefers-color-scheme: dark)");
@@ -95,7 +108,8 @@ sysDark.addEventListener("change", followSystem);
 
 /* ---------- number formats ---------- */
 const pct = (v, d = 1) => (v == null ? "–" : `${fmt(v, d)}%`);
-const signed = (v) => { if (v == null) return "–"; if (Math.abs(v) < 0.05) return "0.0%"; return `<span class="${v > 0 ? "pos" : "neg"}">${v > 0 ? "+" : ""}${fmt(v, 1)}%</span>`; };
+// up and down carry an arrow and a sign as well as the colour, so they read without colour too
+const signed = (v) => { if (v == null) return "–"; if (Math.abs(v) < 0.05) return `<span class="flat">● 0.0%</span>`; return `<span class="${v > 0 ? "pos" : "neg"}">${v > 0 ? "▲ +" : "▼ "}${fmt(v, 1)}%</span>`; };
 function big(v) {  // EGP amounts: 443.8 bn, 61.6 bn, 950 mn
   if (v == null) return "–";
   const a = Math.abs(v);
@@ -198,6 +212,7 @@ function render(d) {
   $("#rSym").innerHTML = esc(d.symbol) + halal(d.symbol);
   $("#rName").textContent = d.name;
   $("#rClose").textContent = `${fmt(d.last_bar.c)} EGP`;
+  $("#rChg").innerHTML = d.chg == null ? "" : signed(d.chg);
   $("#rDate").textContent = d.snapshot ? d.source : `${d.last_bar.partial ? "Today so far (up to 15 minutes delayed)" : `Last close: ${dt(d.last_bar.d)}`} · ${d.source}`;
   $("#rBadge").outerHTML = `<div class="badge big ${rcls(s.rung)}" id="rBadge">${esc(s.label)}</div>`;
   $("#rWhy").textContent = s.why.charAt(0).toUpperCase() + s.why.slice(1) + ".";
@@ -207,6 +222,15 @@ function render(d) {
     ? ` <span class="disagree">· The daily and weekly signals disagree: be careful.</span>` : ""}` : "";
   const lv = d.levels, sup = lv.recent_90d.supports_nearest_first[0], res = lv.recent_90d.resistances_nearest_first[0];
   const stat = (k, v, sub) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  const held = (settings.portfolio || []).filter((h) => h.symbol === d.symbol), qty = held.reduce((a, h) => a + h.qty, 0),
+    cost = held.reduce((a, h) => a + h.qty * h.price, 0);
+  $("#keyNums").innerHTML =
+    stat(L("Score", "النقاط"), d.score == null ? "–" : sc(d.score), esc(s.label)) +
+    stat(L("Stop", "وقف الخسارة"), `<span id="knStop">…</span>`, L("below support", "تحت الدعم")) +
+    stat(L("Target", "الهدف"), `<span id="knTarget">…</span>`, L("2 times the risk", "ضعف المخاطرة")) +
+    stat(L("Weekly trend", "الاتجاه الأسبوعي"), w ? esc(w.label) : "–", w ? L(`score ${sc(w.score)}`, `النقاط ${sc(w.score)}`) : L("not enough weeks", "أسابيع غير كافية")) +
+    stat(L("Your position", "مركزك"), qty ? `${fmt(qty, 0)}` : L("Not held", "لا تملكه"),
+      qty ? `${L("shares", "سهم")} · ${signed((qty * d.last_bar.c / cost - 1) * 100)}` : L("add it under Portfolio", "أضفه في المحفظة"));
   $("#stats").innerHTML =
     stat("RSI 14", fmt(d.rsi.now, 1), esc(d.rsi.zone)) +
     stat("Volume", `${fmt(d.volume_ratio, 2)}×`, "vs 20-day average") +
@@ -450,7 +474,9 @@ async function updatePlan() {
   const cash = $("#cash").value, risk = $("#risk").value;
   const p = await api("plan", current.symbol, cash, risk);
   const box = $("#plan");
-  if (p.error) { box.innerHTML = `<div class="warn">${esc(p.error)}</div>`; return; }
+  const kn = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  if (p.error) { box.innerHTML = `<div class="warn">${esc(p.error)}</div>`; kn("#knStop", "–"); kn("#knTarget", "–"); return; }
+  kn("#knStop", fmt(p.stop)); kn("#knTarget", fmt(p.target));
   const rows = [["Entry (last close)", `${fmt(p.entry)} EGP`], ["Stop (below support)", `${fmt(p.stop)} EGP`],
     [current.kind === "metal" ? "Risk per gram" : "Risk per share", `${fmt(p.risk_per_share)} (${fmt(p.risk_pct, 1)}%)`], ["Target (2R)", `${fmt(p.target)} EGP`]];
   if (p.first_resistance) rows.push(["First resistance", `${fmt(p.first_resistance)} EGP`]);
@@ -546,6 +572,7 @@ $("#runScreener").addEventListener("click", async () => {
   } finally { btn.disabled = false; btn.textContent = "Run screener"; }
 });
 $("#sTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
+$("#homePair").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 $("#wTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 
 /* ---------- 3.0: Home dashboard by level, budget and how to invest ---------- */
@@ -602,20 +629,33 @@ async function homeBudget() {
     kv(L("You save", "تدّخر"), `${fmt(b.save_rate, 1)}%`) + goBtn("portfolio", L("Open budget", "افتح الميزانية"), ' data-anchor="#budgetCard"'));
 }
 
+/* one table style for Portfolio and Watchlist on Home: code, price, day change, signal */
+function homeTable(rows, extra) {
+  if (!rows.length) return "";
+  return `<div class="table-wrap home-table"><table class="table"><thead><tr><th>${L("Code", "الرمز")}</th><th class="num">${L("Price", "السعر")}</th>`
+    + `<th class="num">${L("Today", "اليوم")}</th>${extra ? `<th class="num">${extra.head}</th>` : ""}<th>${L("Signal", "الإشارة")}</th></tr></thead><tbody>`
+    + rows.map((r) => `<tr data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}</td><td class="num">${r.close == null ? "–" : fmt(r.close)}</td>`
+      + `<td class="num">${signed(r.chg)}</td>${extra ? `<td class="num">${extra.cell(r)}</td>` : ""}<td>${r.rung == null ? "–" : badge(r.rung)}</td></tr>`).join("")
+    + `</tbody></table></div>`;
+}
+const homeCache = {};
+const homeApi = (name, ...args) => (homeCache[name] = homeCache[name] || api(name, ...args).catch(() => null));
+
 async function homePortfolio() {
-  if (!(settings.portfolio || []).length) return homeCard(L("Portfolio", "المحفظة"),
+  const title = L("Portfolio", "المحفظة");
+  if (!(settings.portfolio || []).length) return homeCard(title,
     `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("portfolio", L("Add what you own", "أضف ما تملكه"))}`);
-  const p = await api("portfolio");
-  if (!p || p.error) return homeCard(L("Portfolio", "المحفظة"), `<p class="why">${esc(p ? p.error : L("Couldn't load the portfolio", "تعذّر تحميل المحفظة"))}</p>`);
+  const p = await homeApi("portfolio");
+  if (!p || p.error) return homeCard(title, `<p class="why">${esc(p ? p.error : L("Couldn't load the portfolio", "تعذّر تحميل المحفظة"))}</p>`);
   const sells = p.rows.filter((r) => r.rung < 0).map((r) => r.symbol);
-  return homeCard(L("Portfolio", "المحفظة"), kv(L("Value", "القيمة"), `${fmt(p.value, 0)} EGP`) +
-    kv(L("Profit / loss", "الربح / الخسارة"), `${fmt(p.pl, 0)} EGP (${signed(p.pl_pct)})`, p.pl >= 0 ? "pos" : "neg") +
-    kv(L("Stocks", "الأسهم"), String(p.rows.length)) +
-    (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : "") + goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
+  return homeCard(title, `<div class="home-sum"><div><span class="k">${L("Value", "القيمة")}</span><b>${fmt(p.value, 0)} EGP</b></div>`
+    + `<div><span class="k">${L("Profit / loss", "الربح / الخسارة")}</span><b>${fmt(p.pl, 0)} EGP ${signed(p.pl_pct)}</b></div></div>`
+    + homeTable(p.rows.filter((r) => !r.error), { head: L("P/L", "ربح/خسارة"), cell: (r) => signed(r.pl_pct) })
+    + (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : "") + goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
 }
 
 async function homeMarket() {
-  const h = await api("market_health");
+  const h = await homeApi("market_health");
   if (!h || h.error) return homeCard(L("Market", "السوق"), `<p class="muted">${L("Market data is not available right now.", "بيانات السوق غير متاحة الآن.")}</p>`);
   const tone = { Healthy: "r2", Mixed: "r0", Weak: "rm3" }[h.label];
   return homeCard(L("Market", "السوق"), `<span class="badge ${tone}">${esc(tr(h.label))}</span>` +
@@ -623,27 +663,47 @@ async function homeMarket() {
     kv(L("Up / down today", "صاعد / هابط اليوم"), `${h.advancers} / ${h.decliners}`));
 }
 
+async function homeWatchRows(list) {
+  // this session's scan when there is one; otherwise a fresh check of the first 12 stocks
+  let rows = Date.now() - scanAt < 15 * 60 * 1000 ? (tableRows["#wTable"] || []).filter((r) => list.includes(r.symbol)) : [];
+  if (!rows.length) rows = ((await homeApi("scan", list.slice(0, 12))) || []).filter((r) => !r.error);
+  return rows;
+}
 async function homeWatchlist() {
   const title = L("Watchlist", "قائمة المتابعة"), list = settings.watchlist || [];
   if (!list.length) return homeCard(title,
     `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة"))}`);
-  // this session's scan when there is one; otherwise a fresh check of the first 12 stocks
-  let rows = Date.now() - scanAt < 15 * 60 * 1000 ? (tableRows["#wTable"] || []).filter((r) => list.includes(r.symbol)) : [];
-  if (!rows.length) rows = ((await api("scan", list.slice(0, 12))) || []).filter((r) => !r.error);
+  const rows = await homeWatchRows(list);
   const sig = settings.signals || {}, rungOf = (s) => { const r = rows.find((x) => x.symbol === s); return r ? r.rung : sig[s]; };
   const buys = list.filter((s) => rungOf(s) >= 2), sells = list.filter((s) => rungOf(s) <= -2);
-  const best = rows.filter((r) => r.rung != null).sort((a, b) => b.rung - a.rung).slice(0, 3);
-  return homeCard(title, kv(L("Stocks", "الأسهم"), String(list.length)) +
-    kv(L("Buy signals", "إشارات شراء"), String(buys.length), buys.length ? "pos" : "") +
-    kv(L("Sell signals", "إشارات بيع"), String(sells.length), sells.length ? "neg" : "") +
-    best.map((r) => `<button class="sig-row wl-row" data-go="${esc(r.symbol)}"><span><b>${esc(r.symbol)}</b>${halal(r.symbol)}</span>`
-      + `<span class="num">${r.close == null ? "–" : fmt(r.close)}</span>${badge(r.rung)}</button>`).join("") +
-    (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : "") +
-    goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")));
+  const best = rows.filter((r) => r.rung != null).sort((a, b) => b.rung - a.rung || (b.score ?? -99) - (a.score ?? -99)).slice(0, 6);
+  return homeCard(title, `<div class="home-sum"><div><span class="k">${L("Stocks", "الأسهم")}</span><b>${list.length}</b></div>`
+    + `<div><span class="k">${L("Buy signals", "إشارات شراء")}</span><b class="${buys.length ? "pos" : ""}">${buys.length}</b></div>`
+    + `<div><span class="k">${L("Sell signals", "إشارات بيع")}</span><b class="${sells.length ? "neg" : ""}">${sells.length}</b></div></div>`
+    + homeTable(best) + goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")));
+}
+
+/* the Today strip: four numbers at the top of Home */
+async function homeToday() {
+  const tile = (k, v, sub, page) => { const inner = `<span class="k">${k}</span><b>${v}</b><span class="s">${sub}</span>`;
+    return page ? `<button class="today-tile" data-home-go="${page}">${inner}</button>` : `<div class="today-tile">${inner}</div>`; };
+  const [p, h, c] = await Promise.all([(settings.portfolio || []).length ? homeApi("portfolio") : null, homeApi("market_health"), homeApi("calendar")]);
+  const port = !(settings.portfolio || []).length ? tile(L("Portfolio today", "المحفظة اليوم"), "–", L("Add what you own", "أضف ما تملكه"), "portfolio")
+    : !p || p.error || p.day_pl == null ? tile(L("Portfolio today", "المحفظة اليوم"), p && !p.error ? `${fmt(p.value, 0)} EGP` : "–", L("Day change not available", "تغير اليوم غير متاح"), "portfolio")
+    : tile(L("Portfolio today", "المحفظة اليوم"), `${p.day_pl >= 0 ? "+" : ""}${fmt(p.day_pl, 0)} EGP`, `${signed(p.day_pct)} · ${L("value", "القيمة")} ${fmt(p.value, 0)}`, "portfolio");
+  const ok = h && !h.error;
+  const egx = tile("EGX30", ok ? fmt(h.egx30, 0) : "–", ok ? signed(h.egx30_change) : L("Not available", "غير متاح"), null);
+  const tone = ok ? { Healthy: "r2", Mixed: "r0", Weak: "rm3" }[h.label] : "";
+  const health = tile(L("Market health", "صحة السوق"), ok ? `<span class="badge ${tone}">${esc(tr(h.label))}</span>` : "–",
+    ok ? L(`${h.above_sma50_pct}% above the 50-day average`, `${h.above_sma50_pct}% فوق متوسط 50 يومًا`) : L("Not available", "غير متاح"), null);
+  const n = (settings.alerts || []).length, next = c && !c.error && c.events.length ? c.events[0] : null;
+  const alerts = tile(L("Alerts", "التنبيهات"), L(`${n} set`, `${n} مُفعّل`),
+    next ? L(`Next: ${esc(next.en)} in ${next.days_left} days`, `القادم: ${esc(next.ar)} بعد ${next.days_left} يوم`) : L("Price and score alerts", "تنبيهات السعر والنقاط"), n ? "watchlist" : "calendar");
+  return port + egx + health + alerts;
 }
 
 async function homeCalendar() {
-  const c = await api("calendar");
+  const c = await homeApi("calendar");
   if (!c || c.error || !c.events.length) return homeCard(L("Coming up", "القادم"), `<p class="muted">${L("No dates loaded.", "لا توجد مواعيد.")}</p>`);
   return homeCard(L("Coming up", "القادم"), c.events.slice(0, 3).map((e) => kv(esc(AR_UI() ? e.ar : e.en),
     `${esc(dt(e.date))} · ${L(`${e.days_left} days`, `${e.days_left} يوم`)}`)).join("") + goBtn("calendar", L("Open calendar", "افتح التقويم")));
@@ -667,19 +727,22 @@ function homeTools() {
 let homeRun = 0;
 async function renderHome() {
   const level = LEVELS[settings.level] ? settings.level : "rookie", run = ++homeRun;
-  $$("#levelSeg button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.level === level)));
+  Object.keys(homeCache).forEach((k) => delete homeCache[k]);
+  $("#levelSel").value = level;
   $("#levelWhat").textContent = AR_UI() ? LEVELS[level].ar : LEVELS[level].en;
   const make = { steps: () => homeSteps(level === "rookie"), budget: homeBudget, portfolio: homePortfolio, market: homeMarket,
     watchlist: homeWatchlist, calendar: homeCalendar, learn: homeLearn, tools: homeTools };
-  const grid = $("#homeGrid");
-  grid.innerHTML = LEVELS[level].cards.map(() => `<div class="card skeleton h160"></div>`).join("");
-  const parts = await Promise.all(LEVELS[level].cards.map(async (c) => { try { return await make[c](); } catch (e) { return ""; } }));
-  if (run === homeRun) grid.innerHTML = parts.join("");
+  const pair = ["portfolio", "watchlist"], rest = LEVELS[level].cards.filter((c) => !pair.includes(c));
+  $("#todayStrip").innerHTML = [0, 1, 2, 3].map(() => `<div class="today-tile skeleton"></div>`).join("");
+  $("#homePair").innerHTML = pair.map(() => `<div class="card skeleton h160"></div>`).join("");
+  $("#homeGrid").innerHTML = rest.map(() => `<div class="card skeleton h160"></div>`).join("");
+  const safe = async (f) => { try { return await f(); } catch (e) { return ""; } };
+  const [today, pairParts, restParts] = await Promise.all([safe(homeToday), Promise.all(pair.map((c) => safe(make[c]))), Promise.all(rest.map((c) => safe(make[c])))]);
+  if (run !== homeRun) return;
+  $("#todayStrip").innerHTML = today; $("#homePair").innerHTML = pairParts.join(""); $("#homeGrid").innerHTML = restParts.join("");
 }
-$("#levelSeg").addEventListener("click", (e) => {
-  const b = e.target.closest("button[data-level]");
-  if (!b) return;
-  save({ level: b.dataset.level }); settings.level = b.dataset.level; renderHome();
+$("#levelSel").addEventListener("change", (e) => {
+  save({ level: e.target.value }); settings.level = e.target.value; renderHome();
 });
 document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-home-go]");
@@ -1327,9 +1390,17 @@ function egxOpen(now) { const c = cairoClock(now); return ["Sun", "Mon", "Tue", 
 function metalsOpen(now) { return !["Sat", "Sun"].includes(cairoClock(now).day); }
 function autoStamp() {
   const el = $("#autoStamp"); if (!el) return;
-  if (settings.auto_update === false) { el.textContent = L("Automatic updates off", "التحديث التلقائي متوقف"); return; }
+  if (settings.auto_update === false) { el.textContent = L("Automatic updates off", "التحديث التلقائي متوقف"); mktPill(); return; }
   const t = new Intl.DateTimeFormat(AR_UI() ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(autoAt));
   el.textContent = egxOpen() ? L(`Prices updated ${t}`, `آخر تحديث للأسعار ${t}`) : L("Market closed: prices update when it opens", "السوق مغلق: تُحدَّث الأسعار عند الفتح");
+  mktPill(t);
+}
+function mktPill(t) {
+  const el = $("#mktPill"); if (!el) return;
+  const open = egxOpen();
+  if (!t) t = new Intl.DateTimeFormat(AR_UI() ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(autoAt));
+  el.className = `mkt-pill ${open ? "open" : "closed"}`;
+  el.innerHTML = `<i aria-hidden="true"></i>${open ? L(`EGX open · updated ${t}`, `البورصة مفتوحة · تحديث ${t}`) : L("EGX closed", "البورصة مغلقة")}`;
 }
 async function autoRefresh(force = false) {
   if (settings.auto_update === false || autoBusy || document.hidden) return autoStamp();

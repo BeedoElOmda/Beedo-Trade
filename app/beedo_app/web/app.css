@@ -9,7 +9,7 @@
   --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.3);
 }
 [data-theme="light"] {
-  --bg: #E9EDF1; --panel: #FFFFFF; --panel-2: #F2F5F8; --line: #D6DCE3; --text: #14171B; --muted: #5A636E;
+  --bg: #F4F5F7; --panel: #FFFFFF; --panel-2: #F2F5F8; --line: #DCDFE4; --text: #14171B; --muted: #5A636E;
   --accent: #7C3AED; --accent-2: #6D28D9; --accent-fg: #FFFFFF; --accent-ink: #6D28D9; --focus: #7C3AED; --touch: #7C3AED;
   --link: #6D28D9; --gold: #8A6100;
   --btn: #7C3AED; --btn-2: #6D28D9; --btn-fg: #FFFFFF;
@@ -233,9 +233,9 @@ button.small { padding: 6px 10px; font-size: 12px; }
 /* Phones (the Android app, a narrow window): slim header, tab bar at the bottom, one column of cards */
 @media (max-width: 760px) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
-  /* top bar in the icon's gradient (the Android app hides its own title bar) */
+  /* solid graphite top bar with the violet line (the Android app hides its own title bar) */
   .sidebar { flex-direction: row; align-items: center; justify-content: flex-end; padding: 10px 14px; gap: 8px; border: 0;
-    background: linear-gradient(100deg, #22262B 0%, #0E1013 60%, #123A42 100%); color: #fff; border-bottom: 2px solid #8B5CF6; }
+    background: #15171A; color: #fff; border-bottom: 2px solid #8B5CF6; }
   .brand { margin-inline-end: auto; padding: 0; } .brand .logo { width: 32px; height: 32px; border-radius: 9px; box-shadow: none; }
   .brand-sub, .ver { display: none; } .brand-name { font-size: 16px; color: #fff; }
   .sidebar-foot { flex-direction: row; align-items: center; margin: 0; padding: 0; gap: 6px; }
@@ -243,7 +243,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
   .sidebar-foot button { border-radius: 999px; padding: 6px 12px; color: #fff; background: rgba(255, 255, 255, .16);
     border-color: rgba(255, 255, 255, .28); }
   /* light theme on a phone: a light header with the violet line, so the whole screen follows the theme */
-  [data-theme="light"] .sidebar { background: linear-gradient(100deg, #FFFFFF 0%, #F2F5F8 60%, #EDE9FE 100%); color: var(--text);
+  [data-theme="light"] .sidebar { background: #FFFFFF; color: var(--text);
     border-bottom-color: var(--touch); }
   [data-theme="light"] .brand-name { color: var(--text); }
   [data-theme="light"] .sidebar-foot button { color: var(--text); background: var(--panel-2); border-color: var(--line); }
@@ -356,12 +356,6 @@ button.x { color: var(--muted); border: 0; background: none; cursor: pointer; } 
 button.busy::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; vertical-align: -2px;
   border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-@media (max-width: 760px) {
-  /* eight pages: the bottom bar scrolls sideways instead of squeezing the labels */
-  nav { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  nav::-webkit-scrollbar { display: none; }
-  .nav-item { flex: 0 0 auto; min-width: 64px; }
-}
 
 /* 3.0: Sharia badge, screener checkbox, gold funds */
 .halal { display: inline-block; margin-inline-start: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
@@ -439,3 +433,54 @@ button.busy::before { content: ""; display: inline-block; width: 12px; height: 1
 .dec { font-weight: 600; } .dec.cut { color: var(--r2); } .dec.hike { color: var(--rm3); } .dec.hold { color: var(--muted); }
 [data-theme="light"] .dec.cut { color: #15803D; } [data-theme="light"] .dec.hike { color: #B91C1C; }
 @media (max-width: 760px) { .rate-hist .segmented { display: grid; grid-template-columns: 1fr 1fr; width: 100%; } .bell span { display: none; } .hist-big { font-size: 24px; } }
+
+/* ===== 3.0 design: grouped sidebar, market pill, Today strip, Home pair, verdict-first Analyze, phone tab bar ===== */
+.nav-group { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 12px 12px 4px; }
+nav > .nav-group:first-child { padding-top: 0; }
+.nav-more, .more-sheet { display: none; }
+.mkt-pill { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; margin: -10px 0 0 6px; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.mkt-pill:empty { display: none; }
+.mkt-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--r0); }
+.mkt-pill.open { color: var(--text); } .mkt-pill.open i { background: var(--r2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--r2) 25%, transparent); }
+.level-pick { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.level-pick select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-weight: 600; }
+.today-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.today-tile { display: flex; flex-direction: column; gap: 2px; text-align: start; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  padding: 14px 16px; min-height: 92px; box-shadow: var(--shadow); color: var(--text); font: inherit; }
+button.today-tile { cursor: pointer; } button.today-tile:hover { border-color: var(--btn); }
+.today-tile .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+.today-tile b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.today-tile .s { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.today-tile.skeleton { min-height: 92px; }
+.home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.home-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.home-sum { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 6px; }
+.home-sum > div { display: flex; flex-direction: column; } .home-sum .k { font-size: 12px; color: var(--muted); }
+.home-sum b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.home-table { margin: 4px 0 0; border: 0; box-shadow: none; padding: 0; background: none; }
+.home-table .table th, .home-table .table td { padding: 7px 8px; }
+.home-table tr[data-go] { cursor: pointer; } .home-table tr[data-go]:hover td { background: var(--panel-2); }
+.pos, .neg, .flat { white-space: nowrap; font-variant-numeric: tabular-nums; } .flat { color: var(--muted); }
+.price-chg { font-size: 15px; font-weight: 600; }
+.key-nums { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.stats.mini { margin-top: 10px; } .stats.mini .stat .v { font-size: 14px; } .stats.mini .stat { padding-top: 6px; padding-bottom: 6px; }
+.ladder .seg.on::after { content: "▼"; position: absolute; left: 50%; top: -15px; transform: translateX(-50%); font-size: 11px; color: var(--c); line-height: 1; }
+.ladder { padding-top: 14px; }
+.ladder.legend { padding-top: 0; } .ladder.legend .seg::after { content: none; }
+@media (max-width: 1200px) { .today-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home-pair, .home-grid { grid-template-columns: 1fr 1fr; } .key-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .home-pair, .home-grid { grid-template-columns: 1fr; }
+  .today-strip { gap: 8px; } .today-tile { padding: 10px 12px; min-height: 78px; } .today-tile b { font-size: 18px; }
+  .page-head { flex-wrap: wrap; } .level-pick { width: 100%; justify-content: space-between; }
+  .key-nums { grid-template-columns: 1fr 1fr; }
+  .mkt-pill, .nav-group, .nav-item.more-only { display: none !important; }
+  .nav-item.nav-more { display: flex; }
+  /* solid graphite header with the violet line (no teal) */
+  .more-sheet:not(.hidden) { display: flex; position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .45); align-items: flex-end; }
+  .sheet-body { width: 100%; background: var(--panel); border-radius: 18px 18px 0 0; padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); }
+  .sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 10px; }
+  .sheet-item { display: flex; align-items: center; gap: 14px; padding: 14px 12px; min-height: 48px; border: 0; border-radius: 12px; background: none; color: var(--text); font-size: 16px; text-align: start; }
+  .sheet-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sheet-item.active { background: color-mix(in srgb, var(--btn) 18%, transparent); } .sheet-item.active svg { color: var(--touch); }
+}

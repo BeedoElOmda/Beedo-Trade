@@ -13,16 +13,21 @@
       <img class="logo" src="icon.png" alt="" aria-hidden="true">
       <div><div class="brand-name">Mo'ashir Trade<span class="touch-dot" aria-hidden="true"></span> <span class="ver" id="verTag"></span></div><div class="brand-sub">EGX technical analysis</div></div>
     </div>
+    <div class="mkt-pill" id="mktPill" aria-live="polite"></div>
     <nav>
+      <div class="nav-group" aria-hidden="true">Markets</div>
       <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>
       <button class="nav-item" data-page="analyze"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 5-6"/></svg>Analyze</button>
       <button class="nav-item" data-page="watchlist"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Watchlist<i class="dot hidden" id="alertDot" title="New alerts"></i></button>
+      <button class="nav-item more-only" data-page="screener"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Screener</button>
+      <div class="nav-group" aria-hidden="true">My money</div>
       <button class="nav-item" data-page="portfolio"><svg viewBox="0 0 24 24"><path d="M3 8h18v11H3zM9 8V5h6v3M3 13h18"/></svg>Portfolio</button>
-      <button class="nav-item" data-page="metals"><svg viewBox="0 0 24 24"><path d="M3 18h7l-2-5H5zM14 18h7l-2-5h-3zM8.5 11h7l-2-5h-3z"/></svg>Gold &amp; Silver</button>
-      <button class="nav-item" data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Calendar</button>
-      <button class="nav-item" data-page="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>News</button>
-      <button class="nav-item" data-page="screener"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Screener</button>
-      <button class="nav-item" data-page="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+      <button class="nav-item more-only" data-page="metals"><svg viewBox="0 0 24 24"><path d="M3 18h7l-2-5H5zM14 18h7l-2-5h-3zM8.5 11h7l-2-5h-3z"/></svg>Gold &amp; Silver</button>
+      <div class="nav-group" aria-hidden="true">Info</div>
+      <button class="nav-item more-only" data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Calendar</button>
+      <button class="nav-item more-only" data-page="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>News</button>
+      <button class="nav-item more-only" data-page="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+      <button class="nav-item nav-more" id="navMore" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
     </nav>
     <div class="sidebar-foot">
       <div class="fx hidden" id="fxBox" title="Official US dollar rate (Yahoo Finance)"><span class="k">USD / EGP</span><b id="fxRate"></b><span class="tiny" id="fxChg"></span></div>
@@ -34,19 +39,28 @@
       <div class="muted tiny" id="version"></div>
     </div>
   </aside>
+  <div class="more-sheet hidden" id="moreSheet" role="dialog" aria-modal="true" aria-label="More">
+    <div class="sheet-body">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <button class="sheet-item" data-page="screener"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Screener</button>
+      <button class="sheet-item" data-page="metals"><svg viewBox="0 0 24 24"><path d="M3 18h7l-2-5H5zM14 18h7l-2-5h-3zM8.5 11h7l-2-5h-3z"/></svg>Gold &amp; Silver</button>
+      <button class="sheet-item" data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Calendar</button>
+      <button class="sheet-item" data-page="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>News</button>
+      <button class="sheet-item" data-page="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+    </div>
+  </div>
 
   <main>
     <!-- ================= HOME (3.0): dashboard by level ================= -->
     <section class="page active" id="page-home">
       <header class="page-head">
         <div><h1>Home</h1>
-        <p class="muted">Your dashboard. Pick your level: it changes what Home shows and how much it explains.</p></div>
+        <p class="muted tiny" id="levelWhat"></p></div>
+        <label class="level-pick" title="Your level changes what Home shows and how much it explains"><span>Your level</span>
+          <select id="levelSel"><option value="rookie">Rookie</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="professional">Professional</option></select></label>
       </header>
-      <div class="card level-card">
-        <div class="card-head"><h3>Your level</h3></div>
-        <div class="segmented level-seg" id="levelSeg" role="radiogroup" aria-label="Your level"><button data-level="rookie" role="radio" aria-checked="false">Rookie</button><button data-level="intermediate" role="radio" aria-checked="false">Intermediate</button><button data-level="advanced" role="radio" aria-checked="false">Advanced</button><button data-level="professional" role="radio" aria-checked="false">Professional</button></div>
-        <p class="muted tiny" id="levelWhat"></p>
-      </div>
+      <div class="today-strip" id="todayStrip" aria-label="Today"></div>
+      <div class="home-pair" id="homePair"></div>
       <div class="home-grid" id="homeGrid"></div>
       <p class="muted tiny disclaimer">Your level, holdings and budget are saved in a small database on this device only. Not investment advice.</p>
     </section>
@@ -96,14 +110,14 @@
         <div id="snapNote" class="notice alertish hidden"></div>
         <div id="eventNote" class="notice alertish hidden"></div>
         <div class="grid">
-          <div class="card hero span2">
+          <div class="card hero span3">
             <div class="hero-top">
               <div>
                 <div class="sym" id="rSym"></div>
                 <div class="muted" id="rName"></div>
               </div>
               <div class="price">
-                <div id="rClose"></div>
+                <div><span id="rClose"></span> <span class="price-chg" id="rChg"></span></div>
                 <div class="muted tiny" id="rDate"></div>
               </div>
             </div>
@@ -113,22 +127,11 @@
             </div>
             <p id="rWeekly" class="muted tiny weekly-line"></p>
             <div class="ladder" id="ladder" aria-label="Signal ladder"></div>
-            <div class="stats" id="stats"></div>
+            <div class="key-nums" id="keyNums" aria-label="Key numbers"></div>
+            <div class="stats mini" id="stats"></div>
             <div class="verdict" id="verdict"></div>
           </div>
-          <div class="card actions">
-            <h3>What to do</h3>
-            <div id="personal" class="personal"></div>
-            <div class="action" data-role="cash"><div class="action-title">Cash holder</div><div id="aCash"></div></div>
-            <div class="action" data-role="shareholder"><div class="action-title">Shareholder</div><div id="aShare"></div></div>
-          </div>
-
-          <div class="card span3">
-            <div class="card-head"><h3>Key figures</h3><span class="muted tiny" id="kfMeta"></span></div>
-            <div class="kf" id="keyFigures"></div>
-          </div>
-
-          <div class="card span3 chart-card">
+          <div class="card span2 chart-card">
             <div class="card-head">
               <h3>Chart</h3>
               <div class="segmented" id="tf" role="radiogroup" aria-label="Chart period"><button data-tf="d" role="radio" aria-checked="true">Daily</button><button data-tf="w" role="radio" aria-checked="false">Weekly</button></div>
@@ -153,6 +156,18 @@
               <input type="number" min="2" max="250" step="1" aria-label="Slow moving average" required>
               <button type="submit" class="ghost small">Apply</button><button type="button" id="maReset" class="ghost small">Default 5 / 9 / 18</button>
             </form>
+          </div>
+
+          <div class="card actions">
+            <h3>What to do</h3>
+            <div id="personal" class="personal"></div>
+            <div class="action" data-role="cash"><div class="action-title">Cash holder</div><div id="aCash"></div></div>
+            <div class="action" data-role="shareholder"><div class="action-title">Shareholder</div><div id="aShare"></div></div>
+          </div>
+
+          <div class="card span3">
+            <div class="card-head"><h3>Key figures</h3><span class="muted tiny" id="kfMeta"></span></div>
+            <div class="kf" id="keyFigures"></div>
           </div>
 
           <div class="card span3">
@@ -428,6 +443,7 @@
               <li><b>Safer portfolio:</b> codes are checked, the same stock is kept once, and your data stays in a small database on this device.</li>
               <li><b>New look:</b> the graphite and violet theme and icon.</li>
               <li><b>Automatic updates:</b> prices update by themselves every 15 minutes while the market is open.</li>
+              <li><b>Design:</b> a Today strip and side-by-side Portfolio and Watchlist on Home, the signal first on Analyze, arrows beside the colours, a grouped menu with the market status, and five tabs at the bottom on the phone.</li>
               <li><b>Calendar reminders:</b> press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.</li>
               <li><b>Past rate decisions:</b> the Calendar shows each CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with the source.</li>
               <li><b>Readable dates:</b> dates read 11 Dec 2026, in Arabic too, and indicator 13 shows Company quality on its own line under Fundamentals.</li>

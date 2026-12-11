@@ -579,7 +579,7 @@ def alerts(rows, price_alerts, last_signals):
 
 def portfolio(holdings, rows):
     """holdings: [{symbol, qty, price}]; rows: {symbol: scan row}. Value and profit at the last close, plus the shareholder action."""
-    out, cost_t, value_t = [], 0.0, 0.0
+    out, cost_t, value_t, day_t, day_known = [], 0.0, 0.0, 0.0, False
     for i, h in enumerate(holdings):
         r = rows.get(h["symbol"]) or {"error": "No data"}
         cost = h["qty"] * h["price"]
@@ -588,8 +588,14 @@ def portfolio(holdings, rows):
             out.append({**line, "error": r["error"]}); continue
         value = h["qty"] * r["close"]
         cost_t += cost; value_t += value
-        out.append({**line, "name": r["name"], "close": r["close"], "date": r["date"], "value": round(value, 2),
+        chg = r.get("chg")
+        day = round(value - value / (1 + chg / 100), 2) if chg is not None and chg > -100 else None
+        if day is not None:
+            day_t += day; day_known = True
+        out.append({**line, "name": r["name"], "close": r["close"], "date": r["date"], "value": round(value, 2), "chg": chg, "day_pl": day,
                     "pl": round(value - cost, 2), "pl_pct": round((value / cost - 1) * 100, 2) if cost else None,
                     "rung": r["rung"], "label": r["label"], "action": r["action"]})
     return {"rows": out, "cost": round(cost_t, 2), "value": round(value_t, 2), "pl": round(value_t - cost_t, 2),
-            "pl_pct": round((value_t / cost_t - 1) * 100, 2) if cost_t else None}
+            "pl_pct": round((value_t / cost_t - 1) * 100, 2) if cost_t else None,
+            "day_pl": round(day_t, 2) if day_known else None,
+            "day_pct": round(day_t / (value_t - day_t) * 100, 2) if day_known and value_t - day_t else None}

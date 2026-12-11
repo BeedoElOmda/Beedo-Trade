@@ -138,6 +138,15 @@ class Api:
 
     # ---------- analysis ----------
     @staticmethod
+    def _chg(bars):
+        """Day change in % from the last two daily closes; None without two bars."""
+        try:
+            a, b = bars[-2]["c"], bars[-1]["c"]
+            return round((b / a - 1) * 100, 2) if a else None
+        except (TypeError, IndexError, KeyError):
+            return None
+
+    @staticmethod
     def _bars(sym):
         """Daily bars, name and source for an EGX code, or for GOLD / SILVER (EGP per gram)."""
         if sym in metals.METALS:
@@ -155,7 +164,7 @@ class Api:
         out = {"symbol": symbol.upper(), "name": name, "source": source, "kind": kind, "last_bar": rep["last_bar"],
                "levels": rep["levels"], "rsi": rep["rsi14"], "ma": {f"MA{p}": rep["moving_averages"][f"MA{p}"] for p in rep["moving_averages"]["periods"]},
                "volume_ratio": rep["volume"]["ratio_vs_avg20"], **engine.evaluate(rep), "chart": _series(bars) if bars else None,
-               "snapshot": bool(rep.get("snapshot")), "reason": rep.get("reason", "")}
+               "snapshot": bool(rep.get("snapshot")), "reason": rep.get("reason", ""), "chg": self._chg(bars)}
         if kind == "metal":  # no company behind a metal: no ratios, rating or combined view
             out["fundamentals"], out["verdict"] = None, None
         else:
@@ -275,12 +284,12 @@ class Api:
                 if bars:
                     self._daily[sym] = bars
             if kind == "metal":
-                return {"symbol": sym, "name": name, "close": rep["last_bar"]["c"], "date": rep["last_bar"]["d"],
+                return {"symbol": sym, "name": name, "close": rep["last_bar"]["c"], "date": rep["last_bar"]["d"], "chg": self._chg(bars),
                         "rsi": rep["rsi14"]["now"], "ma": rep["moving_averages"]["alignment"], **ev["signal"], "score": ev.get("score"), "action": ev["actions"]["shareholder"],
                         "quality": "Metal", "quality_level": None, "quality_score": None, "verdict": None}
             fund = fund or self._fundamentals(sym)
             q = fund.get("quality", {})
-            return {"symbol": sym, "name": name, "close": rep["last_bar"]["c"], "date": rep["last_bar"]["d"],
+            return {"symbol": sym, "name": name, "close": rep["last_bar"]["c"], "date": rep["last_bar"]["d"], "chg": self._chg(bars),
                     "rsi": rep["rsi14"]["now"], "ma": rep["moving_averages"]["alignment"], **ev["signal"], "score": ev.get("score"), "action": ev["actions"]["shareholder"],
                     "quality": q.get("label"), "quality_level": q.get("level"), "quality_score": q.get("score"),
                     "verdict": fundamentals.verdict(q.get("level"), ev["signal"]["rung"]),
