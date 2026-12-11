@@ -78,7 +78,7 @@ const cover = [
   table([W], [[cell(P([run('User Guide', { bold: true, size: 26, color: 'FFFFFF' })], { alignment: AlignmentType.CENTER, spacing: { after: 0 } }),
     W, { fill: TEAL, borders: noB, margins: { top: 160, bottom: 160, left: 200, right: 200 } })]]),
   gap(500),
-  P([run('Analyse Egyptian Exchange stocks with a 12-indicator technical-analysis checklist: one signal, clear actions, and the evidence behind them.', { size: 24, color: GREY })], { alignment: AlignmentType.CENTER }),
+  P([run('Analyse Egyptian Exchange stocks with technical and fundamental analysis: one signal, clear actions, and the evidence behind them.', { size: 24, color: GREY })], { alignment: AlignmentType.CENTER }),
   gap(1300),
   P([run(`Version ${VERSION}  \u2022  December 2026`, { size: 20, color: GREY })], { alignment: AlignmentType.CENTER }),
   new Paragraph({ children: [new PageBreak()] }),
@@ -92,7 +92,7 @@ const welcome = [
   bullet([b('One signal'), run(' on the method ladder, from Confirm Sell to Confirm Buy')]),
   bullet([b('What to do'), run(' if you hold cash, and if you already own the stock')]),
   bullet([b('An interactive chart'), run(' with the moving averages, support and resistance lines, swing points, volume and RSI')]),
-  bullet([b('The 12-indicator checklist'), run(' (11 chart indicators plus MACD), with the evidence for every indicator')]),
+  bullet([b('Technical and fundamental analysis'), run(': 11 chart indicators, MACD and the company\u2019s fundamentals, with the evidence for every indicator')]),
   bullet([b('A trade plan'), run(' sized to your cash and risk')]),
   bullet([b('A watchlist'), run(' that scans all your stocks at once')]),
   bullet([b('A time machine'), run(' that shows how often the trade plan would reach its target before its stop')]),
@@ -109,8 +109,9 @@ const welcome = [
   gap(),
   callout('warn', 'Not investment advice', 'Mo\'ashir Trade is a learning and decision-support tool. It never places orders, and free price data can be delayed. Always check the live price and the day\u2019s EGX disclosures before trading.'),
   h2('What\u2019s new in 3.0'),
-  bullet([b('New look: '), run('the graphite and violet theme and icon. Buttons, the selected menu item and switches use the violet colour, and the light theme now covers the side menu too.')]),
-  bullet([b('Home: '), run('a dashboard that changes with your level and shows your watchlist. See "Home: your dashboard and level" below.')]),
+  bullet([b('Technical and fundamental analysis: '), run('the company\u2019s fundamentals are now indicator 13 of the checklist. A Strong company adds +1 to the score and a Weak one -1 (section 4.4).')]),
+  bullet([b('New look: '), run('the graphite and violet theme and icon. Buttons, ticks, links, the selected menu item and switches are violet, links are easy to read on the dark theme, gold fund names are gold, and the light theme now covers the side menu too.')]),
+  bullet([b('Home: '), run('a dashboard that changes with your level, with a Watchlist card beside Portfolio. See "Home: your dashboard and level" below.')]),
   bullet([b('Budget and how to invest: '), run('enter your income, spending and savings to see your emergency fund, what is free to invest and a split by your risk profile (section 8.10).')]),
   bullet([b('Sharia-compliant stocks: '), run('a Sharia badge on every stock in the EGX33 Shariah Index, and a filter in the Screener (section 6.5).')]),
   bullet([b('Gold funds with prices: '), run('the gold funds sold in Egypt, each with its latest unit price, the date of that price and the daily change, on the Gold & Silver page (section 7.4).')]),
@@ -126,11 +127,12 @@ const welcome = [
   dataTable([2400, 6626], ['Level', 'What Home shows'], [
     ['Rookie', 'How to invest: your next steps (budget, risk questions, watchlist, first analysis, what you own), each explained, with your watchlist, your budget, your portfolio and three short lessons.'],
     ['Intermediate', 'Your portfolio, your watchlist and your budget first, then market health and the steps you have left.'],
-    ['Advanced', 'Market health, your watchlist, your portfolio, the next rate decisions and your budget.'],
+    ['Advanced', 'Market health, your portfolio, your watchlist, the next rate decisions and your budget.'],
     ['Professional', 'Everything at a glance, plus shortcuts to the Screener, the example plan, the watchlist check and News.'],
   ]),
   gap(80),
-  P([run('Every level shows your '), b('watchlist'), run(': each stock with its last price, the date of that price and its signal (up to 12 stocks; the rest are on the Watchlist page). Click a stock to analyse it, and any card\u2019s button to open its page.')]),
+  P([run('Every level shows a '), b('Watchlist'), run(' card beside Portfolio: how many stocks you follow, how many have a buy or a sell signal, and the three strongest. Click a stock to analyse it, and any card\u2019s button to open its page.')]),
+  P([run('In '), b('How to invest'), run(', a finished step stays active and says what to do next time, such as '), ui('Rebuild watchlist'), run(' or '), ui('Update your budget'), run('.')]),
 ];
 
 const install = [
@@ -212,8 +214,9 @@ const reading = [
   bullet([b('MACD panel: '), run('MACD 12 / 26 / 9. The blue line is the 12-day average minus the 26-day average, the yellow line is its 9-day signal, and the bars show the gap between them (green above zero, red below). The blue line crossing above the yellow one is a sign of rising momentum; crossing below, of falling momentum. MACD is also indicator 12 of the checklist (see 4.4).')]),
   bullet([b('Controls: '), run('scroll the mouse wheel over the chart to zoom, drag to move back in time, and use the tick boxes above the chart to show or hide each layer.')]),
   h2('4.4  Checklist, triggers and trade plan'),
-  P([b('12-indicator checklist: '), run('each indicator with its reading and its rung on the ladder. Indicators 10 and 11 (chart patterns) are judged by you on the chart.')]),
+  P([b('Technical and fundamental analysis: '), run('each indicator with its reading and its rung on the ladder. Indicators 10 and 11 (chart patterns) are judged by you on the chart.')]),
   P([b('Choosing the indicators: '), run('each scored indicator has a tick box beside its number. Untick an indicator you don\u2019t want to use: it stays on the list with its reading, greyed out, but no longer counts in the signal, the back-test, the time machine, the Watchlist, the Screener or the alerts. Tick it again to bring it back. Because the signal is the total of the ticked indicators\u2019 rungs (see 4.1), unticking a buy indicator lowers the score and unticking a sell indicator raises it; an indicator at Hold adds nothing either way. An indicator that would change today\u2019s signal shows it on the right, for example \u201cUntick \u2192 Alarm Buy\u201d. Each tick or untick shows the signal before and after. Your choice is kept for every stock.')]),
+  P([b('Indicator 13, fundamentals: '), run('the company\u2019s rating from its reported figures (section 6.1). A Strong company adds +1 to the score, a Fair one 0 and a Weak one -1; a company with too few figures is shown as not rated and doesn\u2019t count. It applies to companies only, not to gold or silver, and the back-test and time machine use the technical indicators alone, because past ratings aren\u2019t available.')]),
   P([b('Indicator 12, MACD: '), run('MACD above its signal line is a buy reading, below it a sell reading. On the same side of zero it counts as First (MACD above its signal and above zero = First Buy; below its signal and below zero = First Sell); on the other side of zero it is only an Alarm. Like every indicator, it adds its rung to the score.')]),
   P([b('What would change the signal: '), run('the next events up and down, such as "MA9 crossing above MA18 = Confirm Buy" or "a close below 126.81 = support broken".')]),
   P([b('Trade plan: '), run('enter your cash and the most you are willing to lose per trade (default 2%). It shows the entry (last close), a stop just below support, a 2R target, the number of shares, the cost and the loss if the stop is hit. Yellow notes warn when resistance is in the way. On weaker signals the plan is labelled as one to have ready, not a trade for today.')]),
@@ -238,7 +241,7 @@ const watch = [
 
 const fund = [
   h1('6. Company fundamentals and the Screener'),
-  P('The 12-indicator checklist tells you when to buy or sell. Fundamentals tell you whether the company is worth owning at all. Mo\'ashir Trade rates every company with standard rules, then combines that rating with the technical signal.'),
+  P('The technical indicators tell you when to buy or sell. Fundamentals tell you whether the company is worth owning at all. Mo\'ashir Trade rates every company with standard rules, counts that rating as indicator 13 of the checklist, and combines it with the technical signal.'),
   h2('6.1  The company rating card'),
   P('Each figure is rated Good, Fair or Poor, and shown next to the median of similar companies (same industry where possible, otherwise the same sector or the whole market):'),
   dataTable([2500, 3300, 3226], ['Check', 'Good', 'Poor'], [
@@ -267,7 +270,7 @@ const fund = [
   ...shot('en-08-screener-sharia', 'The Screener with "Sharia-compliant only" ticked, and the source of the Sharia list under the filters.'),
   numR('num5', [run('Open '), ui('Screener'), run(' in the left menu.')]),
   numR('num5', [run('Choose the '), ui('Company quality'), run(' (Strong only, or Strong or Fair), the '), ui('Technical signal'), run(' you want, and optionally a '), ui('Sector'), run('. Tick '), ui('Sharia-compliant only'), run(' to screen only the stocks in the EGX33 Shariah Index.')]),
-  numR('num5', [run('Click '), ui('Run screener'), run('. It rates every EGX company, then runs the 12-indicator checklist on the best 40. This takes 10 to 40 seconds.')]),
+  numR('num5', [run('Click '), ui('Run screener'), run('. It rates every EGX company, then runs the technical and fundamental analysis on the best 40. This takes 10 to 40 seconds.')]),
   numR('num5', 'The results show the same ratio columns as the Watchlist. Click a column header to sort, for example by P/E or dividend yield. Hover over a row to read its full combined view, and click it to open the full analysis.'),
   gap(80),
   P([b('Industry health: '), run('under the results, a second table rates every EGX industry from TradingView\u2019s end-of-day data: how many of its stocks are above their 50-day and 200-day averages, how many rose and fell today, and the average change. '), b('Healthy'), run(' means at least 60% are above both averages, '), b('Weak'), run(' 40% or fewer, '), b('Mixed'), run(' in between. Industries with fewer than 3 stocks get no label. The healthiest industries are at the top; it is a good place to look for stocks that the whole sector is carrying.')]),
@@ -289,7 +292,7 @@ const fund = [
 
 const metalsSec = [
   h1('7. Gold & Silver'),
-  P('The Gold & Silver page shows today’s international prices in Egyptian pounds, and lets you run the 12-indicator checklist on each metal, exactly as for a stock.'),
+  P('The Gold & Silver page shows today’s international prices in Egyptian pounds, and lets you run the technical analysis on each metal, exactly as for a stock (a metal has no company fundamentals).'),
   ...shot('en-05-gold-silver', 'The Gold & Silver page: gold and silver per gram in EGP, the dollar rate, and the gold funds with their latest prices.'),
   dataTable([2600, 6426], ['Card', 'What it shows'], [
     ['Gold', 'Price per gram for 24k, 21k and 18k in EGP, per ounce in USD and EGP, today’s change, 1-year performance and 52-week range'],

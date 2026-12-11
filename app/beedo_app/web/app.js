@@ -517,12 +517,12 @@ async function loadSectors() {
 $("#runScreener").addEventListener("click", async () => {
   const btn = $("#runScreener"), body = $("#sTable tbody");
   btn.disabled = true; btn.textContent = "Screening…";
-  body.innerHTML = `<tr><td colspan="14" class="muted center">Rating every EGX company, then checking the best ones with the 12-indicator checklist…</td></tr>`;
+  body.innerHTML = `<tr><td colspan="14" class="muted center">Rating every EGX company, then checking the best ones with technical and fundamental analysis…</td></tr>`;
   $("#sSummary").textContent = "";
   try {
     const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value, $("#fSharia").checked);
     if (r.error) { body.innerHTML = `<tr><td colspan="14" class="why">${esc(r.error)}</td></tr>`; return; }
-    $("#sSummary").textContent = `Rated ${r.rated} companies · ${r.passed_quality} met the quality filter · checked the top ${r.checked} with the 12-indicator checklist` +
+    $("#sSummary").textContent = `Rated ${r.rated} companies · ${r.passed_quality} met the quality filter · checked the top ${r.checked} with technical and fundamental analysis` +
       (r.skipped_no_prices ? ` · ${r.skipped_no_prices} skipped (no price history)` : "") + ` · ${r.results.length} match. Click a column header to sort.`;
     fillTable("#sTable", r.results);
     if (!r.results.length) body.innerHTML = `<tr><td colspan="14" class="muted center">No company matches right now. Try "Strong or Fair" or "Any buy, including Alarm Buy".</td></tr>`;
@@ -533,16 +533,16 @@ $("#wTable").addEventListener("keydown", (e) => { const tr = e.target.closest("t
 
 /* ---------- 3.0: Home dashboard by level, budget and how to invest ---------- */
 const LEVELS = {
-  rookie: { cards: ["steps", "watchlist", "budget", "portfolio", "learn"],
+  rookie: { cards: ["steps", "budget", "portfolio", "watchlist", "learn"],
     en: "Rookie: the first steps, explained one at a time, with your watchlist, your budget and what you own.",
     ar: "مبتدئ: الخطوات الأولى مشروحة خطوة بخطوة، مع قائمة المتابعة وميزانيتك وما تملكه." },
   intermediate: { cards: ["portfolio", "watchlist", "budget", "market", "steps"],
     en: "Intermediate: your portfolio, watchlist and budget first, then the market.",
     ar: "متوسط: محفظتك وقائمة المتابعة وميزانيتك أولًا، ثم حالة السوق." },
-  advanced: { cards: ["market", "watchlist", "portfolio", "calendar", "budget"],
+  advanced: { cards: ["market", "portfolio", "watchlist", "calendar", "budget"],
     en: "Advanced: the market, your watchlist and the next rate decisions, with your portfolio.",
     ar: "متقدم: السوق وقائمة المتابعة وقرارات الفائدة القادمة، مع محفظتك." },
-  professional: { cards: ["market", "watchlist", "portfolio", "calendar", "tools", "budget"],
+  professional: { cards: ["market", "portfolio", "watchlist", "calendar", "tools", "budget"],
     en: "Professional: everything at a glance, with shortcuts to the screener, the plan and the exports.",
     ar: "محترف: كل شيء في نظرة واحدة، مع اختصارات لفرز الأسهم والخطة والتصدير." },
 };
@@ -564,6 +564,10 @@ function homeSteps(rookie) {
     [(settings.portfolio || []).length > 0, L("Add what you own", "أضف ما تملكه"), "portfolio", "",
       L("The app then tells you, each day, what a shareholder should do.", "سيخبرك التطبيق يوميًا بما يجب أن يفعله حامل السهم.")],
   ];
+  // a finished step stays active: its name says what to do next time (e.g. "Rebuild watchlist")
+  const again = [L("Update your budget", "حدّث ميزانيتك"), L("Review your risk answers", "راجع إجابات المخاطرة"), L("Rebuild watchlist", "أعد بناء قائمة المتابعة"),
+    L("Analyse another stock", "حلّل سهمًا آخر"), L("Update what you own", "حدّث ما تملكه")];
+  steps.forEach((s, i) => { if (s[0]) s[1] = again[i]; });
   const done = steps.filter((s) => s[0]).length;
   return homeCard(L("How to invest: your next steps", "كيف تستثمر: خطواتك التالية"),
     `<p class="muted tiny">${L(`${done} of ${steps.length} done`, `أنجزت ${done} من ${steps.length}`)}</p><ol class="home-steps">` +
@@ -604,20 +608,21 @@ async function homeMarket() {
 
 async function homeWatchlist() {
   const title = L("Watchlist", "قائمة المتابعة"), list = settings.watchlist || [];
-  if (!list.length) return homeCard(title, `<p class="muted">${L("No stocks on your watchlist yet.", "لا توجد أسهم في قائمة المتابعة بعد.")}</p>${goBtn("watchlist", L("Add stocks", "أضف أسهمًا"))}`, true);
+  if (!list.length) return homeCard(title,
+    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة"))}`);
   // this session's scan when there is one; otherwise a fresh check of the first 12 stocks
   let rows = (tableRows["#wTable"] || []).filter((r) => list.includes(r.symbol));
-  if (!rows.length) rows = (await api("scan", list.slice(0, 12))) || [];
-  const by = Object.fromEntries(rows.map((r) => [r.symbol, r])), sig = settings.signals || {};
-  const line = (s) => {
-    const r = by[s] || {}, rung = r.rung ?? sig[s];
-    const price = r.close == null ? "–" : `${fmt(r.close)} <span class="muted tiny">${esc(r.date || "")}</span>`;
-    return `<button class="sig-row wl-row" data-go="${esc(s)}"><span><b>${esc(s)}</b>${halal(s)}<span class="muted tiny ellipsis">${esc(r.name || "")}</span></span>`
-      + `<span class="num">${price}</span>${rung === undefined ? `<span class="muted tiny">${L("Not checked", "لم يُفحص")}</span>` : badge(rung)}</button>`;
-  };
-  return homeCard(title, `<div class="home-sigs">${list.slice(0, 12).map(line).join("")}</div>`
-    + (list.length > 12 ? `<p class="muted tiny">${L(`And ${list.length - 12} more on the Watchlist page.`, `و${list.length - 12} أخرى في صفحة قائمة المتابعة.`)}</p>` : "")
-    + goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")), true);
+  if (!rows.length) rows = ((await api("scan", list.slice(0, 12))) || []).filter((r) => !r.error);
+  const sig = settings.signals || {}, rungOf = (s) => { const r = rows.find((x) => x.symbol === s); return r ? r.rung : sig[s]; };
+  const buys = list.filter((s) => rungOf(s) >= 2), sells = list.filter((s) => rungOf(s) <= -2);
+  const best = rows.filter((r) => r.rung != null).sort((a, b) => b.rung - a.rung).slice(0, 3);
+  return homeCard(title, kv(L("Stocks", "الأسهم"), String(list.length)) +
+    kv(L("Buy signals", "إشارات شراء"), String(buys.length), buys.length ? "pos" : "") +
+    kv(L("Sell signals", "إشارات بيع"), String(sells.length), sells.length ? "neg" : "") +
+    best.map((r) => `<button class="sig-row wl-row" data-go="${esc(r.symbol)}"><span><b>${esc(r.symbol)}</b>${halal(r.symbol)}</span>`
+      + `<span class="num">${r.close == null ? "–" : fmt(r.close)}</span>${badge(r.rung)}</button>`).join("") +
+    (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : "") +
+    goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")));
 }
 
 async function homeCalendar() {
@@ -1077,7 +1082,7 @@ $("#buildForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const btn = $("#buildBtn"), out = $("#buildOut"), amount = +$("#buildAmount").value;
   btn.disabled = true; btn.textContent = "Building…";
-  out.innerHTML = `<p class="muted">Rating every EGX company, then checking the best ones with the 12-indicator checklist…</p>`;
+  out.innerHTML = `<p class="muted">Rating every EGX company, then checking the best ones with technical and fundamental analysis…</p>`;
   try {
     const r = await api("plan_builder", amount);
     if (!r || r.error) { out.innerHTML = `<div class="plan"><div class="warn">${esc(r ? r.error : "Couldn't build the plan")}</div></div>`; return; }

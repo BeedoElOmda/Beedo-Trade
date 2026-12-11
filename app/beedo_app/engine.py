@@ -1,6 +1,7 @@
 """Beedo-Trade signal engine: the course rules (skills/beedo-trade/SKILL.md + course-rules.md) as code.
 
-Input is the dict from analyze.report(); output is the 12-step checklist (11 course steps + MACD), the overall signal,
+Input is the dict from analyze.report(); output is the checklist (11 course steps, MACD and, for a company, its
+fundamentals), the overall signal,
 the actions for a cash holder and a shareholder, and what would change the signal.
 Rungs are integers: -3 Confirm Sell .. 0 Hold .. +3 Confirm Buy.
 """
@@ -9,7 +10,8 @@ import analyze  # shared skill script (on sys.path via main.py / tests): MA peri
 RUNGS = {-3: "Confirm Sell", -2: "First Sell", -1: "Alarm Sell", 0: "Hold",
          1: "Alarm Buy", 2: "First Buy", 3: "Confirm Buy"}
 NEAR = 1.5  # % distance that counts as "at" a level (course: price testing support/resistance)
-SCORED = (1, 2, 3, 4, 5, 6, 7, 8, 9, 12)  # steps 10-11 are judged by eye
+SCORED = (1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13)  # steps 10-11 are judged by eye; 13 (fundamentals) only when the report carries a rating
+QUALITY_RUNG = {2: 1, 1: 0, 0: -1}  # 13: a Strong company adds +1 to the score, a Weak one -1
 OFF = set()  # steps the user switched off (Settings): still shown, but they don't count
 
 ACTIONS = {  # course: trend tables, RSI table and pricing-zone table
@@ -175,6 +177,20 @@ def evaluate(r):
         txt += f"; last cross {way.lower()} on {d}"
     steps.append(_step(12, "MACD (12 / 26 / 9)", txt, rung))
 
+    # 13. Fundamental analysis: the company's rating from its reported figures (valuation, profitability, debt, growth).
+    # Only for a company analysed today: metals and the day-by-day back-test have no rating, so it isn't there.
+    unread = set(r.get("not_checked") or [])  # snapshot: steps without data count as Hold
+    q = r.get("quality")
+    if q is not None:
+        if q.get("level") is None:
+            unread.add(13)
+            steps.append(_step(13, "Fundamentals (company quality)", "Not rated: too few reported figures for this company", 0,
+                               "Not counted. Rely on the technical indicators and keep positions small."))
+        else:
+            steps.append(_step(13, "Fundamentals (company quality)", f"{q['label']}, {q['score']}/100: {q.get('why', '')}",
+                               QUALITY_RUNG[q["level"]], "From the company's reported figures (P/E, P/B, return on equity, margin, "
+                               "debt, growth, dividend). A Strong company adds +1 to the score, a Weak one -1. See Key figures and the scorecard."))
+
     off = OFF & set(SCORED)
     for s in steps:
         if s["n"] in off:
@@ -183,7 +199,6 @@ def evaluate(r):
     if 4 in off: trend_rung, confirmed_down, confirmed_up = 0, False, False
     if 5 in off: ma_rung = 0
     if 8 in off: rsi_rung = 0
-    unread = set(r.get("not_checked") or [])  # snapshot: steps without data count as Hold
     out = {"steps": steps, **_overall([{**s, "rung": 0} if s.get("off") or s["n"] in unread else s for s in steps], close, ds, dr, trend_rung,
                                       ma_rung, rsi_rung, now, confirmed_down, confirmed_up, lv, ma, off)}
     out.update(_score([s for s in steps if s["n"] in SCORED and not s.get("off") and s["n"] not in unread]))

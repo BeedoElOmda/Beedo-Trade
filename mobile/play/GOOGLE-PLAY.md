@@ -118,16 +118,16 @@ Mo'ashir Trade
 **Short description, English** (80 max)
 
 ```
-EGX stock signals from the 12-indicator method: score, alerts, weekly check, gold.
+EGX technical and fundamental analysis: one signal, alerts, weekly check, gold.
 ```
 
 **Full description, English** (4,000 max)
 
 ```
-Mo'ashir Trade analyses Egyptian Exchange (EGX) stocks with a 12-indicator technical-analysis method and turns it into a clear signal: Alarm, First or Confirm, Buy or Sell, with separate advice for a cash holder and a shareholder.
+Mo'ashir Trade analyses Egyptian Exchange (EGX) stocks with technical and fundamental analysis and turns it into a clear signal: Alarm, First or Confirm, Buy or Sell, with separate advice for a cash holder and a shareholder.
 
 HOW THE SIGNAL WORKS
-A 12-step checklist reads support and resistance, the trend (higher highs and lows), moving-average crossovers (5 / 9 / 18 by default, or your own), RSI zones and divergence, volume, reversal candles, gaps and MACD. Each step gives a score; the total sets the signal. Tick or untick any step and see the signal change.
+The checklist reads support and resistance, the trend (higher highs and lows), moving-average crossovers (5 / 9 / 18 by default, or your own), RSI zones and divergence, volume, reversal candles, gaps and MACD, plus the company's fundamentals (valuation, profitability, debt, growth and dividend). Each step gives a score; the total sets the signal. Tick or untick any step and see the signal change.
 
 WHAT YOU GET
 • Analysis of any EGX stock with chart, RSI and MACD

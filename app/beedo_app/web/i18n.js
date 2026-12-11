@@ -61,13 +61,17 @@ const AR = {
 
   // analyze page
   "Analyse an EGX stock": "حلّل سهمًا في البورصة المصرية",
-  "Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart and the 12-indicator checklist.": "اكتب رمز السهم أو اختر من الأسماء أدناه. ستحصل على الإشارة، وما يجب فعله، والرسم البياني، وقائمة المؤشرات الاثني عشر.",
+  "Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart, and the technical and fundamental analysis.": "اكتب رمز السهم أو اختر من الأسماء أدناه. ستحصل على الإشارة، وما يجب فعله، والرسم البياني، والتحليل الفني والأساسي.",
   "Volume": "حجم التداول", "Support": "الدعم", "Resistance": "المقاومة", "vs 20-day average": "مقارنة بمتوسط 20 يومًا",
   "none below": "لا يوجد دعم أدنى", "none above": "لا توجد مقاومة أعلى",
   "Combined view: company + chart": "الرؤية المجمّعة: الشركة + الرسم البياني",
   "Key figures": "أهم الأرقام", "Chart": "الرسم البياني", "Daily": "يومي", "Weekly": "أسبوعي",
   "Support / resistance": "الدعم / المقاومة", "Swing points": "القمم والقيعان",
-  "Company rating": "تقييم الشركة", "12-indicator checklist": "قائمة المؤشرات الاثني عشر", "MACD (12 / 26 / 9)": "مؤشر MACD (12 / 26 / 9)", "Each indicator lands on one rung of the ladder": "كل مؤشر يقع على درجة من سلّم الإشارات",
+  "Company rating": "تقييم الشركة", "Technical and fundamental analysis": "التحليل الفني والأساسي", "MACD (12 / 26 / 9)": "مؤشر MACD (12 / 26 / 9)", "Fundamentals (company quality)": "التحليل الأساسي (جودة الشركة)",
+  "Not rated: too few reported figures for this company": "غير مقيَّمة: أرقام الشركة المعلنة قليلة",
+  "Not counted. Rely on the technical indicators and keep positions small.": "لا تُحسب. اعتمد على المؤشرات الفنية وأبقِ المراكز صغيرة.",
+  "From the company's reported figures (P/E, P/B, return on equity, margin, debt, growth, dividend). A Strong company adds +1 to the score, a Weak one -1. See Key figures and the scorecard.":
+    "من أرقام الشركة المعلنة (مكرر الربحية، مضاعف القيمة الدفترية، العائد على حقوق الملكية، الهامش، الديون، النمو، التوزيعات). الشركة القوية تضيف +1 إلى النقاط، والضعيفة -1. راجع الأرقام الرئيسية وبطاقة التقييم.", "Each indicator lands on one rung of the ladder": "كل مؤشر يقع على درجة من سلّم الإشارات",
   "What would change the signal": "ما الذي يغيّر الإشارة", "Upward": "صعودًا", "Downward": "هبوطًا",
   "Already fully bullish": "الإشارة صاعدة بالكامل", "Already fully bearish": "الإشارة هابطة بالكامل",
   "Trade plan": "خطة الصفقة", "Cash (EGP)": "السيولة (جنيه)", "Max risk per trade (%)": "أقصى مخاطرة للصفقة (%)",
@@ -137,7 +141,7 @@ const AR = {
   "The method gave no First or Confirm Buy in this period, so it stayed in cash.": "لم يعطِ المنهج إشارة شراء أولي أو تأكيد شراء في هذه الفترة، فبقي في السيولة.",
 
   // gold & silver
-  "International prices in Egyptian pounds, with the 12-indicator checklist applied to each metal.": "الأسعار العالمية بالجنيه المصري، مع تطبيق قائمة المؤشرات الاثني عشر على كل معدن.",
+  "International prices in Egyptian pounds, with the technical analysis applied to each metal.": "الأسعار العالمية بالجنيه المصري، مع تطبيق التحليل الفني على كل معدن.",
   "Gold": "الذهب", "Silver": "الفضة", "Market": "السوق", "24k, per gram": "عيار 24، للجرام", "999, per gram": "999، للجرام", "Per ounce": "للأوقية",
   "Change today (USD)": "تغيّر اليوم (دولار)", "1 year (USD)": "سنة (دولار)", "52-week range (USD/oz)": "نطاق 52 أسبوعًا (دولار/أوقية)",
   "US dollar, official rate": "الدولار الأمريكي، السعر الرسمي", "Gold / silver ratio": "نسبة الذهب إلى الفضة",
@@ -145,7 +149,7 @@ const AR = {
   "How many ounces of silver one ounce of gold buys. Above about 80, silver is cheap compared with gold; below about 50, gold is.": "عدد أوقيات الفضة التي تشتريها أوقية ذهب واحدة. فوق 80 تقريبًا تكون الفضة رخيصة مقارنة بالذهب، وتحت 50 تقريبًا يكون الذهب هو الأرخص.",
 
   // screener
-  "Find strong companies that the 12-indicator checklist says are in a buy zone, across the whole Egyptian Exchange.": "ابحث في كل البورصة المصرية عن شركات قوية تقول قائمة المؤشرات الاثني عشر إنها في منطقة شراء.",
+  "Find strong companies that technical and fundamental analysis say are in a buy zone, across the whole Egyptian Exchange.": "ابحث في كل البورصة المصرية عن شركات قوية يقول التحليل الفني والأساسي إنها في منطقة شراء.",
   "Company quality": "جودة الشركة", "Strong only": "القوية فقط", "Strong or Fair": "القوية أو المتوسطة", "Technical signal": "الإشارة الفنية",
   "First or Confirm Buy": "شراء أولي أو تأكيد شراء", "Any buy, including Alarm Buy": "أي شراء، ومنه تنبيه الشراء", "Any signal": "أي إشارة",
   "Sector": "القطاع", "All sectors": "كل القطاعات", "Run screener": "تشغيل الفرز", "Screening…": "جارٍ الفرز…",
@@ -153,7 +157,7 @@ const AR = {
 
   // about
   "About Mo'ashir Trade": "عن مؤشر تريد", "The signal ladder": "سلّم الإشارات", "Where the numbers come from": "مصدر الأرقام", "Important": "تنبيه مهم",
-  "Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: 12 indicators (11 chart indicators plus MACD), one signal, and separate advice for a cash holder and a shareholder.": "يطبّق مؤشر تريد التحليل الفني على أسهم البورصة المصرية بالطريقة نفسها في كل مرة: 12 مؤشرًا (11 مؤشرًا على الرسم البياني ومؤشر MACD)، إشارة واحدة، ونصيحة منفصلة لصاحب السيولة ولحامل السهم.",
+  "Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: technical and fundamental analysis (11 chart indicators, MACD and the company's fundamentals), one signal, and separate advice for a cash holder and a shareholder.": "يطبّق مؤشر تريد التحليل الفني على أسهم البورصة المصرية بالطريقة نفسها في كل مرة: التحليل الفني والأساسي (11 مؤشرًا على الرسم البياني ومؤشر MACD وأساسيات الشركة)، إشارة واحدة، ونصيحة منفصلة لصاحب السيولة ولحامل السهم.",
   "Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules. The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.": "التنبيه = إشارة مبكرة: راقب عن قرب. الأولي = أول إشارة واضحة: تبدأ الطريقة بكمية صغيرة (أو تبدأ التخفيف). التأكيد = عدة مؤشرات متفقة: أقوى إشارة في الطريقة. لا شيء من ذلك أمر تداول: حدّد حجم كل صفقة بقواعدك. الإشارة هي مجموع نقاط المؤشرات المحددة: كل مؤشر يضيف درجته (تأكيد +3، أولي +2، تنبيه +1، انتظار 0، وبالسالب للبيع)؛ 9 فأكثر = تأكيد، 5 = أولي، 2 = تنبيه.",
   "This is a learning and decision-support tool. It is": "هذه أداة للتعلّم ودعم القرار. وهي", "not investment advice": "ليست نصيحة استثمارية",
   ", it does not know your full financial situation, and it never places orders. Free data can be delayed: always check the live price and the day's disclosures before trading.": "، ولا تعرف وضعك المالي الكامل، ولا تنفّذ أي أوامر. البيانات المجانية قد تكون متأخرة: راجع دائمًا السعر اللحظي وإفصاحات اليوم قبل التداول.",
@@ -178,7 +182,7 @@ const AR = {
   "Couldn't load company figures": "تعذّر تحميل أرقام الشركة", "Couldn't save": "تعذّر الحفظ", "Couldn't update the signal": "تعذّر تحديث الإشارة",
   "Couldn't load weekly prices": "تعذّر تحميل الأسعار الأسبوعية", "Couldn't load the portfolio": "تعذّر تحميل المحفظة", "Couldn't load prices": "تعذّر تحميل الأسعار",
   "Back-test failed": "تعذّر تشغيل الاختبار التاريخي", "Couldn't check for updates. Check your internet connection.": "تعذّر البحث عن تحديثات. تحقّق من اتصال الإنترنت.",
-  "Rating every EGX company, then checking the best ones with the 12-indicator checklist…": "جارٍ تقييم كل شركات البورصة المصرية ثم فحص أفضلها بقائمة المؤشرات الاثني عشر…",
+  "Rating every EGX company, then checking the best ones with technical and fundamental analysis…": "جارٍ تقييم كل شركات البورصة المصرية ثم فحص أفضلها بالتحليل الفني والأساسي…",
   "No company matches right now. Try \"Strong or Fair\" or \"Any buy, including Alarm Buy\".": "لا توجد شركة مطابقة الآن. جرّب «القوية أو المتوسطة» أو «أي شراء، ومنه تنبيه الشراء».",
   "Certificate problem: the app can't verify the secure connection. Update to the latest Mo'ashir Trade version, or reinstall it.": "مشكلة في الشهادة: البرنامج لا يستطيع التحقق من الاتصال الآمن. حدّث إلى أحدث إصدار من مؤشر تريد أو أعد تثبيته.",
   "Yahoo Finance may not carry this stock. Try": "قد لا يغطي Yahoo Finance هذا السهم. جرّب", "with daily prices (date, open, high, low, close, volume).": "بأسعار يومية (التاريخ، الافتتاح، الأعلى، الأدنى، الإغلاق، الحجم).",
@@ -283,8 +287,8 @@ const AR = {
   "Fill in every rule with a number.": "اكتب رقمًا في كل قاعدة.", "Some rules are outside their allowed range.": "بعض القواعد خارج الحدود المسموحة.",
   "Example plan from your rules": "خطة مثال من قواعدك", "Amount to plan (EGP)": "المبلغ المراد التخطيط له (جنيه)", "Build example plan": "ابنِ الخطة المثال", "Building…": "جارٍ البناء…",
   "This is an example, not a recommendation.": "هذا مثال وليس توصية.",
-  "It applies the rules you chose and the 12-indicator checklist to today's data. It does not know your full financial situation and is not investment advice. Check each stock yourself; you decide what to buy.":
-    "يطبّق القواعد التي اخترتها وقائمة المؤشرات الاثني عشر على بيانات اليوم. لا يعرف وضعك المالي الكامل وليس نصيحة استثمارية. راجع كل سهم بنفسك، والقرار لك.",
+  "It applies the rules you chose and technical and fundamental analysis to today's data. It does not know your full financial situation and is not investment advice. Check each stock yourself; you decide what to buy.":
+    "يطبّق القواعد التي اخترتها والتحليل الفني والأساسي على بيانات اليوم. لا يعرف وضعك المالي الكامل وليس نصيحة استثمارية. راجع كل سهم بنفسك، والقرار لك.",
   "Amount": "المبلغ", "Invested": "المستثمر", "Cash kept aside": "السيولة الاحتياطية", "Entry": "الدخول", "Stop": "وقف الخسارة", "Share of the total": "النسبة من الإجمالي",
   "Answer the questions in My trading rules first.": "أجب أولًا عن أسئلة «قواعد التداول الخاصة بي».", "Enter an amount of at least 1,000 EGP.": "أدخل مبلغًا لا يقل عن 1,000 جنيه.",
   "Couldn't build the plan": "تعذّر بناء الخطة",
@@ -454,6 +458,8 @@ const AR_RULES = [
   [/^(Strong|Fair|Weak|Not enough data|Not rated) · (\d+)$/, (m) => `${AR[m[1]]} · ${m[2]}`],
   [/^(Couldn't load fundamentals: )?(\d+) good, (\d+) fair and (\d+) poor out of (\d+) checks( Bank: margin and debt checks don't apply to banks and are skipped\.)?$/,
     (m) => `${m[1] ? "تعذّر تحميل البيانات المالية: " : ""}${m[2]} جيد و${m[3]} متوسط و${m[4]} ضعيف من ${m[5]} معايير${m[6] ? " بنك: معايير الهوامش والديون لا تنطبق على البنوك فلم تُحسب." : ""}`],
+  // 3.0: checklist step 13, fundamental analysis
+  [/^(Strong|Fair|Weak), (\d+)\/100: (.+)$/, (m) => `${AR[m[1]]}، ${m[2]} من 100: ${tx(m[3])}`],
   [/^(industry|sector|market) median (\S+)$/, (m) => `الوسيط في ${GROUP[m[1]]} ${m[2]}`],
   [/^(.*?)(?:^| · )market cap (\S+) bn EGP$/, (m) => `${m[1] ? m[1].split(" · ").map(tx).join(" · ") + " · " : ""}القيمة السوقية ${m[2]} مليار جنيه`],
   [/^(.+) · (.+)$/, (m) => (AR[m[1]] && AR[m[2]] ? `${AR[m[1]]} · ${AR[m[2]]}` : null)],
@@ -467,8 +473,8 @@ const AR_RULES = [
   [/^(\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)$/, (m) => `من ${m[1]} إلى ${m[2]}`],
   [/^([\d,]+) replays, seed (\d+), daily moves from (\S+) to (\S+)\. A day that touches both the stop and the target counts as the stop\.$/,
     (m) => `${m[1]} محاكاة، البذرة ${m[2]}، من حركات يومية بين ${m[3]} و${m[4]}. اليوم الذي يلمس وقف الخسارة والهدف معًا يُحسب وقف خسارة.`],
-  [/^Rated (\d+) companies · (\d+) met the quality filter · checked the top (\d+) with the 12-indicator checklist(?: · (\d+) skipped \(no price history\))? · (\d+) match\. Click a column header to sort\.$/,
-    (m) => `قُيّمت ${m[1]} شركة · ${m[2]} اجتازت شرط الجودة · فُحصت أفضل ${m[3]} بقائمة المؤشرات الاثني عشر${m[4] ? ` · تُجووزت ${m[4]} (بلا أسعار تاريخية)` : ""} · ${m[5]} مطابقة. اضغط عنوان أي عمود للترتيب.`],
+  [/^Rated (\d+) companies · (\d+) met the quality filter · checked the top (\d+) with technical and fundamental analysis(?: · (\d+) skipped \(no price history\))? · (\d+) match\. Click a column header to sort\.$/,
+    (m) => `قُيّمت ${m[1]} شركة · ${m[2]} اجتازت شرط الجودة · فُحصت أفضل ${m[3]} بالتحليل الفني والأساسي${m[4] ? ` · تُجووزت ${m[4]} (بلا أسعار تاريخية)` : ""} · ${m[5]} مطابقة. اضغط عنوان أي عمود للترتيب.`],
   [/^Checking (\d+) stocks…$/, (m) => `جارٍ فحص ${m[1]} أسهم…`],
   [/^Version (\S+)\. Your settings are saved in (.+)\.$/, (m) => `الإصدار ${m[1]}. إعداداتك محفوظة في ${m[2]}.`],
   [/^Remove (\S+)$/, (m) => `حذف ${m[1]}`],

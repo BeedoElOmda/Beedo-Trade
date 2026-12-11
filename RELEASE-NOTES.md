@@ -6,8 +6,9 @@ Text for the GitHub release v3.0.0 (Windows and Mac). The Google Play release no
 
 **Mo'ashir Trade 3.0: your dashboard, your budget, your rules.**
 
-- **New look:** the graphite and violet theme and icon. Buttons, the menu highlight and switches are violet, and the light theme now covers the side menu.
-- **Home dashboard by level:** the app opens on Home. Pick Rookie, Intermediate, Advanced or Professional, and Home shows the cards that fit: first steps and short lessons for a Rookie; market health, the next rate decisions and shortcuts for higher levels. Every level shows your watchlist with each stock's price, date and signal.
+- **Technical and fundamental analysis:** the company's fundamentals (valuation, profitability, debt, growth and dividend, from its reported figures) are now indicator 13 of the checklist. A Strong company adds +1 to the score and a Weak one -1; untick it like any other indicator.
+- **New look:** the graphite and violet theme and icon. Buttons, ticks, links, the menu highlight and switches are violet, links are readable on the dark theme, gold fund names are gold, and the light theme now covers the side menu.
+- **Home dashboard by level:** the app opens on Home. Pick Rookie, Intermediate, Advanced or Professional, and Home shows the cards that fit: first steps and short lessons for a Rookie; market health, the next rate decisions and shortcuts for higher levels. Every level shows a Watchlist card beside Portfolio, with your buy and sell signals. Finished steps stay active, as "Rebuild watchlist" and the like.
 - **Budget and how to invest:** on the Portfolio page, enter your income, spending and savings. The app keeps an emergency fund first, shows what is free to invest now and each month, splits it across stocks, gold and deposits by your risk profile, and lists the steps.
 - **Sharia-compliant stocks:** a Sharia badge on every stock in the EGX33 Shariah Index, and a "Sharia-compliant only" filter in the Screener. The app shows the list's source and review date and refreshes it online. A screening result, not a fatwa.
 - **Gold funds with prices:** the gold funds sold in Egypt on the Gold & Silver page, each with its latest unit price, the date of that price and the daily change, as published by the fund managers and collected by SNDUK. Prices refresh every 6 hours and with the Refresh button; the last prices read still show offline, marked as such. No gold shares are listed on the EGX; analyse GOLD for the trend.
@@ -26,8 +27,9 @@ Not investment advice. Mo'ashir Trade never places orders.
 
 **مؤشر تريد 3.0: لوحتك، وميزانيتك، وقواعدك.**
 
-- **مظهر جديد** بالرمادي الداكن والبنفسجي، مع أيقونة جديدة، والمظهر الفاتح يشمل القائمة الجانبية.
-- **لوحة رئيسية حسب مستواك:** مبتدئ أو متوسط أو متقدم أو محترف، وتعرض قائمة المتابعة بسعر كل سهم وتاريخه وإشارته.
+- **التحليل الفني والأساسي:** أساسيات الشركة (التقييم والربحية والديون والنمو والتوزيعات) أصبحت المؤشر 13 في قائمة التحقق: الشركة القوية تضيف +1 إلى النقاط والضعيفة -1.
+- **مظهر جديد** بالرمادي الداكن والبنفسجي في كل مكان: الأزرار وعلامات الاختيار والروابط، مع أيقونة جديدة، وأسماء صناديق الذهب بالذهبي، والمظهر الفاتح يشمل القائمة الجانبية.
+- **لوحة رئيسية حسب مستواك:** مبتدئ أو متوسط أو متقدم أو محترف، مع بطاقة قائمة المتابعة بجانب المحفظة.
 - **الميزانية وكيف تستثمر:** صندوق طوارئ أولًا، ثم ما يمكنك استثماره الآن وكل شهر، وتوزيعه بين الأسهم والذهب والودائع حسب ملف المخاطرة.
 - **الأسهم المتوافقة مع الشريعة:** علامة "شرعي" على أسهم مؤشر EGX33 الشرعي، وفلتر في فرز الأسهم، مع مصدر القائمة وتاريخ المراجعة. نتيجة فحص وليست فتوى.
 - **صناديق الذهب بأسعارها:** صناديق الذهب المتاحة في مصر في صفحة الذهب والفضة، مع آخر سعر لوثيقة كل صندوق وتاريخه والتغير اليومي، كما ينشرها مديرو الصناديق ويجمعها موقع سندك. تتحدث الأسعار كل 6 ساعات أو بزر التحديث.

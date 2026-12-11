@@ -118,8 +118,9 @@ def test_signal_is_the_score_of_ticked_steps():
     rep = analyze.report(bars_from(wave(100, 0.4), vol_last=3000), "T", "T")
     ev = engine.evaluate(rep)
     rungs = {s["n"]: s["rung"] for s in ev["steps"]}
-    assert ev["score"] == sum(rungs[n] for n in engine.SCORED)
-    for n in engine.SCORED:  # every step that isn't at Hold moves the score when unticked
+    assert 13 not in rungs  # no company rating in the report (metals, back-test): no fundamentals step
+    assert ev["score"] == sum(rungs[n] for n in engine.SCORED if n in rungs)
+    for n in (n for n in engine.SCORED if n in rungs):  # every step that isn't at Hold moves the score when unticked
         engine.OFF.clear(); engine.OFF.add(n)
         assert engine.evaluate(rep)["score"] == ev["score"] - rungs[n]
     engine.OFF.clear()

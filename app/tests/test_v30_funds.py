@@ -79,3 +79,23 @@ def test_guide_follows_language(tmp_path, monkeypatch):
     assert main.Api().open_guide("ar") == {"ok": True}
     assert main.Api().open_guide("en") == {"ok": True}
     assert opened == ["Moashir-Trade User Guide (Arabic) 3.0.0.pdf", "Moashir-Trade User Guide 3.0.0.pdf"]
+
+
+def test_fundamentals_are_step_13():
+    from beedo_app import engine
+    import analyze
+    from test_engine import wave
+    from test_ma_macd_health import bars_from
+    rep = analyze.report(bars_from(wave(100, 0.4), vol_last=3000), "T", "T")
+    base = engine.evaluate(rep)
+    for level, add in ((2, 1), (1, 0), (0, -1)):
+        rep["quality"] = {"label": ["Weak", "Fair", "Strong"][level], "level": level, "score": 50, "why": "x"}
+        ev = engine.evaluate(rep)
+        s13 = ev["steps"][-1]
+        assert s13["n"] == 13 and s13["rung"] == add and ev["score"] == base["score"] + add
+    engine.OFF.clear(); engine.OFF.add(13)
+    assert engine.evaluate(rep)["score"] == base["score"]
+    engine.OFF.clear()
+    rep["quality"] = {"label": "Not enough data", "level": None, "score": None}
+    ev = engine.evaluate(rep)
+    assert ev["steps"][-1]["reading"].startswith("Not rated") and ev["score"] == base["score"]

@@ -42,8 +42,8 @@ def feature_graphic(icon):
     img.paste(logo, (80, 120), mask.resize((260, 260), Image.LANCZOS))
     d = ImageDraw.Draw(img)
     d.text((390, 150), "Mo'ashir Trade", font=font(78, True), fill="white")
-    d.text((394, 255), "EGX stock analysis with a", font=font(34), fill=(235, 242, 255))
-    d.text((394, 300), "12-indicator technical checklist", font=font(34), fill=(235, 242, 255))
+    d.text((394, 255), "EGX stock analysis with", font=font(34), fill=(235, 242, 255))
+    d.text((394, 300), "technical and fundamental analysis", font=font(34), fill=(235, 242, 255))
     d.text((394, 362), "Signals · Watchlist · Alerts · Gold & Silver", font=font(26), fill=(205, 225, 250))
     return img
 

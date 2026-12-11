@@ -1,6 +1,6 @@
 # Mo'ashir Trade
 
-Technical analysis of **Egyptian Exchange (EGX)** stocks, gold and silver with the 12-indicator checklist: one clear signal (**Alarm / First / Confirm Buy or Sell**, or **Hold**) and separate advice for someone holding cash and someone who already owns the stock.
+Technical analysis of **Egyptian Exchange (EGX)** stocks, gold and silver with technical and fundamental analysis: one clear signal (**Alarm / First / Confirm Buy or Sell**, or **Hold**) and separate advice for someone holding cash and someone who already owns the stock.
 
 [Download](https://github.com/BeedoElOmda/Beedo-Trade/releases/latest) · [Code signing policy](#code-signing-policy) · [Privacy](#privacy) · [Uninstall](#uninstall)
 
@@ -12,7 +12,7 @@ Mo'ashir Trade is a desktop program for Windows and Mac (source in `app/`): type
 
 **Company fundamentals (1.2):** each stock also gets a Strong / Fair / Weak company rating from standard rules (P/E, P/B, return on equity, margin, debt, growth, dividend), compared with similar companies, plus a **combined view** that joins it with the technical signal. The **Screener** rates every EGX company and lists the strong ones that are in a buy zone. Fundamentals come from TradingView's market data and are not part of the technical signal.
 
-**Gold & Silver (1.3):** a page with international gold prices per gram for 24k, 21k and 18k, silver per gram, the official dollar rate and the gold/silver ratio, all in EGP. Type `GOLD` or `SILVER` anywhere a stock code works to run the 12-indicator checklist, chart and trade plan (in grams) on the metal, or add them to the watchlist. These are international prices; Egyptian shop prices add a local premium.
+**Gold & Silver (1.3):** a page with international gold prices per gram for 24k, 21k and 18k, silver per gram, the official dollar rate and the gold/silver ratio, all in EGP. Type `GOLD` or `SILVER` anywhere a stock code works to run the technical analysis, chart and trade plan (in grams) on the metal, or add them to the watchlist. These are international prices; Egyptian shop prices add a local premium.
 
 Release notes for each version: [RELEASE-NOTES.md](RELEASE-NOTES.md).
 

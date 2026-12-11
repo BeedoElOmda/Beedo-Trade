@@ -11,7 +11,7 @@ author = "BeedoElOmda"
 
 [tool.briefcase.app.beedotrade]
 formal_name = "Mo’ashir Trade"
-description = "Egyptian Exchange (EGX) technical analysis with 12 indicators"
+description = "Egyptian Exchange (EGX) technical and fundamental analysis"
 sources = ["src/beedotrade", "src/beedo_app"]
 requires = ["certifi"]
 icon = "icons/beedotrade"  # PNGs made from app/packaging/icon.png by make_icons.py

@@ -149,6 +149,9 @@ class Api:
     def _build(self, bars, symbol, name, source, kind="stock", rep=None):
         """rep given = TradingView snapshot (no daily bars): no chart, back-test or time machine."""
         rep = rep or analyze.report(bars, symbol, name)
+        fund = None if kind == "metal" else self._fundamentals(symbol)
+        if fund is not None:  # checklist step 13: fundamental analysis
+            rep["quality"] = fund.get("quality") or {"level": None}
         out = {"symbol": symbol.upper(), "name": name, "source": source, "kind": kind, "last_bar": rep["last_bar"],
                "levels": rep["levels"], "rsi": rep["rsi14"], "ma": {f"MA{p}": rep["moving_averages"][f"MA{p}"] for p in rep["moving_averages"]["periods"]},
                "volume_ratio": rep["volume"]["ratio_vs_avg20"], **engine.evaluate(rep), "chart": _series(bars) if bars else None,
@@ -156,7 +159,7 @@ class Api:
         if kind == "metal":  # no company behind a metal: no ratios, rating or combined view
             out["fundamentals"], out["verdict"] = None, None
         else:
-            out["fundamentals"] = self._fundamentals(symbol)
+            out["fundamentals"] = fund
             out["verdict"] = fundamentals.verdict(out["fundamentals"].get("quality", {}).get("level"), out["signal"]["rung"])
         out["impact"] = engine.impact(rep)
         out["personal"] = self._personal(out["signal"]["rung"])
@@ -263,6 +266,9 @@ class Api:
                 bars, kind = None, "stock"
                 rep = self._snapshot(sym, str(e))
                 name = rep["name"]
+            if kind != "metal":  # checklist step 13: fundamental analysis
+                fund = fund or self._fundamentals(sym)
+                rep["quality"] = fund.get("quality") or {"level": None}
             ev = engine.evaluate(rep)
             with self._lock:
                 self._cache[sym] = rep

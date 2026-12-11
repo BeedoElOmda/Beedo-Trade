@@ -24,8 +24,8 @@ def font(size, bold=False):
             pass
     return ImageFont.load_default()
 sd.text((156, 78), "Mo'ashir Trade", font=font(40, True), fill=(241, 243, 245))
-sd.text((158, 132), "EGX technical analysis with 12 indicators", font=font(17), fill=(156, 163, 173))
+sd.text((158, 132), "EGX technical and fundamental analysis", font=font(17), fill=(156, 163, 173))
 sd.rounded_rectangle([40, 214, 480, 220], radius=3, fill=(28, 31, 35))
-sd.rounded_rectangle([40, 214, 220, 220], radius=3, fill=(34, 211, 238))
+sd.rounded_rectangle([40, 214, 220, 220], radius=3, fill=(139, 92, 246))  # violet
 sp.save(out.with_name("splash.png"))
 print(out)

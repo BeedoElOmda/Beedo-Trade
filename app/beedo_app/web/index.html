@@ -67,7 +67,7 @@
 
       <div id="empty" class="empty">
         <h1>Analyse an EGX stock</h1>
-        <p class="muted">Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart and the 12-indicator checklist.</p>
+        <p class="muted">Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart, and the technical and fundamental analysis.</p>
         <div id="quick" class="chips"></div>
         <div id="intro" class="card intro hidden">
           <h3>How to read Mo'ashir Trade</h3>
@@ -165,7 +165,7 @@
           </div>
 
           <div class="card span2">
-            <div class="card-head"><h3>12-indicator checklist</h3><span class="muted tiny">Each indicator lands on one rung of the ladder. Untick an indicator to leave it out of the signal; "Untick →" shows what that would do today.</span></div>
+            <div class="card-head"><h3>Technical and fundamental analysis</h3><span class="muted tiny">Each indicator lands on one rung of the ladder. Untick an indicator to leave it out of the signal; "Untick →" shows what that would do today.</span></div>
             <ol class="checklist" id="checklist"></ol>
           </div>
 
@@ -291,7 +291,7 @@
           <label>Amount to plan (EGP)<input id="buildAmount" type="number" min="1000" step="1000"></label>
           <button id="buildBtn" class="primary" type="submit">Build example plan</button>
         </form>
-        <div class="notice"><b>This is an example, not a recommendation.</b> It applies the rules you chose and the 12-indicator checklist to today's data. It does not know your full financial situation and is not investment advice. Check each stock yourself; you decide what to buy.</div>
+        <div class="notice"><b>This is an example, not a recommendation.</b> It applies the rules you chose and technical and fundamental analysis to today's data. It does not know your full financial situation and is not investment advice. Check each stock yourself; you decide what to buy.</div>
         <div id="buildOut"></div>
       </div>
       <p class="muted tiny disclaimer">Your holdings are saved only on this device, in its own small database. Values use the last daily close, which can be delayed. Not investment advice.</p>
@@ -301,7 +301,7 @@
     <section class="page" id="page-metals">
       <header class="page-head">
         <div><h1>Gold &amp; Silver</h1>
-        <p class="muted">International prices in Egyptian pounds, with the 12-indicator checklist applied to each metal.</p></div>
+        <p class="muted">International prices in Egyptian pounds, with the technical analysis applied to each metal.</p></div>
         <button id="metalsRefresh" class="ghost">Refresh</button>
       </header>
       <div id="metalsError" class="notice error hidden"></div>
@@ -354,7 +354,7 @@
     <!-- ================= SCREENER ================= -->
     <section class="page" id="page-screener">
       <h1>Screener</h1>
-      <p class="muted">Find strong companies that the 12-indicator checklist says are in a buy zone, across the whole Egyptian Exchange.</p>
+      <p class="muted">Find strong companies that technical and fundamental analysis say are in a buy zone, across the whole Egyptian Exchange.</p>
       <div class="card filters">
         <label>Company quality
           <select id="fQuality"><option value="2">Strong only</option><option value="1">Strong or Fair</option></select></label>
@@ -402,7 +402,7 @@
     <section class="page" id="page-about">
       <div class="about">
         <h1>About Mo'ashir Trade</h1>
-        <p>Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: 12 indicators (11 chart indicators plus MACD), one signal, and separate advice for a cash holder and a shareholder.</p>
+        <p>Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: technical and fundamental analysis (11 chart indicators, MACD and the company's fundamentals), one signal, and separate advice for a cash holder and a shareholder.</p>
         <div class="grid">
           <div class="card span3">
             <h3>What's new in 3.0</h3>
