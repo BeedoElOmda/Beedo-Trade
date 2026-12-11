@@ -1,5 +1,5 @@
 ; Beedo-Trade Windows installer (Inno Setup 6). Built by packaging\build.ps1, which passes
-; AppVersion, SourceDir, OutDir, IconFile, LicenseFile and GuideFile.
+; AppVersion, SourceDir, OutDir, IconFile, LicenseFile, GuideFile and GuideFileAr.
 #define AppName "Mo'ashir Trade"
 #define AppExe "MoashirTrade.exe"
 #define AppUrl "https://github.com/BeedoElOmda/Beedo-Trade"
@@ -58,10 +58,12 @@ Type: files; Name: "{app}\docs\Moashir-Trade User Guide*.pdf"
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 Source: "{#GuideFile}"; DestDir: "{app}\docs"; DestName: "Moashir-Trade User Guide {#AppVersion}.pdf"; Flags: ignoreversion
+Source: "{#GuideFileAr}"; DestDir: "{app}\docs"; DestName: "Moashir-Trade User Guide (Arabic) {#AppVersion}.pdf"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "EGX technical analysis with 12 indicators"
 Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\Moashir-Trade User Guide {#AppVersion}.pdf"
+Name: "{group}\{#AppName} User Guide (Arabic)"; Filename: "{app}\docs\Moashir-Trade User Guide (Arabic) {#AppVersion}.pdf"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 

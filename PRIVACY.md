@@ -8,7 +8,7 @@ Mo'ashir Trade has no accounts and no analytics. The developer does not collect,
 
 ## What stays on your device
 
-Your watchlist, alerts, portfolio (stock codes, quantities and prices you enter), cash and risk settings, risk profile answers, the level you pick for the Home page, your budget (the monthly income, spending and savings you enter), moving averages, ticked checklist steps, language and theme are saved only on your device, inside the app's own storage (a settings file and a small database). The app also keeps your last eight analyses there so they can be shown without internet. Uninstalling the app deletes all of it. Nothing is sent to the developer.
+Your watchlist, alerts, portfolio (stock codes, quantities and prices you enter), cash and risk settings, risk profile answers, the level you pick for the Home page, your budget (the monthly income, spending and savings you enter), moving averages, ticked checklist steps, language and theme are saved only on your device, inside the app's own storage (a settings file and a small database). The app also keeps your last eight analyses and the last gold fund prices it read there so they can be shown without internet. Uninstalling the app deletes all of it. Nothing is sent to the developer.
 
 ## What the app sends over the internet
 
@@ -19,6 +19,7 @@ To show prices and analyses, the app requests public market data from these serv
 | Yahoo Finance | Daily prices of EGX stocks, gold, silver and the dollar rate |
 | TradingView | The latest prices (15 minutes delayed), company figures and market health |
 | GitHub | Checking whether a newer version of Mo'ashir Trade exists (all apps; on Android the update button then opens Google Play), the latest dates for the market calendar, and the latest list of Sharia-compliant stocks. These requests contain nothing about you |
+| SNDUK (snduk.com) | The latest unit prices of Egypt's gold funds on the Gold & Silver page, read from its public fund prices page. The request contains nothing about you |
 | Google News | Headlines on the News page. General news: the request contains only the topic and the app's language. My stocks: the request contains the company names of the stocks in your watchlist and portfolio and the app's language, never quantities, prices or amounts. A headline you tap opens on the publisher's site, whose own policy applies |
 
 Their own privacy policies apply to those requests. Apart from the stock codes and company names described above, Mo'ashir Trade does not send them your watchlist, portfolio, budget or any personal information.
@@ -32,10 +33,6 @@ The Android app shows one small banner at the top of the screen, served by Googl
 - information about the device and the app, such as the model, the Android version, ad views and taps, and crash and performance data from the ad library.
 
 This data goes to Google, not to the developer. Google uses it as described at https://policies.google.com/technologies/partner-sites. In the European Economic Area, the UK and Switzerland, the app asks for your consent first, and you can change your choice later from the same message. If you don't consent, Google shows only limited, non-personalised ads. The ad library never receives your watchlist, portfolio, alerts, budget or risk profile.
-
-## Trial and device code (Windows and Mac)
-
-The Windows and Mac trial version shows a device code made on your computer from its own ID. It is shown so you can send it yourself if you ask for an unlock code; the app never sends it anywhere. The Android app from Google Play has no trial and no device code.
 
 ## Notifications (Android)
 

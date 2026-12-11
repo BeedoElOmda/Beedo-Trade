@@ -1,6 +1,6 @@
 # Builds BeedoTrade.exe (PyInstaller) and the Windows installer (Inno Setup).
 # Usage, from the app folder:  powershell -ExecutionPolicy Bypass -File packaging\build.ps1
-# Needs: uv, Inno Setup 6 (winget install JRSoftware.InnoSetup), and packaging\guide\Moashir-Trade User Guide.pdf
+# Needs: uv, Inno Setup 6 (winget install JRSoftware.InnoSetup), and the English and Arabic guides in packaging\guide
 $ErrorActionPreference = "Stop"
 $App = Split-Path $PSScriptRoot -Parent
 # Build in a short folder: deep paths break Windows DLL loading and PyInstaller.
@@ -12,6 +12,8 @@ $Version = ([regex]'__version__ = "([\d.]+)"').Match((Get-Content "$App\beedo_ap
 if (-not $Version) { throw "No __version__ in beedo_app\__init__.py" }
 $Guide = "$App\packaging\guide\Moashir-Trade User Guide.pdf"
 if (-not (Test-Path $Guide)) { throw "Missing ${Guide}. Build the user guide first." }
+$GuideAr = "$App\packaging\guide\Moashir-Trade User Guide (Arabic).pdf"
+if (-not (Test-Path $GuideAr)) { throw "Missing ${GuideAr}. Build the Arabic user guide first." }
 Write-Host "Building Mo'ashir Trade $Version"
 
 uv sync --quiet
@@ -45,7 +47,7 @@ if ($LASTEXITCODE) { throw "PyInstaller failed" }
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $iscc) { Write-Host "Inno Setup not found: install it with  winget install JRSoftware.InnoSetup  then re-run."; exit 1 }
 & $iscc /Q "/DAppVersion=$Version" "/DSourceDir=$(Join-Path $Short 'dist\MoashirTrade')" "/DOutDir=$(Join-Path $Short 'out')" `
-  "/DIconFile=$App\packaging\beedo.ico" "/DLicenseFile=$App\packaging\license.txt" "/DGuideFile=$Guide" packaging\installer.iss
+  "/DIconFile=$App\packaging\beedo.ico" "/DLicenseFile=$App\packaging\license.txt" "/DGuideFile=$Guide" "/DGuideFileAr=$GuideAr" packaging\installer.iss
 if ($LASTEXITCODE) { throw "Inno Setup failed" }
 New-Item -ItemType Directory -Force (Join-Path $App "dist") | Out-Null
 
@@ -55,6 +57,7 @@ if (Test-Path (Split-Path $Portable)) { Remove-Item (Split-Path $Portable) -Recu
 Copy-Item (Join-Path $Short "dist\MoashirTrade") $Portable -Recurse
 New-Item -ItemType Directory -Force (Join-Path $Portable "docs") | Out-Null
 Copy-Item $Guide (Join-Path $Portable "docs\Moashir-Trade User Guide $Version.pdf")
+Copy-Item $GuideAr (Join-Path $Portable "docs\Moashir-Trade User Guide (Arabic) $Version.pdf")
 "Mo'ashir Trade portable: settings are kept in the data folder beside this file. Delete this file to use the normal Windows settings folder instead." |
   Set-Content (Join-Path $Portable "portable.txt") -Encoding utf8
 $Zip = Join-Path $App "dist\Moashir-Trade-Portable-$Version.zip"

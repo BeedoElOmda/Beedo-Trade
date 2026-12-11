@@ -311,7 +311,7 @@
       <p class="muted tiny" id="metalsNote"></p>
       <div class="card" id="goldFunds" style="margin-top:16px">
         <div class="card-head"><h3>Gold funds in Egypt</h3><span class="muted tiny" id="gfMeta"></span></div>
-        <p class="muted">The Egyptian Exchange has no listed gold-mining shares. Egyptians who want gold as an investment use gold funds instead: mutual funds that hold gold and are bought and sold through the fund manager or your bank, not on the EGX. Their price follows the gold price above, so use the Gold analysis to judge the trend.</p>
+        <p class="muted">The Egyptian Exchange has no listed gold-mining shares. Egyptians who want gold as an investment use gold funds instead: mutual funds that hold gold and are bought and sold through the fund manager or your bank, not on the EGX. Their price follows the gold price above, so use the Gold analysis to judge the trend. Each fund's latest unit price and its date show below.</p>
         <div id="gfList" class="gf-list"></div>
         <p class="muted tiny" id="gfNote"></p>
       </div>
@@ -402,16 +402,16 @@
     <section class="page" id="page-about">
       <div class="about">
         <h1>About Mo'ashir Trade</h1>
-        <div class="notice alertish" id="trialCard"><b>Trial version</b><span id="trialText"></span></div>
         <p>Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: 12 indicators (11 chart indicators plus MACD), one signal, and separate advice for a cash holder and a shareholder.</p>
         <div class="grid">
           <div class="card span3">
             <h3>What's new in 3.0</h3>
             <ul class="plain">
-              <li><b>Home:</b> a dashboard for your level, from Rookie to Professional.</li>
+              <li><b>Home:</b> a dashboard for your level, from Rookie to Professional, with your watchlist.</li>
               <li><b>Budget and how to invest:</b> an emergency fund first, then what you can invest and how to split it (Portfolio page).</li>
               <li><b>Sharia-compliant stocks:</b> a badge on stocks in the EGX33 Shariah Index, and a filter in the Screener.</li>
-              <li><b>Gold funds:</b> the gold funds sold in Egypt, on the Gold &amp; Silver page.</li>
+              <li><b>Gold funds:</b> the gold funds sold in Egypt with their latest prices, on the Gold &amp; Silver page.</li>
+              <li><b>No trial:</b> the app works fully for everyone, with no unlock code.</li>
               <li><b>Calendar and News:</b> rate decisions and Egypt's debt dates, and headlines on your own stocks.</li>
               <li><b>Tailored to you:</b> What to do follows your risk profile once you answer My trading rules.</li>
               <li><b>Safer portfolio:</b> codes are checked, the same stock is kept once, and your data stays in a small database on this device.</li>
@@ -454,18 +454,6 @@
   </main>
 </div>
 <div id="toast" class="toast hidden" role="status"></div>
-<div id="trialLock" class="lock hidden" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-    <div class="card lock-card">
-      <h1 id="lockTitle">The trial has ended</h1>
-      <p><span>This trial version worked until</span> <b id="lockEnd"></b></p>
-      <p class="muted">Your watchlist and settings are kept.</p>
-      <p>To keep using it, send this device code to the developer and enter the unlock code you receive:</p>
-      <p class="dev-code"><b id="lockDevice"></b> <button class="ghost small" id="lockCopy">Copy</button></p>
-      <label for="lockCode" class="muted tiny">Unlock code</label>
-      <textarea id="lockCode" rows="3" placeholder="Paste your unlock code"></textarea>
-      <div class="links"><button class="primary" id="lockBtn">Unlock</button><button class="ghost" id="lockUpdate">Check for a newer version</button></div>
-    </div>
-  </div>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>

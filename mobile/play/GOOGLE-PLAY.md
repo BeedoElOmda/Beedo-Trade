@@ -103,7 +103,7 @@ The app itself still keeps everything on the phone. The answers below come from 
 | Device or other IDs (advertising ID, app set ID) | Collected and shared. Purposes: **Advertising or marketing**, **Analytics**, **Fraud prevention, security and compliance**. Required |
 | Everything else (personal info, financial info, messages, photos, contacts, files, health, web history) | Not collected |
 
-The watchlist, portfolio, alerts, budget and risk profile never leave the phone, and the requests to Yahoo Finance and TradingView contain only stock codes. From 3.0, News › My stocks asks Google News for headlines using the company names of the watchlist and portfolio stocks (no quantities, prices or amounts); the request goes straight from the phone to Google News and the developer receives nothing. Like the stock-code requests, this is the app fetching public content, so the answers above don't change; read Google's current Data safety guidance once more before you submit.
+The watchlist, portfolio, alerts, budget and risk profile never leave the phone, and the requests to Yahoo Finance and TradingView contain only stock codes. From 3.0, News › My stocks asks Google News for headlines using the company names of the watchlist and portfolio stocks (no quantities, prices or amounts); the request goes straight from the phone to Google News and the developer receives nothing. Like the stock-code requests, this is the app fetching public content, so the answers above don't change. The gold fund prices come the same way, from SNDUK's public fund prices page, with nothing about the user in the request; read Google's current Data safety guidance once more before you submit.
 
 **Advertising ID declaration** (Policy › App content › Advertising ID): **Yes**, the app uses an advertising ID, for **Advertising or marketing**. Google's ad library adds the permission `com.google.android.gms.permission.AD_ID`.
 
@@ -139,10 +139,10 @@ WHAT YOU GET
 • Risk profile questionnaire: actions tailored to you as a Careful, Balanced or Bold investor, with your own limits
 • Back-test and "time machine" odds for a planned trade
 • Gold and silver in Egyptian pounds per gram (24k, 21k, 18k)
-• Home dashboard for your level: Rookie, Intermediate, Advanced or Professional
+• Home dashboard for your level: Rookie, Intermediate, Advanced or Professional, with your watchlist
 • Budget planner: emergency fund first, what you can invest, and a split across stocks, gold and deposits by your risk profile, with a how-to-invest guide
 • Sharia-compliant badge on stocks in the EGX33 Shariah Index, and a Sharia-only filter in the Screener, with the list's source and review date
-• Gold funds available in Egypt, with their managers and source
+• Gold funds available in Egypt, each with its latest unit price and the date of that price
 • Market calendar: countdowns to US Fed and Central Bank of Egypt rate decisions
 • News on the stocks you follow and own, plus general EGX and gold headlines
 • Arabic and English, light and dark themes, new graphite and violet look
@@ -175,10 +175,10 @@ Mo'ashir Trade is a learning and decision-support tool, not general investment a
 • استبيان تحمّل المخاطر: إجراءات مفصّلة لك كمستثمر متحفظ أو متوازن أو جريء، بحدودك أنت
 • اختبار تاريخي واحتمالات "آلة الزمن" للصفقة
 • الذهب والفضة بالجنيه المصري للجرام (عيار 24 و21 و18)
-• لوحة رئيسية حسب مستواك: مبتدئ أو متوسط أو متقدم أو محترف
+• لوحة رئيسية حسب مستواك: مبتدئ أو متوسط أو متقدم أو محترف، مع قائمة المتابعة
 • مخطط الميزانية: صندوق الطوارئ أولًا، وما يمكنك استثماره، وتوزيعه بين الأسهم والذهب والودائع حسب ملف المخاطرة، مع دليل خطوات الاستثمار
 • علامة "شرعي" على أسهم مؤشر EGX33 الشرعي، وفلتر للأسهم المتوافقة مع الشريعة، مع مصدر القائمة وتاريخ المراجعة
-• صناديق الذهب المتاحة في مصر، مع مديريها والمصدر
+• صناديق الذهب المتاحة في مصر، مع آخر سعر لوثيقة كل صندوق وتاريخه
 • تقويم السوق: عدّ تنازلي لقرارات الفائدة من الفيدرالي الأمريكي والبنك المركزي المصري
 • أخبار الأسهم التي تتابعها وتملكها، وأخبار عامة عن البورصة والذهب
 • العربية والإنجليزية، ومظهر فاتح وداكن، وتصميم جديد بالرمادي والبنفسجي
@@ -202,7 +202,7 @@ To redo the icon and banner after changing `app/packaging/icon.png`: `python mob
 - Target API level **36** (Android 16), which Google requires for new apps and updates since 31 August 2026. Minimum Android 7.0 (API 24).
 - Version code from the version number: 3.0.0 → `3000000`. Each release must be higher than the last one uploaded.
 - Native libraries aligned for 16 KB memory pages.
-- No trial or unlock code in the Android app (Google Play's payments policy doesn't allow unlocking features with codes sold outside Play).
+- No trial or unlock code in any version from 3.0, the Android app included (Google Play's payments policy doesn't allow unlocking features with codes sold outside Play).
 - Permissions: Internet, notifications, the ones WorkManager adds for the daily alert check, and the advertising ID that Google's ad library adds (from 3.0).
 - Ads: one AdMob banner at the top, outside the page, with the consent message for the EEA, UK and Switzerland. Built with Mo'ashir Trade's own AdMob app and banner IDs; the debug test APK always shows Google's test ads.
 - No Android file on GitHub releases: the `.aab` is only a 7-day build artifact (from 3.0).

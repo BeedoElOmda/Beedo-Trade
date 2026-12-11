@@ -72,7 +72,7 @@ function applyTheme(theme) {
   if (charts) charts.restyle();
 }
 ["#guideBtn", "#guideBtn2"].forEach((id) => $(id).addEventListener("click", async () => {
-  const r = await api("open_guide");
+  const r = await api("open_guide", AR_UI() ? "ar" : "en");
   toast(r && r.online ? "Opening the online guide…" : "Opening the user guide…");
 }));
 $("#themeBtn").addEventListener("click", () => { const t = { dark: "light", light: "system", system: "dark" }[themeMode]; save({ theme: t }); applyTheme(t); });
@@ -533,16 +533,16 @@ $("#wTable").addEventListener("keydown", (e) => { const tr = e.target.closest("t
 
 /* ---------- 3.0: Home dashboard by level, budget and how to invest ---------- */
 const LEVELS = {
-  rookie: { cards: ["steps", "budget", "portfolio", "learn"],
-    en: "Rookie: the first steps, explained one at a time, with your budget and what you own.",
-    ar: "مبتدئ: الخطوات الأولى مشروحة خطوة بخطوة، مع ميزانيتك وما تملكه." },
-  intermediate: { cards: ["portfolio", "budget", "market", "signals", "steps"],
-    en: "Intermediate: your portfolio and budget first, then the market and your watchlist signals.",
-    ar: "متوسط: محفظتك وميزانيتك أولًا، ثم حالة السوق وإشارات قائمة المتابعة." },
-  advanced: { cards: ["market", "signals", "portfolio", "calendar", "budget"],
-    en: "Advanced: the market, your signals and the next rate decisions, with your portfolio.",
-    ar: "متقدم: السوق وإشاراتك وقرارات الفائدة القادمة، مع محفظتك." },
-  professional: { cards: ["market", "signals", "portfolio", "calendar", "tools", "budget"],
+  rookie: { cards: ["steps", "watchlist", "budget", "portfolio", "learn"],
+    en: "Rookie: the first steps, explained one at a time, with your watchlist, your budget and what you own.",
+    ar: "مبتدئ: الخطوات الأولى مشروحة خطوة بخطوة، مع قائمة المتابعة وميزانيتك وما تملكه." },
+  intermediate: { cards: ["portfolio", "watchlist", "budget", "market", "steps"],
+    en: "Intermediate: your portfolio, watchlist and budget first, then the market.",
+    ar: "متوسط: محفظتك وقائمة المتابعة وميزانيتك أولًا، ثم حالة السوق." },
+  advanced: { cards: ["market", "watchlist", "portfolio", "calendar", "budget"],
+    en: "Advanced: the market, your watchlist and the next rate decisions, with your portfolio.",
+    ar: "متقدم: السوق وقائمة المتابعة وقرارات الفائدة القادمة، مع محفظتك." },
+  professional: { cards: ["market", "watchlist", "portfolio", "calendar", "tools", "budget"],
     en: "Professional: everything at a glance, with shortcuts to the screener, the plan and the exports.",
     ar: "محترف: كل شيء في نظرة واحدة، مع اختصارات لفرز الأسهم والخطة والتصدير." },
 };
@@ -602,14 +602,22 @@ async function homeMarket() {
     kv(L("Up / down today", "صاعد / هابط اليوم"), `${h.advancers} / ${h.decliners}`));
 }
 
-function homeSignals() {
-  const sig = settings.signals || {}, list = (settings.watchlist || []).filter((s) => sig[s] !== undefined);
-  if (!list.length) return homeCard(L("Watchlist signals", "إشارات قائمة المتابعة"),
-    `<p class="muted">${L("Check your watchlist once to see its signals here.", "افحص قائمة المتابعة مرة لترى إشاراتها هنا.")}</p>${goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة"))}`);
-  list.sort((a, b) => sig[b] - sig[a]);
-  return homeCard(L("Watchlist signals", "إشارات قائمة المتابعة"), `<div class="home-sigs">` +
-    list.slice(0, 10).map((s) => `<button class="sig-row" data-go="${esc(s)}"><b>${esc(s)}</b>${halal(s)}${badge(sig[s])}</button>`).join("") +
-    `</div><p class="muted tiny">${L("From your last watchlist check.", "من آخر فحص لقائمة المتابعة.")}</p>`);
+async function homeWatchlist() {
+  const title = L("Watchlist", "قائمة المتابعة"), list = settings.watchlist || [];
+  if (!list.length) return homeCard(title, `<p class="muted">${L("No stocks on your watchlist yet.", "لا توجد أسهم في قائمة المتابعة بعد.")}</p>${goBtn("watchlist", L("Add stocks", "أضف أسهمًا"))}`, true);
+  // this session's scan when there is one; otherwise a fresh check of the first 12 stocks
+  let rows = (tableRows["#wTable"] || []).filter((r) => list.includes(r.symbol));
+  if (!rows.length) rows = (await api("scan", list.slice(0, 12))) || [];
+  const by = Object.fromEntries(rows.map((r) => [r.symbol, r])), sig = settings.signals || {};
+  const line = (s) => {
+    const r = by[s] || {}, rung = r.rung ?? sig[s];
+    const price = r.close == null ? "–" : `${fmt(r.close)} <span class="muted tiny">${esc(r.date || "")}</span>`;
+    return `<button class="sig-row wl-row" data-go="${esc(s)}"><span><b>${esc(s)}</b>${halal(s)}<span class="muted tiny ellipsis">${esc(r.name || "")}</span></span>`
+      + `<span class="num">${price}</span>${rung === undefined ? `<span class="muted tiny">${L("Not checked", "لم يُفحص")}</span>` : badge(rung)}</button>`;
+  };
+  return homeCard(title, `<div class="home-sigs">${list.slice(0, 12).map(line).join("")}</div>`
+    + (list.length > 12 ? `<p class="muted tiny">${L(`And ${list.length - 12} more on the Watchlist page.`, `و${list.length - 12} أخرى في صفحة قائمة المتابعة.`)}</p>` : "")
+    + goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")), true);
 }
 
 async function homeCalendar() {
@@ -640,7 +648,7 @@ async function renderHome() {
   $$("#levelSeg button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.level === level)));
   $("#levelWhat").textContent = AR_UI() ? LEVELS[level].ar : LEVELS[level].en;
   const make = { steps: () => homeSteps(level === "rookie"), budget: homeBudget, portfolio: homePortfolio, market: homeMarket,
-    signals: homeSignals, calendar: homeCalendar, learn: homeLearn, tools: homeTools };
+    watchlist: homeWatchlist, calendar: homeCalendar, learn: homeLearn, tools: homeTools };
   const grid = $("#homeGrid");
   grid.innerHTML = LEVELS[level].cards.map(() => `<div class="card skeleton h160"></div>`).join("");
   const parts = await Promise.all(LEVELS[level].cards.map(async (c) => { try { return await make[c](); } catch (e) { return ""; } }));
@@ -732,7 +740,7 @@ document.addEventListener("click", (e) => {
   const h = new URLSearchParams(location.hash.slice(1));
   if ((h.get("lang") || settings.lang) === "ar") { settings.lang = "ar"; startArabic(); }
   $("#langBtn").textContent = settings.lang === "ar" ? "English" : "العربية";
-  applyTheme(h.get("theme") || settings.theme); drawChips(); drawAlerts(); fillRunSettings(); drawRules(); checkTrial();
+  applyTheme(h.get("theme") || settings.theme); drawChips(); drawAlerts(); fillRunSettings(); drawRules();
   checkUpdate(false);
   if (!h.has("noalerts")) { checkAlerts(false); setInterval(() => checkAlerts(false), 15 * 60 * 1000); }
   if (h.get("a")) analyse(h.get("a")).then(() => { if (h.has("weekly")) $('#tf [data-tf="w"]').click(); if (h.has("bt")) $("#btBtn").click(); if (h.has("tm")) $("#tmBtn").click(); });
@@ -836,16 +844,32 @@ async function loadMetals() {
   $("#metalsNote").textContent = `${m.source}. These are international prices: Egyptian shop prices for jewellery and bars add a local premium and workmanship fees. Not investment advice.`;
 }
 /* 3.0: Egypt's gold funds (not EGX shares), with their source */
-async function loadGoldFunds() {
-  const g = await api("gold_funds");
-  if (!g || g.error) return;
+async function loadGoldFunds(refresh = false) {
+  const g = await api("gold_funds", refresh);
+  if (!g || g.error && !g.fallback) return;
   const ar = AR_UI();
-  $("#gfMeta").textContent = L(`${g.count} funds by ${g.data_date}`, `${g.count} صناديق حتى ${g.data_date}`);
-  $("#gfList").innerHTML = g.funds.map((f) => `<div class="gf"><b>${esc(ar ? f.name_ar : f.name)}</b><span class="muted tiny">${esc(ar ? f.manager_ar : f.manager)}</span></div>`).join("");
-  $("#gfNote").innerHTML = L(`Source: <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>, ${esc(g.updated)}. The list names ${g.funds.length} of the ${g.count} funds. A fund's own documents give its fees and how to buy it. Not investment advice.`,
-    `المصدر: <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>، ${esc(g.updated)}. تذكر القائمة ${g.funds.length} من ${g.count} صناديق. نشرة كل صندوق توضّح رسومه وطريقة الشراء. ليست نصيحة استثمارية.`);
+  if (g.funds && g.funds.length) {
+    const priced = g.funds.filter((f) => f.price != null).length;
+    $("#gfMeta").textContent = L(`${priced} of ${g.funds.length} funds priced`, `${priced} من ${g.funds.length} صناديق لها سعر`);
+    $("#gfList").innerHTML = g.funds.map((f) => {
+      const name = `<a href="#" data-url="${esc(f.url)}"><b>${esc(ar ? f.name_ar : f.name)}</b></a>`;
+      if (f.price == null) return `<div class="gf">${name}<span class="muted tiny">${L("No price published yet", "لم يُنشر سعر بعد")}</span></div>`;
+      const ch = f.change == null ? "" : ` <span class="${f.change >= 0 ? "pos" : "neg"}">${f.change >= 0 ? "+" : ""}${fmt(f.change, 2)}%</span>`;
+      return `<div class="gf">${name}<span class="gf-price">${L("EGP", "ج.م")} ${fmt(f.price, 4)}${ch}</span>`
+        + `<span class="muted tiny">${L("Unit price of", "سعر الوثيقة بتاريخ")} ${esc(dayFmt(f.date))}</span></div>`;
+    }).join("");
+    const when = g.checked ? new Intl.DateTimeFormat(ar ? "ar-EG" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(g.checked)) : "–";
+    $("#gfNote").innerHTML = L(`Prices: <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>, read ${esc(when)}. Each fund publishes its price once a working day, so a price can be a day or two old: the date is under each price. ${g.stale ? "<b>These are the last prices read; the source couldn't be reached just now.</b> " : ""}Buy and sell through the fund manager or your bank. Not investment advice.`,
+      `الأسعار: <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>، قُرئت ${esc(when)}. ينشر كل صندوق سعره مرة كل يوم عمل، لذا قد يكون السعر عمره يوم أو يومين: التاريخ تحت كل سعر. ${g.stale ? "<b>هذه آخر أسعار قُرئت؛ تعذّر الوصول إلى المصدر الآن.</b> " : ""}الشراء والبيع عن طريق مدير الصندوق أو بنكك. ليست نصيحة استثمارية.`);
+    return;
+  }
+  const f0 = g.fallback;  // no price could be read and none kept: the plain list of funds
+  $("#gfMeta").textContent = L("Prices not available right now", "الأسعار غير متاحة الآن");
+  $("#gfList").innerHTML = f0.funds.map((f) => `<div class="gf"><b>${esc(ar ? f.name_ar : f.name)}</b><span class="muted tiny">${esc(ar ? f.manager_ar : f.manager)}</span></div>`).join("");
+  $("#gfNote").innerHTML = L(`The fund prices couldn't be read just now (they come from <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>). Press Refresh to try again. List: <a href="#" data-url="${esc(f0.source_url)}">${esc(f0.source)}</a>, ${esc(f0.updated)}. Not investment advice.`,
+    `تعذّرت قراءة أسعار الصناديق الآن (مصدرها <a href="#" data-url="${esc(g.source_url)}">${esc(g.source)}</a>). اضغط تحديث للمحاولة مرة أخرى. القائمة: <a href="#" data-url="${esc(f0.source_url)}">${esc(f0.source)}</a>، ${esc(f0.updated)}. ليست نصيحة استثمارية.`);
 }
-$("#metalsRefresh").addEventListener("click", () => { metalsLoaded = false; $("#metalsGrid").innerHTML = '<div class="card skeleton h160"></div>'.repeat(3); loadMetals(); });
+$("#metalsRefresh").addEventListener("click", () => { metalsLoaded = false; $("#metalsGrid").innerHTML = '<div class="card skeleton h160"></div>'.repeat(3); loadMetals(); loadGoldFunds(true); });
 document.addEventListener("click", (e) => {
   const w = e.target.closest("[data-watch]");
   if (!w) return;
@@ -877,41 +901,6 @@ document.addEventListener("click", async (e) => {
   if (rows.length < 2) return toast("Nothing to export yet");
   const r = await api("export_csv", b.dataset.name, rows);
   if (r && r.error) toast(r.error); else if (r && r.ok) toast("Saved. Open the file with Excel.");
-});
-
-/* ---------- 2.3.2: trial version ---------- */
-function drawTrial(t) {
-  if (t.store) {  // the Google Play app has no trial: no trial card and no lock screen
-    $("#trialCard").classList.add("hidden"); $("#trialLock").classList.add("hidden");
-    document.querySelector(".shell").inert = false;
-    return;
-  }
-  const b = (x) => `<b>${esc(String(x))}</b>`;
-  $("#trialText").innerHTML = t.unlocked
-    ? `<span>Unlocked on this device</span>${t.until ? ` <span>until</span> ${b(t.until)}` : ""} · <span>Device code:</span> ${b(t.device)}`
-    : `<span>This trial version works until</span> ${b(t.end)} · <span>Days left:</span> ${b(t.days_left)} · <span>Device code:</span> ${b(t.device)}`;
-  $("#lockEnd").textContent = t.end; $("#lockDevice").textContent = t.device;
-  $("#trialLock").classList.toggle("hidden", !t.locked);
-  document.querySelector(".shell").inert = !!t.locked;
-  if (t.locked) $("#lockCode").focus();
-}
-async function checkTrial() {
-  const t = await api("trial");
-  if (!t || t.error) return;
-  drawTrial(t);
-  if (!t.unlocked && !t.locked && t.days_left <= 14) toast(`Trial: ${t.days_left} days left`);
-}
-$("#lockBtn").addEventListener("click", async () => {
-  const r = await api("unlock", $("#lockCode").value);
-  if (!r || r.error) return toast(r ? r.error : "Couldn't unlock");
-  drawTrial(r); toast("Unlocked. Thank you!");
-});
-$("#lockCopy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("#lockDevice").textContent); toast("Code copied"); } catch { toast($("#lockDevice").textContent); }
-});
-$("#lockUpdate").addEventListener("click", async () => {  // the menu is behind the lock screen: open the download page from here
-  const u = await api("check_update");
-  if (u && u.newer) api("open_url", u.url); else checkUpdate(true);
 });
 
 /* ---------- 1.5: weekly chart ---------- */

@@ -23,7 +23,7 @@ else:
 
 import analyze  # noqa: E402  (shared with the Claude skill, so numbers always match)
 import dividends, fundamentals, metals, timemachine  # noqa: E402  (also shared with the skill)
-from beedo_app import engine, events, licence, sharia, store  # noqa: E402
+from beedo_app import engine, events, funds, sharia, store  # noqa: E402
 
 from beedo_app import __version__ as VERSION  # noqa: E402  (single source: beedo_app/__init__.py)
 MAC = sys.platform == "darwin"
@@ -194,32 +194,7 @@ class Api:
         except Exception as e:
             return {"error": str(e), "quality": {"label": "Not enough data", "level": None, "score": None, "why": str(e)}, "rules": []}
 
-    # ---------- trial version ----------
-    def trial(self):
-        """Trial end date, days left, this device's code, and whether an unlock code opens it."""
-        if ANDROID:  # the phone app comes from Google Play, where features can't be unlocked with outside codes
-            return {"store": True, "end": None, "days_left": None, "device": None, "unlocked": True, "until": None, "locked": False}
-        s = self.get_settings()
-        if not s.get("install_id"):  # Android has no machine id: a random id, kept with the settings
-            s = self.save_settings({"install_id": licence.new_install_id()})
-        return licence.status(licence.device_code(s["install_id"]), s.get("unlock"))
-
-    def unlock(self, code):
-        t = self.trial()
-        ok, until = licence.read_code(code, t["device"])
-        if not ok:
-            return {"error": "That unlock code isn't valid for this device."}
-        if until and until < licence.dt.date.today():
-            return {"error": "This unlock code has expired."}
-        self.save_settings({"unlock": "".join(ch for ch in code.upper() if ch.isalnum())})
-        return self.trial()
-
-    def _locked(self):
-        return licence.dt.date.today() > licence.TRIAL_END and self.trial()["locked"]
-
     def analyze(self, symbol):
-        if self._locked():
-            return {"error": "The trial has ended. Enter an unlock code."}
         sym = (symbol or "").strip().upper()
         if not sym.isalnum() or not 2 <= len(sym) <= 6:
             return {"error": "Enter an EGX code such as COMI, TMGH or SWDY."}
@@ -237,8 +212,6 @@ class Api:
             return {"error": str(e), "symbol": sym}
 
     def analyze_csv(self, symbol=""):
-        if self._locked():
-            return {"error": "The trial has ended. Enter an unlock code."}
         paths = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("CSV files (*.csv)", "All files (*.*)"))
         if not paths:
             return {"cancelled": True}
@@ -310,8 +283,6 @@ class Api:
             return {"symbol": sym, "error": str(e)}
 
     def scan(self, symbols):
-        if self._locked():
-            return []
         syms = [s.strip().upper() for s in symbols or [] if s.strip()][:40]
         with ThreadPoolExecutor(max_workers=6) as ex:
             return list(ex.map(self._technical_row, syms))
@@ -429,8 +400,16 @@ class Api:
         except Exception as e:
             return {"error": f"Could not load the Sharia-compliant list: {e}"}
 
-    def gold_funds(self):
-        return sharia.GOLD_FUNDS
+    def gold_funds(self, refresh=False):
+        """Egypt's gold funds with each fund's latest unit price and its date (read on the device, last good list kept).
+        When no price can be read and none was kept, the plain list of funds still shows (fallback)."""
+        try:
+            data = funds.load(cache_path=DATA_DIR / "gold_funds.json", force=bool(refresh))
+        except Exception as e:
+            data = {"funds": [], "stale": True, "checked": None, "error": str(e)}
+        if not data.get("funds"):
+            data["fallback"] = sharia.GOLD_FUNDS
+        return data
 
     def budget(self):
         """The plan from the saved budget, without saving; {"empty": True} before a budget is entered."""
@@ -606,8 +585,6 @@ class Api:
     def check_alerts(self, daily=False):
         """Price alerts reached, and signals that changed since the last check, for the watchlist, alerts and portfolio.
         daily = the phone's check after the close: on an EGX holiday (no stock traded today) it sends nothing."""
-        if self._locked():
-            return {"hits": []}  # no phone notifications after the trial
         s = self.get_settings()
         rows = {k: r for k, r in self._rows(s["watchlist"] + [a["symbol"] for a in s["alerts"]] +
                                             [h["symbol"] for h in s["portfolio"]]).items() if not r.get("error")}
@@ -666,11 +643,14 @@ class Api:
         if str(url).startswith("https://"):
             OPEN_URL(url) if OPEN_URL else webbrowser.open(url)
 
-    def open_guide(self):
+    def open_guide(self, lang="en"):
         # Windows install: <app>\docs (installer). macOS: inside the app bundle. Developer checkout: app/packaging/guide
+        # The Arabic guide opens when the app is in Arabic; the English one otherwise.
         here = Path(sys.executable).parent if getattr(sys, "frozen", False) else BASE.parent / "packaging" / "guide"
+        arabic = lang == "ar"
         for d in (here / "docs", here, BASE / "docs"):
-            for p in sorted(d.glob("*User Guide*.pdf"), key=lambda f: f.stat().st_mtime, reverse=True)[:1]:  # newest guide
+            found = [p for p in d.glob("*User Guide*.pdf") if ("(Arabic)" in p.name) == arabic] if d.is_dir() else []
+            for p in sorted(found, key=lambda f: f.stat().st_mtime, reverse=True)[:1]:  # newest guide
                 subprocess.run(["open", str(p)]) if MAC else os.startfile(p)
                 return {"ok": True}
         webbrowser.open("https://github.com/BeedoElOmda/Beedo-Trade#standalone-app-for-windows-and-mac-no-claude-needed")

@@ -16,6 +16,7 @@ uv run pyinstaller --noconfirm --clean --windowed --name "Moashir Trade" \
   --icon "$APP/packaging/beedo.icns" --osx-bundle-identifier com.beedo.trade \
   --add-data "$APP/beedo_app/web:web" \
   --add-data "$APP/packaging/guide/Moashir-Trade User Guide.pdf:docs" \
+  --add-data "$APP/packaging/guide/Moashir-Trade User Guide (Arabic).pdf:docs" \
   --paths "$APP/../skills/beedo-trade/scripts" --paths "$APP" --hidden-import analyze --hidden-import fundamentals --hidden-import metals --hidden-import timemachine --hidden-import dividends --collect-data certifi \
   --exclude-module setuptools --exclude-module pkg_resources \
   --workpath build --distpath dist/mac --specpath build \
