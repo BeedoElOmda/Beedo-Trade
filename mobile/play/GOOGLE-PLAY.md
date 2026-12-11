@@ -194,6 +194,7 @@ Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة
 | App icon (512 × 512) | `icon-512.png` |
 | Feature graphic (1024 × 500) | `feature-graphic-1024x500.png` |
 | Phone screenshots (2 to 8) | `phone-1-analyze-COMI.png`, `phone-2-analyze-ETEL.png`, `phone-3-watchlist.png`, `phone-4-gold-silver.png` |
+| Arabic phone screenshots (Arabic listing) | `ar-phone-1-analyze-COMI.png`, `ar-phone-2-analyze-ETEL.png`, `ar-phone-3-watchlist.png`, `ar-phone-4-gold-silver.png` |
 
 To redo the icon and banner after changing `app/packaging/icon.png`: `python mobile/play/make_store_art.py`.
 
