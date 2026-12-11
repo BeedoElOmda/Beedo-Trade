@@ -16,6 +16,13 @@ Mo'ashir Trade is a desktop program for Windows and Mac (source in `app/`): type
 
 **New in 2.3.3: ready for Google Play.** The Android app from Google Play has no trial and no unlock code: it works fully for everyone (Google Play doesn't allow unlocking features with codes bought outside the store). Windows and Mac keep the trial. The privacy policy now says that phones also check GitHub for a newer version.
 
+Also in 2.3.3:
+- **Analysis tailored to your risk profile.** Once you answer the risk profile questionnaire (Portfolio › My trading rules, now worded more like a planner's suitability questions), "What to do" says it is tailored to you as a Careful, Balanced or Bold investor and follows your rules: a Careful profile waits for Confirm Buy and acts earlier on sell signs, buys name your limits, and the trade plan keeps to your limit for one stock. It applies to you only and is not general advice.
+- **Clearer for beginners:** a short first-run guide, plainer wording for Alarm, First and Confirm, a line explaining the market-health label, a clearer price date, and tips for the two chart-pattern steps.
+- **Fairer back-test:** the fee now starts at an estimated 0.2% per buy and per sell; put in your broker's rate.
+- **Phones:** the watchlist fits the screen, the daily alert check skips EGX holidays, and the Google Play app shows one small ad banner at the top (never over the charts). Windows and Mac have no ads.
+- **No Android file on GitHub:** the phone app is published only through Google Play. The `.aab` for Play Console is a 7-day build artifact of the Actions run (see [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md)); AdMob setup is in [mobile/play/ADS.md](mobile/play/ADS.md).
+
 **New in 2.3.2:** a **trial version** that works until 26 January 2027, then needs an unlock code for the device (shown on the About page and the lock screen); **My trading rules** now score your willingness and your ability to take risk separately and follow the more careful of the two, and enforce the largest yearly loss you accept as a limit on the total loss at the stops; the **Dividends** list shows ex-dividend months, and the checklist no longer counts the price drop on an ex-dividend day as a sell gap; the **Weekly** chart button draws again.
 
 **New in 2.3.1: Beedo-Trade is now Mo'ashir Trade (مؤشر تريد)**, with a new icon; downloads are named `Moashir-Trade-…`. Your settings, watchlist and portfolio carry over.

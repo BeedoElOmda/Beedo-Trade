@@ -51,6 +51,17 @@
         <h1>Analyse an EGX stock</h1>
         <p class="muted">Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart and the 12-indicator checklist.</p>
         <div id="quick" class="chips"></div>
+        <div id="intro" class="card intro hidden">
+          <h3>How to read Mo'ashir Trade</h3>
+          <ol>
+            <li><b>The signal</b> runs from Confirm Sell to Confirm Buy. Alarm is an early sign, First is the first clear signal, and Confirm means several indicators agree.</li>
+            <li><b>The score</b> adds up the ticked indicators. 2 or more gives Alarm, 5 gives First and 9 gives Confirm (the same below zero for sells).</li>
+            <li><b>What to do</b> shows separate actions for someone holding cash and someone who already owns the stock.</li>
+            <li><b>Your risk profile</b> tailors those actions and the position sizes to you. Answer it once under Portfolio, My trading rules.</li>
+          </ol>
+          <p class="muted tiny">It applies a technical-analysis method to delayed data. It is not investment advice.</p>
+          <div class="intro-btns"><button id="introProfile" class="primary">Set my risk profile</button><button id="introOk" class="ghost">Got it</button></div>
+        </div>
       </div>
 
       <div id="loading" class="hidden">
@@ -87,6 +98,7 @@
           </div>
           <div class="card actions">
             <h3>What to do</h3>
+            <div id="personal" class="personal"></div>
             <div class="action" data-role="cash"><div class="action-title">Cash holder</div><div id="aCash"></div></div>
             <div class="action" data-role="shareholder"><div class="action-title">Shareholder</div><div id="aShare"></div></div>
           </div>
@@ -156,12 +168,12 @@
         </div>
         <div class="card" id="btCard" style="margin-top:16px">
           <div class="card-head"><h3>Back-test</h3><button id="btBtn" class="ghost small">Run back-test</button></div>
-          <p class="muted">Replays the checklist day by day over the period you choose. The default setting buys at the close on a First or Confirm Buy and sells on a First or Confirm Sell. Enter your broker's commission plus taxes as the fee: it is paid on each buy and each sell. Past results do not predict future results.</p>
+          <p class="muted">Replays the checklist day by day over the period you choose. The default setting buys at the close on a First or Confirm Buy and sells on a First or Confirm Sell. The fee is paid on each buy and each sell. 0.2% is an estimate of a typical EGX broker commission plus exchange fees: replace it with your own broker's rate. Past results do not predict future results.</p>
           <form id="btForm" class="filters settings-row">
             <label>Period<select id="btYears"><option value="1">1 year</option><option value="2" selected>2 years</option><option value="5">5 years</option></select></label>
             <label>Buy on<select id="btBuy"><option value="3">Confirm Buy only</option><option value="2" selected>First or Confirm Buy</option><option value="1">Any buy, including Alarm Buy</option></select></label>
             <label>Sell on<select id="btSell"><option value="-3">Confirm Sell only</option><option value="-2" selected>First or Confirm Sell</option><option value="-1">Any sell, including Alarm Sell</option></select></label>
-            <label>Fee per buy and per sell (%)<input id="btFee" type="number" min="0" max="5" step="0.05" value="0"></label>
+            <label>Fee per buy and per sell (%)<input id="btFee" type="number" min="0" max="5" step="0.05" value="0.2"></label>
             <button type="button" id="btReset" class="ghost small">Reset to defaults</button>
           </form>
           <div id="btOut"></div>
@@ -238,7 +250,7 @@
       </div>
       <div class="card" id="rulesCard" style="margin-top:16px">
         <div class="card-head"><h3>My trading rules</h3><button id="rulesRedo" class="ghost small hidden">Answer again</button></div>
-        <p class="muted">Answer 6 short questions. Your answers set the rules the app uses for position sizes and for the example plan. They stay on this device only.</p>
+        <p class="muted">This risk profile questionnaire measures two things, as a financial planner would: how much risk you are willing to take, and how much you can afford to take. The more careful of the two sets your rules. The analysis, the trade plan and the example plan then follow your rules. Your answers stay on this device only.</p>
         <form id="rulesQuiz" class="quiz"></form>
         <div id="rulesOut"></div>
       </div>
@@ -323,7 +335,7 @@
           <div class="card span3">
             <h3>The signal ladder</h3>
             <div class="ladder legend" id="ladderLegend"></div>
-            <p class="muted">Alarm = early warning, get ready. First = start a position (or start reducing). Confirm = several signals agree, act fully. The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.</p>
+            <p class="muted">Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules. The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.</p>
           </div>
           <div class="card span3">
             <h3>Where the numbers come from</h3>

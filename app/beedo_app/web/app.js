@@ -125,6 +125,34 @@ function fromOffline(symbol, err) {
     return true;
   } catch { return false; }
 }
+// What to do: tailored to the user's risk profile once the questionnaire is answered, the general course actions before
+function drawActions(d) {
+  const p = d.personal, box = $("#personal");
+  $("#aCash").textContent = p ? p.cash : d.actions.cash;
+  $("#aShare").textContent = p ? p.shareholder : d.actions.shareholder;
+  if (!p) {
+    box.innerHTML = `<p class="muted tiny">These are the general course actions. <a href="#" data-go-page="portfolio">Answer the risk profile questionnaire</a> to tailor them to you.</p>`;
+    return;
+  }
+  const l = p.limits, lim = [];
+  if (l.risk_pct != null) lim.push(`Risk per trade: ${+l.risk_pct}%`);
+  if (l.max_stock_pct != null) lim.push(`Max in one stock: ${fmt(l.max_stock_pct, 0)}%`);
+  if (l.cash_pct != null) lim.push(`Cash kept aside: ${fmt(l.cash_pct, 0)}%`);
+  box.innerHTML = `<div class="personal-head"><span class="badge neutral">${esc(p.label)}</span><b>Tailored to you as a ${esc(p.label)} investor</b></div>
+    <p class="tiny">Based on your answers to the risk profile questionnaire and the rules they set. It applies to you only. It isn't general advice or a recommendation for anyone else.</p>
+    <p class="tiny muted">Your rules buy from: ${esc(p.buys_from)}</p>
+    <p class="tiny muted">${lim.map(esc).join(" · ")}</p>`;
+}
+// first run: a short guide to the signal, the score and the risk profile, shown until it is closed
+function closeIntro() { $("#intro").classList.add("hidden"); try { localStorage.setItem("introSeen", "1"); } catch { /* storage off */ } }
+try { if (!localStorage.getItem("introSeen")) $("#intro").classList.remove("hidden"); } catch { /* storage off */ }
+$("#introOk").addEventListener("click", closeIntro);
+$("#introProfile").addEventListener("click", () => { closeIntro(); go("portfolio"); setTimeout(() => $("#rulesCard").scrollIntoView({ behavior: "smooth" }), 50); });
+$("#personal").addEventListener("click", (e) => {
+  const a = e.target.closest("[data-go-page]");
+  if (!a) return;
+  e.preventDefault(); go(a.dataset.goPage); setTimeout(() => $("#rulesCard").scrollIntoView({ behavior: "smooth" }), 50);
+});
 function render(d) {
   if (!d || d.cancelled) { show(current ? "result" : "empty"); return; }
   if (d.error) { show(current ? "result" : "empty"); showError(d.error, d.symbol); return; }
@@ -134,7 +162,7 @@ function render(d) {
   $("#rSym").textContent = d.symbol;
   $("#rName").textContent = d.name;
   $("#rClose").textContent = `${fmt(d.last_bar.c)} EGP`;
-  $("#rDate").textContent = d.snapshot ? d.source : `${d.last_bar.partial ? "Today so far" : `Close of ${d.last_bar.d}`} · ${d.source}`;
+  $("#rDate").textContent = d.snapshot ? d.source : `${d.last_bar.partial ? "Today so far (up to 15 minutes delayed)" : `Last close: ${d.last_bar.d}`} · ${d.source}`;
   $("#rBadge").outerHTML = `<div class="badge big ${rcls(s.rung)}" id="rBadge">${esc(s.label)}</div>`;
   $("#rWhy").textContent = s.why.charAt(0).toUpperCase() + s.why.slice(1) + ".";
   ladder($("#ladder"), s.rung);
@@ -148,8 +176,7 @@ function render(d) {
     stat("Volume", `${fmt(d.volume_ratio, 2)}×`, "vs 20-day average") +
     stat("Support", sup ? fmt(sup) : "–", sup ? `${fmt(lv.pct_to_nearest_recent_support, 1)}% below` : "none below") +
     stat("Resistance", res ? fmt(res) : "–", res ? `${fmt(lv.pct_to_nearest_recent_resistance, 1)}% above` : "none above");
-  $("#aCash").textContent = d.actions.cash;
-  $("#aShare").textContent = d.actions.shareholder;
+  drawActions(d);
   // tick box: count this step in the signal (steps 10-11 are judged by eye, so they have none)
   $("#checklist").innerHTML = d.steps.map((st) => `<li class="${st.off ? "off" : ""}">
       <span class="num">${[10, 11].includes(st.n) ? "" : `<input type="checkbox" class="step-on" data-n="${st.n}" ${st.off ? "" : "checked"} title="Count this indicator in the signal" aria-label="Count indicator ${st.n} in the signal">`}${st.n}</span><span class="name">${esc(st.name)}</span>
@@ -346,6 +373,12 @@ $("#checklist").addEventListener("change", async (e) => {
 });
 
 /* ---------- market health ---------- */
+// One plain line under the market label, so "Weak" on a rising day doesn't look like a mistake
+const HEALTH_WHY = {
+  Healthy: "Healthy: EGX30 is above its 50- and 200-day averages and most stocks are above their 50-day average.",
+  Mixed: "Mixed: the index and most stocks point in different directions over the last 50 and 200 days.",
+  Weak: "Weak describes the longer trend (the 50- and 200-day averages), so one rising day doesn't change it.",
+};
 async function loadHealth() {
   const h = await api("market_health"), box = $("#health");
   if (!h || h.error) { box.classList.add("hidden"); return; }
@@ -355,7 +388,8 @@ async function loadHealth() {
     <span><b>EGX30 ${fmt(h.egx30, 0)}</b> ${signed(h.egx30_change)}</span>
     <span>${side(h.egx30_sma50)} its 50-day average, ${side(h.egx30_sma200)} its 200-day</span>
     <span>${h.above_sma50_pct}% of ${h.stocks} stocks above their 50-day average (${h.above_sma200_pct}% above 200-day)</span>
-    <span>${h.advancers} up · ${h.decliners} down today</span>`;
+    <span>${h.advancers} up · ${h.decliners} down today</span>
+    <span class="muted tiny health-why">${esc(HEALTH_WHY[h.label] || "")}</span>`;
   box.title = "Healthy: EGX30 above its 50- and 200-day averages and most stocks above their 50-day average. Weak: the opposite. TradingView, end of day.";
   box.classList.remove("hidden");
   drawIndustries(h.industries || []);
@@ -628,7 +662,7 @@ $("#btBtn").addEventListener("click", async () => {
   } finally { btn.disabled = false; btn.textContent = "Run back-test"; }
 });
 // 2.3: back-test and time machine settings, remembered between sessions
-const BT_COURSE = { years: 2, buy_at: 2, sell_at: -2, fee_pct: 0 }, TM_COURSE = { days: 20, rr: 2, entry: "", stop: "" };
+const BT_COURSE = { years: 2, buy_at: 2, sell_at: -2, fee_pct: 0.2 }, TM_COURSE = { days: 20, rr: 2, entry: "", stop: "" };
 const isCourse = (v, c) => Object.keys(c).every((k) => String(v[k] ?? "") === String(c[k]));
 function fillRunSettings() {
   const b = { ...BT_COURSE, ...(settings.bt || {}) }, t = { ...TM_COURSE, ...(settings.tm || {}), entry: "", stop: "" };  // prices are per stock: never kept
@@ -696,13 +730,13 @@ $("#dAll").addEventListener("click", () => loadDividends("all"));
 $("#dKind").addEventListener("change", drawDividends);
 
 /* ---------- 2.3: my trading rules, example plan ---------- */
-const QUESTIONS = [
-  ["What is your main goal?", ["Protect my money", "Regular income from dividends", "Grow my money over years", "Fast gains"]],
-  ["When might you need this money?", ["Within a year", "1 to 3 years", "3 to 5 years", "More than 5 years"]],
-  ["Your stocks fall 20% in one month. What do you do?", ["Sell everything", "Sell part", "Hold and wait", "Buy more"]],
-  ["The largest yearly loss you can accept?", ["5%", "10%", "20%", "30% or more"]],
-  ["Your trading experience?", ["None", "Less than 2 years", "2 to 5 years", "5+ years, I always use a stop-loss"]],
-  ["How much of your savings is this?", ["Most of it (over 75%)", "50–75%", "25–50%", "Less than 25%"]],
+const QUESTIONS = [  // 1, 3, 4 and 5 measure willingness to take risk; 2 and 6 measure ability (the scoring is in engine.risk_profile)
+  ["Investment objective: what do you want this money to do?", ["Preserve my capital", "Provide regular dividend income", "Grow steadily over several years", "Grow fast, accepting large swings"]],
+  ["Time horizon: when might you need to withdraw this money?", ["Within 1 year", "In 1 to 3 years", "In 3 to 5 years", "In more than 5 years"]],
+  ["Market decline: if your stocks fell 20% within a month, what would you most likely do?", ["Sell everything to stop further losses", "Sell part to reduce my risk", "Hold and wait for a recovery", "Buy more at the lower prices"]],
+  ["Loss tolerance: what is the largest loss in one year you could accept on this money?", ["5%", "10%", "20%", "30% or more"]],
+  ["Experience: how long have you invested in stocks?", ["No experience yet", "Less than 2 years", "2 to 5 years", "More than 5 years, always with a stop-loss"]],
+  ["Financial capacity: what share of your total savings is this money?", ["Most of it (over 75%)", "50% to 75%", "25% to 50%", "Less than 25%"]],
 ];
 const RULE_FIELDS = [
   ["risk_pct", "Risk per trade (%)", 0.25, 5, 0.25], ["max_stock_pct", "Max in one stock (%)", 5, 50, 1], ["max_stocks", "Number of stocks", 1, 15, 1],
@@ -724,6 +758,7 @@ function drawRules(showQuiz = false) {
   const val = (k) => r[k] ?? (k === "max_loss_pct" ? [5, 10, 20, 30][(ans[3] || 3) - 1] : "");
   const sel = (id, opts, v) => `<select id="${id}">${opts.map(([k, t]) => `<option value="${k}" ${+v === k ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`;
   out.innerHTML = `<p class="profile-line"><span class="k">Your profile:</span> <b>${esc(p.label)}</b> <span class="muted">(score ${p.score} of 24)</span></p>` +
+    (p.date ? `<p class="muted tiny">Set on ${esc(p.date)}. Review your answers once a year, or sooner if your income, savings or plans change.</p>` : "") +
     (p.ability ? `<p class="profile-line"><span class="k">Willingness:</span> <b>${esc(p.willingness)}</b> · <span class="k">Ability:</span> <b>${esc(p.ability)}</b></p>` : "") +
     (p.capped ? `<p class="muted">${p.ability ? "Your ability to take risk (when you need the money and how much of your savings it is) is lower than your willingness, so your rules follow the more careful of the two."
       : "Because you may need this money soon (or it is most of your savings), your rules are set to Careful."}</p>` : "") +
@@ -738,10 +773,16 @@ $("#rulesQuiz").addEventListener("submit", async (e) => {
   if (a.includes(0)) return toast("Answer all six questions.");
   const r = await api("save_profile", a);
   if (!r || r.error) return toast(r ? r.error : "Couldn't save");
-  settings.profile = { answers: a, score: r.score, label: r.label, willingness: r.willingness, ability: r.ability, capped: r.capped, income: r.income };
+  settings.profile = { answers: a, score: r.score, label: r.label, willingness: r.willingness, ability: r.ability, capped: r.capped, income: r.income, date: r.date };
   settings.rules = r.rules; settings.risk_pct = r.rules.risk_pct; $("#risk").value = r.rules.risk_pct;
-  drawRules(); toast(`Your profile: ${r.label}`);
+  drawRules(); toast(`Your profile: ${r.label}`); refreshPersonal();
 });
+// the open analysis follows the new profile or rules straight away
+async function refreshPersonal() {
+  if (!current) return;
+  const r = await api("rescore", current.symbol);
+  if (r && !r.error) { current = { ...current, ...r }; drawActions(current); }
+}
 $("#rulesRedo").addEventListener("click", () => drawRules(true));
 $("#rulesOut").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -749,7 +790,7 @@ $("#rulesOut").addEventListener("submit", async (e) => {
   const r = await api("save_rules", rules);
   if (!r || r.error) return toast(r ? r.error : "Couldn't save");
   settings.rules = r.rules; settings.risk_pct = r.rules.risk_pct; $("#risk").value = r.rules.risk_pct;
-  toast("Your rules are saved");
+  toast("Your rules are saved"); refreshPersonal();
 });
 ROW_FN["#bTable"] = (r) => `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0">
     <td><b>${esc(r.symbol)}</b><div class="muted tiny">${esc(r.name)}</div></td><td>${badge(r.rung)}</td>

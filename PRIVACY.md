@@ -4,7 +4,7 @@ Last updated: 11 December 2026. Applies to the Mo'ashir Trade apps for Android, 
 
 ## In short
 
-Mo'ashir Trade has no accounts, no ads and no analytics. It does not collect, sell or share your personal data. Everything you enter stays on your device.
+Mo'ashir Trade has no accounts and no analytics. The developer does not collect, sell or share your personal data, and everything you enter stays on your device. The Android app from Google Play shows one small ad banner, served by Google AdMob; Google's ad library collects some device data to show and measure ads, as explained below. The Windows and Mac apps have no ads.
 
 ## What stays on your device
 
@@ -22,6 +22,16 @@ To show prices and analyses, the app requests public market data from these serv
 
 Their own privacy policies apply to those requests. Mo'ashir Trade does not send them your watchlist, portfolio or any personal information.
 
+## Ads (Android app only)
+
+The Android app shows one small banner at the top of the screen, served by Google AdMob. To choose, show and measure ads and to prevent ad fraud, Google's ad library on your phone collects and sends to Google:
+
+- your device's advertising ID (you can reset it or delete it in Android's settings, under Privacy › Ads),
+- your IP address, from which an approximate location can be worked out,
+- information about the device and the app, such as the model, the Android version, ad views and taps, and crash and performance data from the ad library.
+
+This data goes to Google, not to the developer. Google uses it as described at https://policies.google.com/technologies/partner-sites. In the European Economic Area, the UK and Switzerland, the app asks for your consent first, and you can change your choice later from the same message. If you don't consent, Google shows only limited, non-personalised ads. The ad library never receives your watchlist, portfolio, alerts or risk profile.
+
 ## Trial and device code (Windows and Mac)
 
 The Windows and Mac trial version shows a device code made on your computer from its own ID. It is shown so you can send it yourself if you ask for an unlock code; the app never sends it anywhere. The Android app from Google Play has no trial and no device code.
@@ -32,16 +42,17 @@ If you allow notifications, the app checks your alerts on the phone itself once 
 
 ## Permissions (Android)
 
-- **Internet**: to download market data.
+- **Internet**: to download market data and ads.
+- **Advertising ID** (Android 13+): added by Google's ad library, so ads can use the ID you control in Android's settings.
 - **Notifications**: to show your alerts. You can switch this off in Android's settings at any time.
 
 ## Children
 
-Mo'ashir Trade is meant for adults learning about stock analysis. It is not directed at children.
+Mo'ashir Trade is meant for adults learning about stock analysis. It is not directed at children, and its Play listing targets users aged 18 and over.
 
 ## Not investment advice
 
-Mo'ashir Trade is a learning and decision-support tool. It does not give personal financial advice and never places orders.
+Mo'ashir Trade is a learning and decision-support tool. It never places orders. When you answer the risk profile questionnaire, the analysis is tailored to the profile you chose; it applies your own answers and rules on your device, and is not personal financial advice from a licensed adviser.
 
 ## Changes and contact
 

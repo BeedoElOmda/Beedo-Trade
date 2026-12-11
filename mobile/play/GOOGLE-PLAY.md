@@ -24,7 +24,11 @@ On GitHub: **Mo'ashir Trade › Settings › Secrets and variables › Actions �
 | `PLAY_UPLOAD_KEYSTORE` | Paste the clipboard from step 1 (a long line of letters and numbers) |
 | `PLAY_UPLOAD_PASSWORD` | The password you chose |
 
-From then on, every release also gets `Moashir-Trade-<version>-play.aab`, signed with your key. That is the file you upload to Google Play. (From 2.3 the test `.apk` is only a build artifact on the Actions page, not a release file.)
+From then on, every build makes `Moashir-Trade-<version>-play.aab`, signed with your key. That is the file you upload to Google Play.
+
+**Where to get the `.aab` (from 2.3.3):** nothing Android is attached to GitHub releases any more, so the phone app reaches people only through Google Play. When you publish a release (or run the workflow by hand: **Actions › Build Android app › Run workflow**), open that run and download **Moashir-Trade-play-bundle** under **Artifacts**. It is a zip with the `.aab` inside. Artifacts are deleted after 7 days; run the workflow again by hand for a fresh one. The test `.apk` is there too, as **Beedo-Trade-android**.
+
+**Ads:** set your AdMob IDs first, as `mobile/play/ADS.md` explains. Until then the bundle shows only Google's test ads.
 
 ## 3. Create the app in Play Console
 
@@ -41,7 +45,7 @@ From then on, every release also gets `Moashir-Trade-<version>-play.aab`, signed
 |---|---|
 | Privacy policy | `https://github.com/BeedoElOmda/Beedo-Trade/blob/main/PRIVACY.md` |
 | App access | All functionality is available without special access (no login) |
-| Ads | No, the app has no ads |
+| Ads | **Yes, my app contains ads** (one AdMob banner, see `ADS.md`) |
 | Content rating | Category **Reference, News, or Educational**. Answer **No** to every question about violence, sexuality, language, controlled substances, gambling, user interaction and sharing location. Expected rating: Everyone / PEGI 3 |
 | Target audience | **18 and over** only (it is about investing) |
 | News app | No |
@@ -53,15 +57,24 @@ From then on, every release also gets `Moashir-Trade-<version>-play.aab`, signed
 | Contact details | Your email (required by Google, shown on the store page) and optionally `https://github.com/BeedoElOmda/Beedo-Trade` as the website |
 | Foreground service | If Play Console asks about foreground service permissions: the app shows no foreground service of its own; the permission comes from Android's WorkManager library, used only for the once-a-day alert check after the close. Explain it that way in the form; the app starts no foreground service itself |
 
-**Data safety answers**
+**Data safety answers (from 2.3.3, with ads)**
+
+The app itself still keeps everything on the phone. The answers below come from Google's ad library (Google Mobile Ads SDK). Check them against Google's page "Google Mobile Ads SDK: data disclosure" in the AdMob help before you submit, because Google updates it.
 
 | Question | Answer |
 |---|---|
-| Does your app collect or share any of the required user data types? | **No** |
-| Is all of the user data collected by your app encrypted in transit? | Yes (the app uses HTTPS to the data sources) |
-| Do you provide a way for users to request that their data is deleted? | Not applicable: no data leaves the device; uninstalling deletes everything |
+| Does your app collect or share any of the required user data types? | **Yes** |
+| Is all of the user data collected by your app encrypted in transit? | **Yes** |
+| Do you provide a way for users to request that their data is deleted? | **No** (the developer holds no user data; Google's ad data is managed through the user's Google and Android ad settings) |
+| Location › Approximate location | Collected and shared. Purposes: **Advertising or marketing**, **Analytics**, **Fraud prevention, security and compliance**. Not processed ephemerally. Required |
+| App activity › Other actions (ad views and taps) | Collected and shared, same purposes. Required |
+| App info and performance › Crash logs, Diagnostics | Collected and shared. Purposes: **Analytics**, **Fraud prevention, security and compliance**. Required |
+| Device or other IDs (advertising ID) | Collected and shared. Purposes: **Advertising or marketing**, **Analytics**, **Fraud prevention, security and compliance**. Required |
+| Everything else (personal info, financial info, messages, photos, contacts, files, health, web history) | Not collected |
 
-Why "No": the watchlist, portfolio and settings never leave the phone, and the requests to Yahoo Finance and TradingView contain only stock codes. Google's own definitions say data processed only on the device is not "collected".
+The watchlist, portfolio, alerts and risk profile never leave the phone, and the requests to Yahoo Finance and TradingView contain only stock codes.
+
+**Advertising ID declaration** (Policy › App content › Advertising ID): **Yes**, the app uses an advertising ID, for **Advertising or marketing**. Google's ad library adds the permission `com.google.android.gms.permission.AD_ID`.
 
 ## 5. Store listing (Grow › Store presence › Main store listing)
 
@@ -139,24 +152,26 @@ Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة
 
 To redo the icon and banner after changing `app/packaging/icon.png`: `python mobile/play/make_store_art.py`.
 
-## Release checks (checked on the 2.3.2 bundle; 2.3.3 builds the same way)
+## Release checks (checked on the 2.3.2 bundle; 2.3.3 adds the ad banner)
 
 - Target API level **36** (Android 16), which Google requires for new apps and updates since 31 August 2026. Minimum Android 7.0 (API 24).
 - Version code from the version number: 2.3.3 → `2030300`. Each release must be higher than the last one uploaded.
 - Native libraries aligned for 16 KB memory pages.
 - No trial or unlock code in the Android app (Google Play's payments policy doesn't allow unlocking features with codes sold outside Play).
-- Permissions: Internet, notifications, and the ones WorkManager adds for the daily alert check.
+- Permissions: Internet, notifications, the ones WorkManager adds for the daily alert check, and the advertising ID that Google's ad library adds (from 2.3.3).
+- Ads: one AdMob banner at the top, outside the page, with the consent message for the EEA, UK and Switzerland. Built with your `ADMOB_APP_ID` and `ADMOB_BANNER_ID` variables, or Google's test IDs while they are empty.
+- No Android file on GitHub releases: the `.aab` is only a 7-day build artifact (from 2.3.3).
 
 ## 6. Test, then publish
 
 New personal developer accounts must run a **closed test with at least 12 testers for 14 days in a row** before Google allows a public (production) release.
 
-1. **Internal testing** (Testing › Internal testing › Create new release): upload the `-play.aab` from the latest GitHub release. Accept **Play App Signing** when asked (Google keeps the final signing key; you keep the upload key). Add yourself as a tester and install from the link to check it works.
+1. **Internal testing** (Testing › Internal testing › Create new release): upload the `-play.aab` from the latest build's Artifacts (see step 2). Accept **Play App Signing** when asked (Google keeps the final signing key; you keep the upload key). Add yourself as a tester and install from the link to check it works.
 2. **Closed testing** (Testing › Closed testing): same `.aab`; add at least **12 testers** (their Gmail addresses, or a Google Group). Each tester opens the opt-in link and installs the app. Keep them opted in for **14 days**.
 3. After 14 days: **Apply for production** on the Dashboard and answer Google's questions about the test. When approved, create a production release with the latest `.aab`. Google's review usually takes from a few hours to a few days.
 
-Testers who installed the GitHub `.apk` must **uninstall it first**: the Play version is signed with a different key, so Android won't install it over the test build.
+Testers who installed an older GitHub `.apk` must **uninstall it first**: the Play version is signed with a different key, so Android won't install it over the test build.
 
 ## 7. Each new version
 
-Publish the release on GitHub as usual. The release gets a new `-play.aab` signed with your key and a higher version code. In Play Console, create a new release on the same track and upload it.
+Publish the release on GitHub as usual. The build makes a new `-play.aab` signed with your key and with a higher version code, as an artifact of that Actions run (not on the release). Download it, then in Play Console create a new release on the same track and upload it.
