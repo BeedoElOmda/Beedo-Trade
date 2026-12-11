@@ -82,6 +82,11 @@ class BeedoTrade(toga.App):
                 worker.runNow(ctx)
         except Exception:
             traceback.print_exc()
+        try:  # one small ad banner above the app's header, never over the charts (mobile/android/AdBanner.java)
+            from java import jclass
+            jclass("io.github.beedoelomda.beedotrade.AdBanner").show(self._impl.native)
+        except Exception:
+            traceback.print_exc()
 
     async def _open(self):
         for _ in range(150):  # up to 30 s

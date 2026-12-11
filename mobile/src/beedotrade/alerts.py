@@ -29,5 +29,8 @@ def run(ctx):
     elif time.gmtime(time.time() + 2 * 3600).tm_wday in (4, 5):  # Friday and Saturday in Cairo: the EGX is closed
         print("Beedo-Trade alert check: the market is closed today")
         return
-    r = main.Api().check_alerts()
+    r = main.Api().check_alerts(daily=True)
+    if r.get("closed"):  # an EGX holiday: no stock traded today
+        print("Beedo-Trade alert check: the market was closed today (holiday)")
+        return
     print(f"Beedo-Trade alert check: {r['checked']} stocks checked, {len(r['hits'])} alerts")

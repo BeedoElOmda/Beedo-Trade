@@ -158,9 +158,11 @@ def evaluate(r):
 
     # 10-11. Chart patterns are judged by eye on the swing points (marked on the chart)
     steps.append(_step(10, "Reversal patterns", "Look for head & shoulders, double/triple tops or bottoms on the marked swing points", 0,
-                       "Judged on the chart; not scored automatically."))
+                       "Judged on the chart; not scored automatically. Beginner tip: two or three swing highs at about the same "
+                       "price, with the price then falling below the low between them, warn of a top; the mirror image warns of a bottom."))
     steps.append(_step(11, "Continuation patterns", "Look for ascending, descending or symmetrical triangles on the marked swing points", 0,
-                       "Judged on the chart; not scored automatically."))
+                       "Judged on the chart; not scored automatically. Beginner tip: join the swing highs and the swing lows with two "
+                       "lines. If they narrow into a triangle, wait for a close outside it; the trend usually goes on in that direction."))
 
     # 12. MACD 12/26/9: line above its signal = momentum up; on the positive side of zero = stronger
     m = r["macd"]
@@ -327,7 +329,7 @@ def _next_triggers(ma, lv, close):
     return {"up": up[:3], "down": down[:3]}
 
 
-def trade_plan(r, cash=None, risk_pct=2.0):
+def trade_plan(r, cash=None, risk_pct=2.0, max_stock_pct=None):
     """Entry at the last close, stop just under the nearest recent support, target 2R (course: don't buy into resistance)."""
     close = r["last_bar"]["c"]
     sup = [s for s in r["levels"]["recent_90d"]["supports_nearest_first"] if s < close]
@@ -345,7 +347,10 @@ def trade_plan(r, cash=None, risk_pct=2.0):
             plan["warnings"].append("The first resistance is less than 1R away: poor risk-reward. Don't buy near resistance.")
     if cash:
         max_loss = cash * risk_pct / 100
-        shares = int(min(max_loss // risk if risk > 0 else 0, cash // close))
+        room = cash * max_stock_pct / 100 if max_stock_pct else cash  # your rules: at most this share of your cash in one stock
+        shares = int(min(max_loss // risk if risk > 0 else 0, room // close))
+        if max_stock_pct and shares == int(room // close) and shares < int(max_loss // risk if risk > 0 else 0):
+            plan["warnings"].append(f"Capped by your limit of {max_stock_pct:g}% of your cash in one stock.")
         plan.update(shares=shares, cost=round(shares * close, 2), loss_at_stop=round(shares * risk, 2),
                     loss_pct_of_cash=round(shares * risk / cash * 100, 2))
     return plan
@@ -359,7 +364,7 @@ def rungs(bars, report, start=None):
     return [(i, evaluate(report(bars[:i]))["signal"]["rung"]) for i in range(start or analyze.min_bars(), len(bars) + 1)]
 
 
-BT_DEFAULTS = {"years": 2, "buy_at": 2, "sell_at": -2, "fee_pct": 0.0}  # the course: First or Confirm, no fees
+BT_DEFAULTS = {"years": 2, "buy_at": 2, "sell_at": -2, "fee_pct": 0.2}  # the course: First or Confirm; 0.2% is an estimate of EGX commission and fees per side
 
 
 def backtest(bars, report, buy_at=2, sell_at=-2, fee_pct=0.0):
@@ -426,6 +431,34 @@ def risk_profile(answers):
             "capped": PROFILES.index(ability) < PROFILES.index(willingness), "income": a[0] == 2, "rules": rules}
 
 
+WAIT_FOR = {3: "Your rules buy only on Confirm Buy, so don't buy yet. Wait for Confirm Buy.",
+            2: "Your rules buy from First Buy, so don't buy yet. Wait for First Buy."}
+CAREFUL_SELL = {-1: "Tighten your stop now. Careful rules act on early sell signs, so reducing part of the position is reasonable.",
+                -2: "Sell most of the position. Careful rules keep losses small."}
+
+
+def tailor(rung, profile, rules):
+    """What to do for this user: the course actions adjusted to the profile and rules saved from the risk questionnaire.
+    Buys wait for the user's lowest buy rung, a buy names the user's position limits, and a Careful profile acts earlier
+    on sell signs. None when the questionnaire hasn't been answered, so the general course actions stay."""
+    if not profile or not profile.get("label") or profile["label"] not in RULES:
+        return None
+    label = profile["label"]
+    rules = {**RULES[label], **(rules or {})}
+    min_rung = int(rules.get("min_rung", RULES[label]["min_rung"]))
+    cash, share = ACTIONS[rung]
+    if 0 < rung < min_rung:
+        cash = WAIT_FOR[min_rung]
+    elif rung == 1:  # the user's rules buy from Alarm Buy
+        cash = "Your rules allow buying on Alarm Buy. If you do, start small and keep it within your limits below."
+    elif rung > 1:
+        cash = f"{cash} Keep it within your limits below."
+    if label == "Careful" and rung in CAREFUL_SELL:
+        share = CAREFUL_SELL[rung]
+    return {"label": label, "cash": cash, "shareholder": share, "buys_from": RUNGS[min_rung],
+            "limits": {k: rules.get(k) for k in ("risk_pct", "max_stock_pct", "cash_pct", "max_loss_pct")}}
+
+
 def build_plan(amount, rules, candidates, income=False):
     """An example split of `amount` from the user's rules. candidates: [{symbol, name, sector, rung, label, quality,
     quality_level, quality_score, entry, stop, dividend_yield}], already from the course checklist. Each position:
@@ -459,6 +492,14 @@ def build_plan(amount, rules, candidates, income=False):
     return {"amount": amount, "rows": rows, "invested": round(spent, 2), "cash": round(amount - spent, 2),
             "cash_pct": round((amount - spent) / amount * 100, 1), "candidates": len(picks),
             "loss_total": round(lost, 2), "loss_pct": round(lost / amount * 100, 1), "loss_capped": loss_capped}
+
+
+def traded_today(rows, today, metals=("GOLD", "SILVER")):
+    """True when at least one EGX stock has a daily bar dated today (YYYY-MM-DD in Cairo). The daily check after the close
+    uses it to skip EGX holidays: the exchange is shut, so no stock has a bar for the day. Metals trade on EGX holidays,
+    so they don't count; with no stocks at all there is nothing to skip."""
+    stocks = [r for s, r in rows.items() if s not in metals]
+    return not stocks or any(r.get("date") == today for r in stocks)
 
 
 def alerts(rows, price_alerts, last_signals):

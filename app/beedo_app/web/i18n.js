@@ -154,7 +154,7 @@ const AR = {
   // about
   "About Mo'ashir Trade": "عن مؤشر تريد", "The signal ladder": "سلّم الإشارات", "Where the numbers come from": "مصدر الأرقام", "Important": "تنبيه مهم",
   "Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: 12 indicators (11 chart indicators plus MACD), one signal, and separate advice for a cash holder and a shareholder.": "يطبّق مؤشر تريد التحليل الفني على أسهم البورصة المصرية بالطريقة نفسها في كل مرة: 12 مؤشرًا (11 مؤشرًا على الرسم البياني ومؤشر MACD)، إشارة واحدة، ونصيحة منفصلة لصاحب السيولة ولحامل السهم.",
-  "Alarm = early warning, get ready. First = start a position (or start reducing). Confirm = several signals agree, act fully. The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.": "التنبيه = إنذار مبكر، استعد. الأولي = ابدأ الشراء (أو ابدأ التخفيف). التأكيد = عدة إشارات متفقة، نفّذ بالكامل. الإشارة هي مجموع نقاط المؤشرات المحددة: كل مؤشر يضيف درجته (تأكيد +3، أولي +2، تنبيه +1، انتظار 0، وبالسالب للبيع)؛ 9 فأكثر = تأكيد، 5 = أولي، 2 = تنبيه.",
+  "Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules. The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.": "التنبيه = إشارة مبكرة: راقب عن قرب. الأولي = أول إشارة واضحة: تبدأ الطريقة بكمية صغيرة (أو تبدأ التخفيف). التأكيد = عدة مؤشرات متفقة: أقوى إشارة في الطريقة. لا شيء من ذلك أمر تداول: حدّد حجم كل صفقة بقواعدك. الإشارة هي مجموع نقاط المؤشرات المحددة: كل مؤشر يضيف درجته (تأكيد +3، أولي +2، تنبيه +1، انتظار 0، وبالسالب للبيع)؛ 9 فأكثر = تأكيد، 5 = أولي، 2 = تنبيه.",
   "This is a learning and decision-support tool. It is": "هذه أداة للتعلّم ودعم القرار. وهي", "not investment advice": "ليست نصيحة استثمارية",
   ", it does not know your full financial situation, and it never places orders. Free data can be delayed: always check the live price and the day's disclosures before trading.": "، ولا تعرف وضعك المالي الكامل، ولا تنفّذ أي أوامر. البيانات المجانية قد تكون متأخرة: راجع دائمًا السعر اللحظي وإفصاحات اليوم قبل التداول.",
   "Prices: daily history from Yahoo Finance (e.g. COMI → COMI.CA), and the last two trading days from TradingView, 15 minutes delayed (during trading hours, today so far). The larger, widely traded EGX stocks are covered; for others, use": "الأسعار: التاريخ اليومي من Yahoo Finance (مثال COMI ← COMI.CA)، وآخر يومي تداول من TradingView متأخرة 15 دقيقة (وأثناء التداول: اليوم حتى الآن). الأسهم الكبيرة الأكثر تداولًا مغطاة؛ ولغيرها استخدم",
@@ -225,8 +225,8 @@ const AR = {
   "TradingView has no company data for this code.": "لا توجد في TradingView بيانات شركة لهذا الرمز.",
 
   // 2.3: back-test and time machine settings
-  "Replays the checklist day by day over the period you choose. The default setting buys at the close on a First or Confirm Buy and sells on a First or Confirm Sell. Enter your broker's commission plus taxes as the fee: it is paid on each buy and each sell. Past results do not predict future results.":
-    "يعيد تطبيق قائمة المؤشرات يومًا بيوم على الفترة التي تختارها. الإعداد الافتراضي يشتري عند الإغلاق مع إشارة شراء أولي أو تأكيد شراء، ويبيع مع إشارة بيع أولي أو تأكيد بيع. أدخل عمولة السمسار مع الضرائب كرسوم: تُدفع عند كل شراء وكل بيع. نتائج الماضي لا تتنبأ بالمستقبل.",
+  "Replays the checklist day by day over the period you choose. The default setting buys at the close on a First or Confirm Buy and sells on a First or Confirm Sell. The fee is paid on each buy and each sell. 0.2% is an estimate of a typical EGX broker commission plus exchange fees: replace it with your own broker's rate. Past results do not predict future results.":
+    "يعيد تطبيق قائمة المؤشرات يومًا بيوم على الفترة التي تختارها. الإعداد الافتراضي يشتري عند الإغلاق مع إشارة شراء أولي أو تأكيد شراء، ويبيع مع إشارة بيع أولي أو تأكيد بيع. تُدفع الرسوم عند كل شراء وكل بيع. نسبة 0.2% تقدير لعمولة سمسار معتادة في البورصة المصرية مع رسوم البورصة: استبدلها بنسبة سمسارك. نتائج الماضي لا تتنبأ بالمستقبل.",
   "Period": "الفترة", "1 year": "سنة", "2 years": "سنتان", "5 years": "5 سنوات", "Buy on": "الشراء عند", "Sell on": "البيع عند",
   "Confirm Buy only": "تأكيد الشراء فقط", "Confirm Sell only": "تأكيد البيع فقط", "First or Confirm Sell": "بيع أولي أو تأكيد بيع",
   "Any sell, including Alarm Sell": "أي بيع، ومنه تنبيه البيع", "Fee per buy and per sell (%)": "الرسوم لكل شراء ولكل بيع (%)",
@@ -254,8 +254,20 @@ const AR = {
 
   // 2.3: my trading rules and the example plan
   "My trading rules": "قواعد التداول الخاصة بي", "Answer again": "أجب من جديد",
-  "Answer 6 short questions. Your answers set the rules the app uses for position sizes and for the example plan. They stay on this device only.":
-    "أجب عن 6 أسئلة قصيرة. إجاباتك تحدد القواعد التي يستخدمها البرنامج لأحجام المراكز وللخطة المثال. تبقى على هذا الجهاز فقط.",
+  "This risk profile questionnaire measures two things, as a financial planner would: how much risk you are willing to take, and how much you can afford to take. The more careful of the two sets your rules. The analysis, the trade plan and the example plan then follow your rules. Your answers stay on this device only.":
+    "يقيس استبيان تحديد مستوى المخاطرة أمرين، كما يفعل المخطط المالي: مقدار المخاطرة التي ترغب فيها، ومقدار المخاطرة التي تقدر على تحمّلها. والأكثر حذرًا بينهما يحدد قواعدك. ثم يتبع التحليل وخطة الصفقة والخطة المثال قواعدك. تبقى إجاباتك على هذا الجهاز فقط.",
+  "Investment objective: what do you want this money to do?": "الهدف الاستثماري: ماذا تريد من هذه الأموال؟", "Preserve my capital": "الحفاظ على رأس المال",
+  "Provide regular dividend income": "دخل منتظم من التوزيعات", "Grow steadily over several years": "نمو ثابت على عدة سنوات", "Grow fast, accepting large swings": "نمو سريع مع قبول تقلبات كبيرة",
+  "Time horizon: when might you need to withdraw this money?": "الأفق الزمني: متى قد تحتاج إلى سحب هذه الأموال؟", "Within 1 year": "خلال سنة",
+  "In 1 to 3 years": "بعد سنة إلى 3 سنوات", "In 3 to 5 years": "بعد 3 إلى 5 سنوات", "In more than 5 years": "بعد أكثر من 5 سنوات",
+  "Market decline: if your stocks fell 20% within a month, what would you most likely do?": "هبوط السوق: إذا هبطت أسهمك 20% خلال شهر، ماذا ستفعل على الأرجح؟",
+  "Sell everything to stop further losses": "أبيع كل شيء لإيقاف الخسارة", "Sell part to reduce my risk": "أبيع جزءًا لتقليل المخاطرة",
+  "Hold and wait for a recovery": "أحتفظ وأنتظر التعافي", "Buy more at the lower prices": "أشتري المزيد بالأسعار المنخفضة",
+  "Loss tolerance: what is the largest loss in one year you could accept on this money?": "تحمّل الخسارة: ما أقصى خسارة في سنة واحدة تقبلها على هذه الأموال؟",
+  "Experience: how long have you invested in stocks?": "الخبرة: منذ متى تستثمر في الأسهم؟", "No experience yet": "لا خبرة بعد",
+  "More than 5 years, always with a stop-loss": "أكثر من 5 سنوات وأستخدم وقف الخسارة دائمًا",
+  "Financial capacity: what share of your total savings is this money?": "القدرة المالية: ما نسبة هذه الأموال من إجمالي مدخراتك؟",
+  "50% to 75%": "من 50% إلى 75%", "25% to 50%": "من 25% إلى 50%",
   "What is your main goal?": "ما هدفك الأساسي؟", "Protect my money": "الحفاظ على أموالي", "Regular income from dividends": "دخل منتظم من التوزيعات",
   "Grow my money over years": "تنمية أموالي على سنوات", "Fast gains": "أرباح سريعة",
   "When might you need this money?": "متى قد تحتاج هذه الأموال؟", "Within a year": "خلال سنة", "1 to 3 years": "من سنة إلى 3 سنوات", "3 to 5 years": "من 3 إلى 5 سنوات", "More than 5 years": "أكثر من 5 سنوات",
@@ -292,6 +304,33 @@ const AR = {
     "قدرتك على تحمّل المخاطرة (متى تحتاج المال ونسبته من مدخراتك) أقل من رغبتك فيها، لذلك تتبع قواعدك الأكثر حذرًا بين الاثنين.",
   "Max total loss at stops (%)": "أقصى خسارة إجمالية عند وقف الخسارة (%)", "Loss if every stop is hit": "الخسارة إذا نُفّذت كل أوامر الوقف",
 
+  // 2.3.3: analysis tailored to the risk profile, first-run guide, market health, chart-pattern tips
+  "These are the general course actions.": "هذه هي الإجراءات العامة للطريقة.", "Answer the risk profile questionnaire": "أجب عن استبيان مستوى المخاطرة",
+  "to tailor them to you.": "لتناسبك أنت.",
+  "Based on your answers to the risk profile questionnaire and the rules they set. It applies to you only. It isn't general advice or a recommendation for anyone else.":
+    "مبنيّ على إجاباتك في استبيان مستوى المخاطرة والقواعد الناتجة عنها. ينطبق عليك وحدك، وليس نصيحة عامة ولا توصية لأي شخص آخر.",
+  "Your rules buy only on Confirm Buy, so don't buy yet. Wait for Confirm Buy.": "قواعدك لا تشتري إلا عند تأكيد الشراء، فلا تشترِ بعد. انتظر تأكيد الشراء.",
+  "Your rules buy from First Buy, so don't buy yet. Wait for First Buy.": "قواعدك تشتري ابتداءً من الشراء الأولي، فلا تشترِ بعد. انتظر الشراء الأولي.",
+  "Your rules allow buying on Alarm Buy. If you do, start small and keep it within your limits below.": "قواعدك تسمح بالشراء عند تنبيه الشراء. إن فعلت فابدأ بكمية صغيرة والتزم بحدودك أدناه.",
+  "Buy the full position. Keep it within your limits below.": "اشترِ الكمية كاملة، والتزم بحدودك أدناه.",
+  "Buy part of the position (e.g. half). Add the rest on Confirm Buy. Keep it within your limits below.": "اشترِ جزءًا من الكمية (النصف مثلًا) وأكمل الباقي عند تأكيد الشراء، والتزم بحدودك أدناه.",
+  "Tighten your stop now. Careful rules act on early sell signs, so reducing part of the position is reasonable.": "قرّب وقف الخسارة الآن. القواعد الحذِرة تتصرف عند إشارات البيع المبكرة، لذا فتخفيف جزء من الكمية معقول.",
+  "Sell most of the position. Careful rules keep losses small.": "بِع معظم الكمية. القواعد الحذِرة تُبقي الخسائر صغيرة.",
+  "Healthy: EGX30 is above its 50- and 200-day averages and most stocks are above their 50-day average.": "قوي: مؤشر EGX30 أعلى من متوسطي 50 و200 يوم، ومعظم الأسهم أعلى من متوسط 50 يومًا.",
+  "Mixed: the index and most stocks point in different directions over the last 50 and 200 days.": "مختلط: المؤشر ومعظم الأسهم تتجه في اتجاهات مختلفة خلال آخر 50 و200 يوم.",
+  "Weak describes the longer trend (the 50- and 200-day averages), so one rising day doesn't change it.": "«ضعيف» يصف الاتجاه الأطول (متوسطا 50 و200 يوم)، لذا لا يغيّره يوم صعود واحد.",
+  "How to read Mo'ashir Trade": "كيف تقرأ مؤشر تريد", "The signal": "الإشارة", "The score": "النقاط", "Your risk profile": "مستوى المخاطرة الخاص بك",
+  "runs from Confirm Sell to Confirm Buy. Alarm is an early sign, First is the first clear signal, and Confirm means several indicators agree.": "تتدرج من تأكيد بيع إلى تأكيد شراء. التنبيه إشارة مبكرة، والأولي أول إشارة واضحة، والتأكيد يعني اتفاق عدة مؤشرات.",
+  "adds up the ticked indicators. 2 or more gives Alarm, 5 gives First and 9 gives Confirm (the same below zero for sells).": "مجموع المؤشرات المحددة. 2 فأكثر = تنبيه، و5 = أولي، و9 = تأكيد (وبالمثل تحت الصفر للبيع).",
+  "shows separate actions for someone holding cash and someone who already owns the stock.": "يعرض إجراءات منفصلة لصاحب السيولة ولمن يملك السهم بالفعل.",
+  "tailors those actions and the position sizes to you. Answer it once under Portfolio, My trading rules.": "يجعل هذه الإجراءات وأحجام المراكز مناسبة لك. أجب عنه مرة واحدة في المحفظة، قواعد التداول الخاصة بي.",
+  "It applies a technical-analysis method to delayed data. It is not investment advice.": "يطبّق طريقة تحليل فني على بيانات متأخرة، وليس نصيحة استثمارية.",
+  "Set my risk profile": "حدّد مستوى المخاطرة", "Got it": "فهمت",
+  "Judged on the chart; not scored automatically. Beginner tip: two or three swing highs at about the same price, with the price then falling below the low between them, warn of a top; the mirror image warns of a bottom.":
+    "تُقيَّم على الرسم البياني ولا تُحسب آليًا. نصيحة للمبتدئ: قمتان أو ثلاث عند سعر متقارب ثم هبوط السعر تحت القاع الذي بينها إنذار بقمة، والعكس إنذار بقاع.",
+  "Judged on the chart; not scored automatically. Beginner tip: join the swing highs and the swing lows with two lines. If they narrow into a triangle, wait for a close outside it; the trend usually goes on in that direction.":
+    "تُقيَّم على الرسم البياني ولا تُحسب آليًا. نصيحة للمبتدئ: صِل القمم بخط والقيعان بخط آخر. إذا ضاقا على شكل مثلث فانتظر إغلاقًا خارجه، وغالبًا يستمر الاتجاه في هذا الاتجاه.",
+
   // TradingView sectors and industries
   "Commercial Services": "الخدمات التجارية", "Communications": "الاتصالات", "Consumer Durables": "السلع المعمّرة", "Consumer Non-Durables": "السلع الاستهلاكية",
   "Consumer Services": "الخدمات الاستهلاكية", "Distribution Services": "خدمات التوزيع", "Electronic Technology": "التكنولوجيا الإلكترونية", "Energy Minerals": "الطاقة والوقود",
@@ -326,6 +365,14 @@ const GROUP = { industry: "النشاط", sector: "القطاع", market: "ال�
 const tx = (s) => tr(s) || s;
 // Sentences assembled from parts
 const AR_RULES = [
+  // 2.3.3
+  [/^Tailored to you as a (Careful|Balanced|Bold) investor$/, (m) => `مخصّص لك كمستثمر ${AR[m[1]]}`],
+  [/^Your rules buy from: (.+)$/, (m) => `قواعدك تشتري ابتداءً من: ${AR[m[1]] || m[1]}`],
+  [/^Risk per trade: ([\d.]+)%(?: · Max in one stock: (\d+)%)?(?: · Cash kept aside: (\d+)%)?$/,
+    (m) => [`المخاطرة للصفقة: ${m[1]}%`, m[2] && `أقصى نسبة لسهم واحد: ${m[2]}%`, m[3] && `السيولة الاحتياطية: ${m[3]}%`].filter(Boolean).join(" · ")],
+  [/^Set on (\S+)\. Review your answers once a year, or sooner if your income, savings or plans change\.$/,
+    (m) => `حُدّد في ${m[1]}. راجع إجاباتك مرة كل سنة، أو قبل ذلك إذا تغيّر دخلك أو مدخراتك أو خططك.`],
+  [/^Capped by your limit of ([\d.]+)% of your cash in one stock\.$/, (m) => `محدود بحدّك وهو ${m[1]}% من سيولتك في سهم واحد.`],
   // 2.3
   [/^(Cash|Bonus shares|Cash and bonus shares) · (regular|often)$/, (m) => `${AR[m[1]]} · ${m[2] === "regular" ? "منتظم" : "متكرر"}`],
   [/^1 for every ([\d.,]+)$/, (m) => `سهم مجاني لكل ${m[1]}`],
@@ -419,8 +466,8 @@ const AR_RULES = [
   [/^(\d+)% of (\d+) stocks above their 50-day average \((\d+)% above 200-day\)$/, (m) => `${m[1]}% من ${m[2]} سهمًا أعلى من متوسط 50 يومًا (${m[3]}% أعلى من متوسط 200 يوم)`],
   [/^(\d+) up · (\d+) down today$/, (m) => `${m[1]} صاعد · ${m[2]} هابط اليوم`],
   // 2.2.1: prices at most 15 minutes old
-  [/^Close of (\S+) · Yahoo Finance \+ TradingView \(15 min delayed\)$/, (m) => `إغلاق ${m[1]} · Yahoo Finance + TradingView (متأخر 15 دقيقة)`],
-  [/^Today so far · Yahoo Finance \+ TradingView \(15 min delayed\)$/, () => "اليوم حتى الآن · Yahoo Finance + TradingView (متأخر 15 دقيقة)"],
+  [/^Last close: (\S+) · (.+)$/, (m) => `آخر إغلاق: ${m[1]} · ${m[2]}`],
+  [/^Today so far \(up to 15 minutes delayed\) · (.+)$/, (m) => `اليوم حتى الآن (متأخر حتى 15 دقيقة) · ${m[1]}`],
   // 2.1
   [/^\(score ([+-]?\d+)\)$/, (m) => `(النقاط ${m[1]})`],
   [/^(\S+): score ([+-]?\d+) \((.+)\) reached your alert score ([+-]?\d+)$/, (m) => `${m[1]}: النقاط ${m[2]} (${AR[m[3]] || m[3]}) بلغت نقاط التنبيه ${m[4]}`],

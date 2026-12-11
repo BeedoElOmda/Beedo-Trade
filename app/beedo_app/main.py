@@ -1,5 +1,5 @@
 """Beedo-Trade desktop app: a native window (Edge WebView2 on Windows, WebKit on macOS) around the course engine."""
-import csv, json, os, re, subprocess, sys, threading, time, urllib.request, webbrowser
+import csv, datetime as dt, json, os, re, subprocess, sys, threading, time, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -34,6 +34,7 @@ DATA_DIR = PORTABLE_DIR / "data" if PORTABLE_DIR else \
 SETTINGS = DATA_DIR / "settings.json"
 # Ratios shown as columns in the Watchlist and Screener tables
 TABLE_FIGURES = ("market_cap", "pe", "pb", "roe", "net_margin", "debt_to_equity", "eps_growth", "dividend_yield", "perf_ytd")
+CAIRO = dt.timezone(dt.timedelta(hours=2))  # Cairo time, for the date of the EGX session (a summer hour does not change the date at the check time)
 DEFAULTS = {"watchlist": ["COMI", "TMGH", "SWDY", "ETEL", "EAST", "EGAL"], "cash": 50000, "risk_pct": 2,
             "theme": "system", "lang": "en", "alerts": [], "portfolio": [], "signals": {}, "ma": [5, 9, 18], "steps_off": []}
 REPO = "BeedoElOmda/Beedo-Trade"
@@ -122,7 +123,7 @@ class Api:
             b, name = metals.bars(sym)
             return b, name, metals.SOURCE, "metal"
         b, name = analyze.fetch(sym, "2y")  # 2 years: room for a 200-day MA and the 2Y chart
-        return b, name, "Yahoo Finance + TradingView (15 min delayed)", "stock"
+        return b, name, "Yahoo Finance + TradingView", "stock"
 
     def _build(self, bars, symbol, name, source, kind="stock", rep=None):
         """rep given = TradingView snapshot (no daily bars): no chart, back-test or time machine."""
@@ -137,6 +138,7 @@ class Api:
             out["fundamentals"] = self._fundamentals(symbol)
             out["verdict"] = fundamentals.verdict(out["fundamentals"].get("quality", {}).get("level"), out["signal"]["rung"])
         out["impact"] = engine.impact(rep)
+        out["personal"] = self._personal(out["signal"]["rung"])
         out["weekly"] = self._weekly_signal(bars, symbol) if bars else None
         with self._lock:
             self._cache[symbol.upper()] = rep
@@ -234,7 +236,12 @@ class Api:
         ev = engine.evaluate(rep)
         fund = self._fundamentals(sym) if sym not in metals.METALS else None
         verdict = fundamentals.verdict(fund.get("quality", {}).get("level"), ev["signal"]["rung"]) if fund else None
-        return {**ev, "verdict": verdict, "impact": engine.impact(rep)}
+        return {**ev, "verdict": verdict, "impact": engine.impact(rep), "personal": self._personal(ev["signal"]["rung"])}
+
+    def _personal(self, rung):
+        """The actions tailored to the saved risk profile (None until the questionnaire is answered)."""
+        s = self.get_settings()
+        return engine.tailor(rung, s.get("profile"), s.get("rules"))
 
     def plan(self, symbol, cash, risk_pct):
         rep = self._cache.get((symbol or "").upper())
@@ -247,7 +254,8 @@ class Api:
             return {"error": "Cash and risk must be numbers."}
         if cash is not None and cash <= 0 or not 0 < risk_pct <= 20:
             return {"error": "Cash must be positive and risk between 0 and 20%."}
-        return engine.trade_plan(rep, cash, risk_pct)
+        rules = self.get_settings().get("rules") or {}
+        return engine.trade_plan(rep, cash, risk_pct, rules.get("max_stock_pct"))
 
     def _technical_row(self, sym, fund=None):
         try:
@@ -330,7 +338,8 @@ class Api:
             return {"error": "Answer all six questions."}
         if p.get("error"):
             return p
-        self.save_settings({"profile": {"answers": [int(x) for x in answers], **{k: p[k] for k in ("score", "label", "willingness", "ability", "capped", "income")}},
+        p["date"] = dt.date.today().isoformat()
+        self.save_settings({"profile": {"answers": [int(x) for x in answers], **{k: p[k] for k in ("score", "label", "willingness", "ability", "capped", "income", "date")}},
                             "rules": p["rules"], "risk_pct": p["rules"]["risk_pct"]})
         return p
 
@@ -470,13 +479,16 @@ class Api:
     def _rows(self, symbols):
         return {r["symbol"]: r for r in self.scan(list(dict.fromkeys(symbols)))}
 
-    def check_alerts(self):
-        """Price alerts reached, and signals that changed since the last check, for the watchlist, alerts and portfolio."""
+    def check_alerts(self, daily=False):
+        """Price alerts reached, and signals that changed since the last check, for the watchlist, alerts and portfolio.
+        daily = the phone's check after the close: on an EGX holiday (no stock traded today) it sends nothing."""
         if self._locked():
             return {"hits": []}  # no phone notifications after the trial
         s = self.get_settings()
         rows = {k: r for k, r in self._rows(s["watchlist"] + [a["symbol"] for a in s["alerts"]] +
                                             [h["symbol"] for h in s["portfolio"]]).items() if not r.get("error")}
+        if daily and not engine.traded_today(rows, dt.datetime.now(CAIRO).date().isoformat()):
+            return {"hits": [], "checked": len(rows), "closed": True}
         hits = engine.alerts(rows, s["alerts"], s["signals"])
         self.save_settings({"signals": {k: r["rung"] for k, r in rows.items()}})
         if NOTIFY:
