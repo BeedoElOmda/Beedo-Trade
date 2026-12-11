@@ -316,3 +316,24 @@ button.x { color: var(--muted); border: 0; background: none; cursor: pointer; } 
 .quiz .opt { display: inline-flex; align-items: center; gap: 6px; margin: 6px 14px 0 0; cursor: pointer; }
 .profile-line { font-size: 16px; margin: 4px 0 8px; }
 @media (max-width: 720px) { .quiz .opt { display: flex; margin-right: 0; } .settings-row select, .settings-row input { min-width: 0; width: 100%; } .settings-row label { flex: 1 1 140px; } }
+/* 2.3.3: calendar & news */
+.cal-list { display: flex; flex-direction: column; gap: 8px; }
+.cal-item { display: flex; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); border-left: 4px solid var(--muted); }
+.cal-item.fed { border-left-color: #60A5FA; }
+.cal-item.cbe { border-left-color: #F59E0B; }
+.cal-item.debt { border-left-color: #A78BFA; }
+.cal-item.soon { box-shadow: 0 0 0 1px color-mix(in srgb, #F59E0B 55%, transparent); }
+[dir="rtl"] .cal-item { border-left-width: 1px; border-right: 4px solid var(--muted); }
+[dir="rtl"] .cal-item.fed { border-right-color: #60A5FA; }
+[dir="rtl"] .cal-item.cbe { border-right-color: #F59E0B; }
+[dir="rtl"] .cal-item.debt { border-right-color: #A78BFA; }
+.cal-date { min-width: 120px; display: flex; flex-direction: column; gap: 2px; }
+.cal-body { flex: 1; min-width: 0; }
+.cal-kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.cal-title { font-weight: 600; margin: 2px 0 4px; }
+.news-list { display: flex; flex-direction: column; }
+.news-item { display: flex; flex-direction: column; gap: 3px; padding: 10px 2px; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.news-item:hover .news-title { color: var(--accent); }
+.news-item:last-child { border-bottom: 0; }
+.news-title { font-weight: 600; line-height: 1.4; }
+@media (max-width: 720px) { .cal-item { flex-direction: column; gap: 4px; } .cal-date { min-width: 0; flex-direction: row; gap: 8px; align-items: baseline; } }

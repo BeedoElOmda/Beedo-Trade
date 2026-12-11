@@ -37,6 +37,7 @@ function go(page) {
   $$(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
   if (page === "analyze" && charts) requestAnimationFrame(() => charts.fit());
   if (page === "metals" && !metalsLoaded) loadMetals();
+  if (page === "calendar" && !calLoaded) loadCalendar();
   if (page === "portfolio") loadPortfolio();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
@@ -195,6 +196,7 @@ function render(d) {
   const snap = !!d.snapshot;
   $("#snapNote").classList.toggle("hidden", !snap);
   if (snap) $("#snapNote").innerHTML = `<b>Snapshot only: the signal stops at Alarm</b>${esc((d.reason || "").split(". ")[0].replace(/\.?$/, "."))} Indicators that need daily history are marked "Not checked". Import a CSV of daily prices for the full checklist.`;
+  renderEventNote(d.events);
   [$("#priceChart").closest(".card"), $("#btBtn").closest(".card"), $("#tmBtn").closest(".card")].forEach((c) => c.classList.toggle("hidden", snap));
   if (snap) { if (charts) { charts.destroy(); charts = null; } } else drawCharts(d);
   updatePlan();
@@ -528,6 +530,57 @@ $("#wTable").addEventListener("keydown", (e) => { const tr = e.target.closest("t
   loadSectors();
   $("#symbol").focus();
 })();
+
+/* ---------- 2.3.3: calendar & news ---------- */
+const AR_UI = () => settings.lang === "ar";
+const dayFmt = (iso) => new Intl.DateTimeFormat(AR_UI() ? "ar-EG" : "en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date(`${iso}T12:00:00`));
+const L = (en, ar) => (AR_UI() ? ar : en);
+const kindLabel = (k) => ({ fed: L("US Fed", "الفيدرالي الأمريكي"), cbe: L("CBE", "البنك المركزي المصري"), debt: L("Egypt debt", "ديون مصر") })[k] || k;
+function whenText(n) { return n === 0 ? L("Today", "اليوم") : n === 1 ? L("Tomorrow", "غدًا") : n === 2 && AR_UI() ? "بعد يومين" : L(`In ${n} days`, `بعد ${n} ${n <= 10 ? "أيام" : "يومًا"}`); }
+function renderEventNote(list) {
+  const box = $("#eventNote");
+  if (!box) return;
+  const e = (list || [])[0];
+  box.classList.toggle("hidden", !e);
+  if (!e) return;
+  const title = AR_UI() ? e.ar : e.en;
+  const head = e.days > 0 ? L(`Rate decision ${e.days === 1 ? "tomorrow" : `in ${e.days} days`}: higher risk`, `قرار فائدة ${whenText(e.days)}: مخاطرة أعلى`)
+    : e.days === 0 ? L("Rate decision today: higher risk", "قرار فائدة اليوم: مخاطرة أعلى") : L("Rate decision just made: higher risk", "صدر قرار فائدة للتو: مخاطرة أعلى");
+  box.innerHTML = `<b>${esc(head)}</b>${esc(title)} · ${esc(dayFmt(e.date))}. ${esc(L("Prices can swing sharply around it, so treat this signal with extra care and consider a smaller position or waiting.", "قد تتحرك الأسعار بقوة حوله، فتعامل مع هذه الإشارة بحذر أكبر وفكّر في مركز أصغر أو الانتظار."))}`;
+}
+let calLoaded = false, newsTopic = "egx";
+async function loadCalendar() {
+  calLoaded = true;
+  const err = $("#calError"); err.classList.add("hidden");
+  const c = await api("calendar");
+  if (!c || c.error) { err.innerHTML = `<b>${esc(L("Couldn't load the calendar", "تعذّر تحميل التقويم"))}</b>${esc(c ? c.error : "")}`; err.classList.remove("hidden"); calLoaded = false; $("#calList").innerHTML = ""; }
+  else {
+    $("#calMeta").textContent = L(`Updated ${c.updated}`, `آخر تحديث ${c.updated}`);
+    $("#calList").innerHTML = c.events.length ? c.events.map((e) => `<div class="cal-item ${e.kind}${e.days_left <= 3 && e.kind !== "debt" ? " soon" : ""}">
+        <div class="cal-date"><b>${esc(dayFmt(e.date))}</b><span class="muted tiny">${esc(whenText(e.days_left))}</span></div>
+        <div class="cal-body"><span class="cal-kind">${esc(kindLabel(e.kind))}</span><div class="cal-title">${esc(AR_UI() ? e.ar : e.en)}</div>
+        <div class="muted tiny">${esc(AR_UI() ? e.note_ar || "" : e.note_en || "")}${e.source ? ` <a href="#" data-url="${esc(e.source)}">${esc(L("Source", "المصدر"))}</a>` : ""}</div></div></div>`).join("")
+      : `<p class="muted">${esc(L("No dates ahead yet. They appear here as soon as the banks publish them.", "لا مواعيد قادمة بعد. ستظهر هنا فور إعلانها."))}</p>`;
+  }
+  loadNews();
+}
+async function loadNews() {
+  const err = $("#newsError"); err.classList.add("hidden");
+  $("#newsList").innerHTML = '<div class="skeleton h160"></div>';
+  const n = await api("news", newsTopic);
+  if (!n || n.error) { err.innerHTML = `<b>${esc(L("Couldn't load the news", "تعذّر تحميل الأخبار"))}</b>${esc(n ? n.error : "")} ${esc(L("Check the internet connection and press Refresh.", "تحقق من الاتصال بالإنترنت واضغط تحديث."))}`; err.classList.remove("hidden"); $("#newsList").innerHTML = ""; return; }
+  const ago = (iso) => { if (!iso) return ""; const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    return m < 60 ? L(`${m} min ago`, `منذ ${m} دقيقة`) : m < 1440 ? L(`${Math.round(m / 60)} h ago`, `منذ ${Math.round(m / 60)} ساعة`) : L(`${Math.round(m / 1440)} d ago`, `منذ ${Math.round(m / 1440)} يوم`); };
+  $("#newsList").innerHTML = n.items.length ? n.items.map((x) => `<a class="news-item" href="#" data-url="${esc(x.url)}" dir="auto">
+      <span class="news-title">${esc(x.title)}</span><span class="muted tiny">${esc(x.source)}${x.time ? ` · ${esc(ago(x.time))}` : ""}</span></a>`).join("")
+    : `<p class="muted">${esc(L("No headlines in the last 7 days.", "لا عناوين في آخر 7 أيام."))}</p>`;
+}
+$("#calRefresh").addEventListener("click", () => { calLoaded = false; $("#calList").innerHTML = '<div class="skeleton h160"></div>'; loadCalendar(); });
+$("#newsTopic").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-topic]"); if (!b) return;
+  $$("#newsTopic button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+  newsTopic = b.dataset.topic; loadNews();
+});
 
 /* ---------- gold & silver ---------- */
 let metalsLoaded = false;

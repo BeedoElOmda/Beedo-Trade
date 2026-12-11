@@ -1,0 +1,178 @@
+"""2.3.3: market calendar and news.
+
+Calendar: interest-rate decisions of the US Federal Reserve (FOMC) and the Central Bank of Egypt (CBE MPC), and the dates
+Egypt repays its Eurobonds. They move the EGX, the pound and gold, so a signal close to one carries more risk.
+The dates ship with the app (BUILTIN) and are refreshed from calendar/events.json in the GitHub repository, so a new
+year's dates can be added without a new app version. A newer file wins; a broken or unreachable one is ignored.
+
+News: headlines only, each linking to its publisher (Google News search feed). The app shows no article text."""
+import datetime as dt, json, re, threading, time, urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+
+CAL_URL = "https://raw.githubusercontent.com/BeedoElOmda/Beedo-Trade/main/calendar/events.json"
+FED_SRC = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+CBE_SRC = "https://www.cbe.org.eg/en/monetary-policy/monetary-policy-framework"
+BOND_SRC = "https://www.africaneurobonds.com/learn/egypt/"
+RATE_KINDS = ("fed", "cbe")
+KINDS = ("fed", "cbe", "debt")
+
+FED = {"kind": "fed", "en": "US Federal Reserve rate decision", "ar": "قرار الفيدرالي الأمريكي بشأن الفائدة",
+       "note_en": "Announced about 9 pm Cairo time, after the EGX close: the market reacts the next session. Moves the dollar and gold.",
+       "note_ar": "يُعلن نحو التاسعة مساءً بتوقيت القاهرة بعد إغلاق البورصة، فيظهر أثره في الجلسة التالية. يحرّك الدولار والذهب.",
+       "source": FED_SRC}
+CBE = {"kind": "cbe", "en": "Central Bank of Egypt rate decision", "ar": "قرار البنك المركزي المصري بشأن الفائدة",
+       "note_en": "Announced Thursday evening: the EGX reacts on Sunday. Moves deposit rates, banks and the pound.",
+       "note_ar": "يُعلن مساء الخميس، فيظهر أثره في البورصة يوم الأحد. يحرّك عوائد الودائع والبنوك والجنيه.",
+       "source": CBE_SRC}
+
+
+def _bond(date, usd_m, coupon):
+    bn = f"{usd_m / 1000:g}"
+    return {"date": date, "kind": "debt", "en": f"Egypt repays a US${bn} bn Eurobond", "ar": f"مصر تسدّد سندات دولية بقيمة {bn} مليار دولار",
+            "note_en": f"{coupon}% bond reaching maturity. Large repayments draw on dollar reserves and can weigh on the pound.",
+            "note_ar": f"سندات بفائدة {coupon}% تستحق. السداد الكبير يسحب من احتياطي الدولار وقد يضغط على الجنيه.",
+            "source": BOND_SRC}
+
+
+BUILTIN = {
+    "updated": "2026-12-11",
+    "events": [
+        {"date": "2026-12-17", **CBE},
+        # FOMC 2027 (revised schedule of 12 Nov 2026). The 26-27 Oct meeting discusses strategy only: no rate decision.
+        *({"date": d, **FED} for d in ("2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28",
+                                        "2027-09-15", "2027-11-17", "2028-01-26")),
+        # CBE 2027 dates are added to calendar/events.json when the bank publishes them.
+        _bond("2027-01-31", 2000, 7.5), _bond("2027-09-30", 1125, 5.8), _bond("2028-02-21", 1250, 6.588),
+        _bond("2029-03-01", 2000, 7.6003),
+    ],
+}
+
+_cache = {}
+_lock = threading.Lock()
+
+
+def _valid(data):
+    """A calendar file must have an ISO date "updated" and events with a known kind, an ISO date and both titles."""
+    try:
+        dt.date.fromisoformat(data["updated"])
+        for e in data["events"]:
+            dt.date.fromisoformat(e["date"])
+            if e["kind"] not in KINDS or not e.get("en") or not e.get("ar"):
+                return False
+            if e.get("source") and not str(e["source"]).startswith("https://"):
+                return False
+        return True
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def _get(url, timeout=8):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Moashir-Trade)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def load(fetch=None):
+    """The newest valid calendar: the online file when it is at least as new as the built-in one. Kept 6 hours."""
+    with _lock:
+        hit = _cache.get("cal")
+        if hit and time.time() - hit[0] < 6 * 3600:
+            return hit[1]
+    data = BUILTIN
+    try:
+        online = json.loads((fetch or _get)(CAL_URL))
+        if _valid(online) and online["updated"] >= BUILTIN["updated"]:
+            data = online
+    except Exception:  # offline, or the file is missing or broken: the built-in dates still show
+        pass
+    with _lock:
+        _cache["cal"] = (time.time(), data)
+    return data
+
+
+def upcoming(today=None, data=None, limit=14):
+    """The next events from today, soonest first, each with days_left."""
+    today = today or dt.date.today()
+    data = data or load()
+    out = []
+    for e in data["events"]:
+        d = dt.date.fromisoformat(e["date"])
+        if d >= today:
+            out.append({**e, "days_left": (d - today).days, "weekday": d.strftime("%a")})
+    out.sort(key=lambda e: e["date"])
+    return out[:limit]
+
+
+def near(today=None, data=None, before=3, after=3):
+    """Rate decisions from `after` days ago to `before` days ahead: signals around them carry more risk.
+    A CBE decision on Thursday evening first shows on the EGX on Sunday, three days later."""
+    today = today or dt.date.today()
+    data = data or load()
+    hits = []
+    for e in data["events"]:
+        if e["kind"] not in RATE_KINDS:
+            continue
+        days = (dt.date.fromisoformat(e["date"]) - today).days
+        if -after <= days <= before:
+            hits.append({"date": e["date"], "kind": e["kind"], "en": e["en"], "ar": e["ar"], "days": days,
+                         "weekday": dt.date.fromisoformat(e["date"]).strftime("%a")})
+    hits.sort(key=lambda h: h["date"])
+    return hits
+
+
+# ---------- news ----------
+QUERIES = {
+    ("egx", "en"): '"Egyptian Exchange" OR EGX30 OR "Egypt stocks" OR "Central Bank of Egypt"',
+    ("egx", "ar"): "البورصة المصرية OR EGX30 OR البنك المركزي المصري",
+    ("gold", "en"): '"gold price" Egypt OR "gold prices" OR "silver price"',
+    ("gold", "ar"): "أسعار الذهب في مصر OR سعر الذهب OR سعر الفضة",
+}
+
+
+def news_url(topic, lang):
+    q = QUERIES[(topic, lang)] + " when:7d"
+    ceid = "EG:ar" if lang == "ar" else "EG:en"
+    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar" if lang == "ar" else "en-EG", "gl": "EG", "ceid": ceid})
+
+
+def parse_feed(xml_bytes, limit=25):
+    """RSS items -> headline, publisher, link and time (ISO, UTC), newest first. Only https links are kept."""
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for it in root.iter("item"):
+        title = (it.findtext("title") or "").strip()
+        link = (it.findtext("link") or "").strip()
+        src_el = it.find("source")
+        source = (src_el.text or "").strip() if src_el is not None else ""
+        if source and title.endswith(" - " + source):  # Google adds " - Publisher" to every headline
+            title = title[: -len(" - " + source)].rstrip()
+        if not title or not link.startswith("https://"):
+            continue
+        try:
+            when = parsedate_to_datetime(it.findtext("pubDate")).astimezone(dt.timezone.utc).isoformat(timespec="minutes")
+        except (TypeError, ValueError, IndexError):
+            when = None
+        items.append({"title": re.sub(r"\s+", " ", title), "source": source, "url": link, "time": when})
+    seen, out = set(), []
+    for x in sorted(items, key=lambda x: x["time"] or "", reverse=True):
+        if x["title"] not in seen:  # the same story from two feeds once
+            seen.add(x["title"])
+            out.append(x)
+    return out[:limit]
+
+
+def news(topic="egx", lang="en", fetch=None):
+    """Latest headlines for the EGX or for gold and silver, in English or Arabic. Kept 15 minutes."""
+    topic = topic if topic in ("egx", "gold") else "egx"
+    lang = "ar" if lang == "ar" else "en"
+    key = ("news", topic, lang)
+    with _lock:
+        hit = _cache.get(key)
+        if hit and time.time() - hit[0] < 15 * 60:
+            return hit[1]
+    items = parse_feed((fetch or _get)(news_url(topic, lang)))
+    res = {"topic": topic, "lang": lang, "items": items, "source": "Google News"}
+    with _lock:
+        _cache[key] = (time.time(), res)
+    return res

@@ -23,7 +23,7 @@ else:
 
 import analyze  # noqa: E402  (shared with the Claude skill, so numbers always match)
 import dividends, fundamentals, metals, timemachine  # noqa: E402  (also shared with the skill)
-from beedo_app import engine, licence  # noqa: E402
+from beedo_app import engine, events, licence  # noqa: E402
 
 from beedo_app import __version__ as VERSION  # noqa: E402  (single source: beedo_app/__init__.py)
 MAC = sys.platform == "darwin"
@@ -139,6 +139,7 @@ class Api:
             out["verdict"] = fundamentals.verdict(out["fundamentals"].get("quality", {}).get("level"), out["signal"]["rung"])
         out["impact"] = engine.impact(rep)
         out["personal"] = self._personal(out["signal"]["rung"])
+        out["events"] = self._events_near()
         out["weekly"] = self._weekly_signal(bars, symbol) if bars else None
         with self._lock:
             self._cache[symbol.upper()] = rep
@@ -305,6 +306,29 @@ class Api:
             return metals.summary()
         except Exception as e:
             return {"error": f"Could not load gold and silver prices: {e}"}
+
+    # ---------- 2.3.3: market calendar and news ----------
+    @staticmethod
+    def _events_near():
+        """Fed and CBE rate decisions within 3 days either side of today: signals around them carry more risk."""
+        try:
+            return events.near(dt.datetime.now(CAIRO).date())
+        except Exception:
+            return []
+
+    def calendar(self):
+        try:
+            data = events.load()
+            return {"updated": data["updated"], "events": events.upcoming(dt.datetime.now(CAIRO).date(), data),
+                    "near": events.near(dt.datetime.now(CAIRO).date(), data)}
+        except Exception as e:
+            return {"error": f"Could not load the market calendar: {e}"}
+
+    def news(self, topic="egx"):
+        try:
+            return events.news(topic, self.get_settings().get("lang", "en"))
+        except Exception as e:
+            return {"error": f"Could not load the news: {e}"}
 
     def sectors(self):
         try:
