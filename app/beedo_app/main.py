@@ -371,9 +371,14 @@ class Api:
             return {"ok": False, "symbol": sym, "error": "Enter an EGX code such as COMI, TMGH or SWDY."}
         if sym in metals.METALS:
             return {"ok": True, "symbol": sym, "name": metals.METALS[sym]["label"]}
-        try:
-            rows = fundamentals.market()
-        except Exception:
+        rows = None
+        for _ in range(2):  # one retry: a single slow answer on a phone let typos such as MCRR through unchecked
+            try:
+                rows = fundamentals.market()
+                break
+            except Exception:
+                pass
+        if not rows:
             return {"ok": True, "symbol": sym, "unchecked": True}
         hit = next((r for r in rows if r.get("symbol") == sym), None)
         if hit:

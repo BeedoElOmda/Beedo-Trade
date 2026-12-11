@@ -484,3 +484,4 @@ button.today-tile { cursor: pointer; } button.today-tile:hover { border-color: v
   .sheet-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .sheet-item.active { background: color-mix(in srgb, var(--btn) 18%, transparent); } .sheet-item.active svg { color: var(--touch); }
 }
+#pTable td > button.x { margin-inline-start: 6px; padding: 2px 6px; font-size: 15px; }  /* 3.0.1: remove button beside the code */
