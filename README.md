@@ -14,6 +14,8 @@ Mo'ashir Trade is a desktop program for Windows and Mac (source in `app/`): type
 
 **Gold & Silver (1.3):** a page with international gold prices per gram for 24k, 21k and 18k, silver per gram, the official dollar rate and the gold/silver ratio, all in EGP. Type `GOLD` or `SILVER` anywhere a stock code works to run the 12-indicator checklist, chart and trade plan (in grams) on the metal, or add them to the watchlist. These are international prices; Egyptian shop prices add a local premium.
 
+**New in 2.3.3: ready for Google Play.** The Android app from Google Play has no trial and no unlock code: it works fully for everyone (Google Play doesn't allow unlocking features with codes bought outside the store). Windows and Mac keep the trial. The privacy policy now says that phones also check GitHub for a newer version.
+
 **New in 2.3.2:** a **trial version** that works until 26 January 2027, then needs an unlock code for the device (shown on the About page and the lock screen); **My trading rules** now score your willingness and your ability to take risk separately and follow the more careful of the two, and enforce the largest yearly loss you accept as a limit on the total loss at the stops; the **Dividends** list shows ex-dividend months, and the checklist no longer counts the price drop on an ex-dividend day as a sell gap; the **Weekly** chart button draws again.
 
 **New in 2.3.1: Beedo-Trade is now Mo'ashir Trade (مؤشر تريد)**, with a new icon; downloads are named `Moashir-Trade-…`. Your settings, watchlist and portfolio carry over.

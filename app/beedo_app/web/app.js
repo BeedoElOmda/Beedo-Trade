@@ -559,6 +559,11 @@ document.addEventListener("click", async (e) => {
 
 /* ---------- 2.3.2: trial version ---------- */
 function drawTrial(t) {
+  if (t.store) {  // the Google Play app has no trial: no trial card and no lock screen
+    $("#trialCard").classList.add("hidden"); $("#trialLock").classList.add("hidden");
+    document.querySelector(".shell").inert = false;
+    return;
+  }
   const b = (x) => `<b>${esc(String(x))}</b>`;
   $("#trialText").innerHTML = t.unlocked
     ? `<span>Unlocked on this device</span>${t.until ? ` <span>until</span> ${b(t.until)}` : ""} · <span>Device code:</span> ${b(t.device)}`

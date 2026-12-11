@@ -1,6 +1,6 @@
 # Mo'ashir Trade privacy policy
 
-Last updated: 24 November 2026. Applies to the Mo'ashir Trade apps for Android, Windows and Mac.
+Last updated: 11 December 2026. Applies to the Mo'ashir Trade apps for Android, Windows and Mac.
 
 ## In short
 
@@ -18,9 +18,13 @@ To show prices and analyses, the app requests public market data from these serv
 |---|---|
 | Yahoo Finance | Daily prices of EGX stocks, gold, silver and the dollar rate |
 | TradingView | The latest prices (15 minutes delayed), company figures and market health |
-| GitHub | Checking whether a newer version of Mo'ashir Trade exists (desktop apps) |
+| GitHub | Checking whether a newer version of Mo'ashir Trade exists (all apps; on Android the update button then opens Google Play) |
 
 Their own privacy policies apply to those requests. Mo'ashir Trade does not send them your watchlist, portfolio or any personal information.
+
+## Trial and device code (Windows and Mac)
+
+The Windows and Mac trial version shows a device code made on your computer from its own ID. It is shown so you can send it yourself if you ask for an unlock code; the app never sends it anywhere. The Android app from Google Play has no trial and no device code.
 
 ## Notifications (Android)
 
