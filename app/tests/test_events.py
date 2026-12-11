@@ -1,4 +1,4 @@
-"""2.3.3: market calendar and news. No network: every fetch is a fake."""
+"""3.0: market calendar and news. No network: every fetch is a fake."""
 import datetime as dt, json
 from pathlib import Path
 import pytest

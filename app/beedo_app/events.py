@@ -1,4 +1,4 @@
-"""2.3.3: market calendar and news.
+"""3.0: market calendar and news.
 
 Calendar: interest-rate decisions of the US Federal Reserve (FOMC) and the Central Bank of Egypt (CBE MPC), and the dates
 Egypt repays its Eurobonds. They move the EGX, the pound and gold, so a signal close to one carries more risk.

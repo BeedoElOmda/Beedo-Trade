@@ -316,7 +316,7 @@ const csv = [
   bullet([b('Signal method'), run(': the total result of following those signals.')]),
   bullet([b('Buy and hold'), run(': the result of buying on the first day and doing nothing.')]),
   bullet('The table lists every trade with its dates, prices and result.'),
-  P('In the example above the method made less than buy and hold, because the stock rose strongly and the method was out of it part of the time. (That picture was taken with no fee, before 2.3.3.) A back-test shows how the method behaved on one stock in one period, after the fee you enter. It does not predict future results.'),
+  P('In the example above the method made less than buy and hold, because the stock rose strongly and the method was out of it part of the time. (That picture was taken with no fee, before 3.0.) A back-test shows how the method behaved on one stock in one period, after the fee you enter. It does not predict future results.'),
   h2('8.5  Time machine'),
   ...shot('g_timemachine.png', 'The time machine for the COMI trade plan: the odds, the verdict and the same signal on past days.', 560),
   P([run('Under the back-test, click '), ui('Run time machine'), run('. It answers one question about the trade plan on this page (entry, stop and 2R target): how often would the price reach the target before the stop?')]),

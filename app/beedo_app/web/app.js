@@ -531,7 +531,7 @@ $("#wTable").addEventListener("keydown", (e) => { const tr = e.target.closest("t
   $("#symbol").focus();
 })();
 
-/* ---------- 2.3.3: calendar & news ---------- */
+/* ---------- 3.0: calendar & news ---------- */
 const AR_UI = () => settings.lang === "ar";
 const dayFmt = (iso) => new Intl.DateTimeFormat(AR_UI() ? "ar-EG" : "en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date(`${iso}T12:00:00`));
 const L = (en, ar) => (AR_UI() ? ar : en);

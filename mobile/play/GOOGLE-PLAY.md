@@ -6,7 +6,7 @@ Everything Google Play asks for, ready to copy, and the steps in order. The pict
 
 You do each of these yourself in Play Console; the sections below give the exact answers.
 
-1. Get the signed `.aab` for 2.3.3 (section 2, "Where to get the `.aab`").
+1. Get the signed `.aab` for 3.0 (section 2, "Where to get the `.aab`").
 2. Create the app (section 3).
 3. Fill in every item under **Policy › App content** and the store settings (section 4).
 4. Fill in the main store listing in English and Arabic (section 5).
@@ -40,12 +40,12 @@ On GitHub: **Mo'ashir Trade › Settings › Secrets and variables › Actions �
 
 From then on, every build makes `Moashir-Trade-<version>-play.aab`, signed with your key. That is the file you upload to Google Play.
 
-**Where to get the `.aab` (from 2.3.3):** nothing Android is attached to GitHub releases any more, so the phone app reaches people only through Google Play. The bundle is built in either of two ways:
+**Where to get the `.aab` (from 3.0):** nothing Android is attached to GitHub releases any more, so the phone app reaches people only through Google Play. The bundle is built in either of two ways:
 
-- **Publish the GitHub release v2.3.3.** This starts the build by itself.
+- **Publish the GitHub release v3.0.0.** This starts the build by itself.
 - **Or run it by hand:** on GitHub open **Actions › Build Android app › Run workflow**, leave the branch on **main** and press **Run workflow**.
 
-The build takes about 15 to 20 minutes. Then open that run (Actions › Build Android app › the newest run) and download **Moashir-Trade-play-bundle** under **Artifacts**, at the bottom of the run's summary page. It is a zip; unzip it to get `Moashir-Trade-2.3.3-play.aab`. Artifacts are deleted after 7 days; run the workflow again by hand for a fresh one. The test `.apk` is there too, as **Beedo-Trade-android**. The bundle appears only when the two upload-key secrets above are set.
+The build takes about 15 to 20 minutes. Then open that run (Actions › Build Android app › the newest run) and download **Moashir-Trade-play-bundle** under **Artifacts**, at the bottom of the run's summary page. It is a zip; unzip it to get `Moashir-Trade-3.0.0-play.aab`. Artifacts are deleted after 7 days; run the workflow again by hand for a fresh one. The test `.apk` is there too, as **Beedo-Trade-android**. The bundle appears only when the two upload-key secrets above are set.
 
 **Ads:** the build already uses Mo'ashir Trade's own AdMob IDs (`mobile/play/ADS.md`), so the bundle shows real ads. Finish the AdMob payment details and the European consent message before the production release.
 
@@ -79,7 +79,7 @@ The build takes about 15 to 20 minutes. Then open that run (Actions › Build An
 
 **Financial features declaration** (Policy › App content › Financial features)
 
-Google's list (Banking and loans, Payments and transfers, Purchase agreements, Trading and funds, Support services) has no option for "analysis only". Google's financial services policy counts "personalized advice" about investing as a financial service, and from 2.3.3 the app tailors Buy and Sell actions to each user's risk profile and keeps a portfolio list. So declaring "My app doesn't provide any financial features" risks a rejection for an inaccurate declaration.
+Google's list (Banking and loans, Payments and transfers, Purchase agreements, Trading and funds, Support services) has no option for "analysis only". Google's financial services policy counts "personalized advice" about investing as a financial service, and from 3.0 the app tailors Buy and Sell actions to each user's risk profile and keeps a portfolio list. So declaring "My app doesn't provide any financial features" risks a rejection for an inaccurate declaration.
 
 - Tick **Support services › Financial advice**. That is the closest match for buy and sell signals tailored to the user.
 - Leave everything else unticked: the app doesn't trade, hold money, take payments, lend or link to a bank or broker.
@@ -88,7 +88,7 @@ Google's list (Banking and loans, Payments and transfers, Purchase agreements, T
 
 This declaration is yours to make; the text above is a suggestion based on what the app does.
 
-**Data safety answers (from 2.3.3, with ads)**
+**Data safety answers (from 3.0, with ads)**
 
 The app itself still keeps everything on the phone. The answers below come from Google's ad library (Google Mobile Ads SDK). They follow Google's page "Google Play data disclosure" for the Google Mobile Ads SDK (developers.google.com/admob/android/play-data-disclosure), which lists the IP address (approximate location), app interactions (launches, taps, video views), diagnostics including crash logs, and device identifiers (advertising ID, app set ID), all for advertising, analytics and fraud prevention, and all encrypted in transit. Check that page again before you submit, because Google updates it.
 
@@ -187,15 +187,15 @@ Mo'ashir Trade أداة للتعلم ودعم القرار وليست نصيحة
 
 To redo the icon and banner after changing `app/packaging/icon.png`: `python mobile/play/make_store_art.py`.
 
-## Release checks (checked on the 2.3.2 bundle; 2.3.3 adds the ad banner)
+## Release checks (checked on the 2.3.2 bundle; 3.0 adds the ad banner)
 
 - Target API level **36** (Android 16), which Google requires for new apps and updates since 31 August 2026. Minimum Android 7.0 (API 24).
-- Version code from the version number: 2.3.3 → `2030300`. Each release must be higher than the last one uploaded.
+- Version code from the version number: 3.0.0 → `3000000`. Each release must be higher than the last one uploaded.
 - Native libraries aligned for 16 KB memory pages.
 - No trial or unlock code in the Android app (Google Play's payments policy doesn't allow unlocking features with codes sold outside Play).
-- Permissions: Internet, notifications, the ones WorkManager adds for the daily alert check, and the advertising ID that Google's ad library adds (from 2.3.3).
+- Permissions: Internet, notifications, the ones WorkManager adds for the daily alert check, and the advertising ID that Google's ad library adds (from 3.0).
 - Ads: one AdMob banner at the top, outside the page, with the consent message for the EEA, UK and Switzerland. Built with Mo'ashir Trade's own AdMob app and banner IDs; the debug test APK always shows Google's test ads.
-- No Android file on GitHub releases: the `.aab` is only a 7-day build artifact (from 2.3.3).
+- No Android file on GitHub releases: the `.aab` is only a 7-day build artifact (from 3.0).
 
 ## 6. Test, then publish
 
@@ -204,16 +204,16 @@ New personal developer accounts must run a **closed test with at least 12 tester
 1. **Internal testing** (Test and release › Testing › Internal testing):
    - **Testers** tab › **Create email list**, name it "Me", add your own Gmail, save, tick it.
    - **Releases** tab › **Create new release**. Accept **Play App Signing** when asked (Google keeps the final signing key; you keep the upload key).
-   - Upload `Moashir-Trade-2.3.3-play.aab`. Release name: `2.3.3`. Release notes (en-US): `First release: EGX signals tailored to your risk profile, alerts, gold and silver, and a market calendar with the latest news.`
+   - Upload `Moashir-Trade-3.0.0-play.aab`. Release name: `3.0`. Release notes (en-US): `First release: EGX signals tailored to your risk profile, alerts, gold and silver, and a market calendar with the latest news.`
    - **Next › Save and publish**. Open the **Copy link** on the Testers tab on your phone, accept, and install. Check that the app opens, the consent message shows if you're in Europe, and the banner appears (an empty strip is normal for the first hour of a new ad unit). Don't tap your own ad.
 2. **Closed testing** (Test and release › Testing › Closed testing › the "Alpha" track, or **Create track**):
    - **Countries / regions**: add Egypt (and any others you want).
    - **Testers**: **Create email list** "Closed testers" with at least **12** Gmail addresses, tick it, and set a **Feedback URL or email address** (your email).
-   - **Create new release** › **Add from library** › pick the 2.3.3 bundle › same release notes › **Save and publish**. Google reviews the first closed release, usually within a few days.
+   - **Create new release** › **Add from library** › pick the 3.0 bundle › same release notes › **Save and publish**. Google reviews the first closed release, usually within a few days.
    - Send the testers the **Join on the web** link. Each one must open it, accept, and install from Play. Keep at least 12 of them opted in for **14 days in a row**; ask them to open the app a few times and send feedback, since Google asks about it.
 3. **Production**, after the 14 days:
-   - **Dashboard › Apply for production**. Google asks how you recruited testers, what feedback you got and what you changed, and how you know the app is ready. Answer from the test (for example: friends and colleagues who invest on EGX; feedback on wording and phone layout; fixes in 2.3.3).
-   - After Google approves (usually within 7 days), open **Production › Countries / regions** and add Egypt and any others, then **Create new release › Add from library** › 2.3.3 › **Save** › **Send for review** (Publishing overview). Review usually takes from a few hours to a few days.
+   - **Dashboard › Apply for production**. Google asks how you recruited testers, what feedback you got and what you changed, and how you know the app is ready. Answer from the test (for example: friends and colleagues who invest on EGX; feedback on wording and phone layout; fixes in 3.0).
+   - After Google approves (usually within 7 days), open **Production › Countries / regions** and add Egypt and any others, then **Create new release › Add from library** › 3.0 › **Save** › **Send for review** (Publishing overview). Review usually takes from a few hours to a few days.
 
 Testers who installed an older GitHub `.apk` must **uninstall it first**: the Play version is signed with a different key, so Android won't install it over the test build.
 

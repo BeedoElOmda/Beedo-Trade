@@ -14,9 +14,9 @@ Mo'ashir Trade is a desktop program for Windows and Mac (source in `app/`): type
 
 **Gold & Silver (1.3):** a page with international gold prices per gram for 24k, 21k and 18k, silver per gram, the official dollar rate and the gold/silver ratio, all in EGP. Type `GOLD` or `SILVER` anywhere a stock code works to run the 12-indicator checklist, chart and trade plan (in grams) on the metal, or add them to the watchlist. These are international prices; Egyptian shop prices add a local premium.
 
-**New in 2.3.3: ready for Google Play.** The Android app from Google Play has no trial and no unlock code: it works fully for everyone (Google Play doesn't allow unlocking features with codes bought outside the store). Windows and Mac keep the trial. The privacy policy now says that phones also check GitHub for a newer version.
+**New in 3.0: ready for Google Play.** The Android app from Google Play has no trial and no unlock code: it works fully for everyone (Google Play doesn't allow unlocking features with codes bought outside the store). Windows and Mac keep the trial. The privacy policy now says that phones also check GitHub for a newer version.
 
-Also in 2.3.3:
+Also in 3.0:
 - **Analysis tailored to your risk profile.** Once you answer the risk profile questionnaire (Portfolio › My trading rules, now worded more like a planner's suitability questions), "What to do" says it is tailored to you as a Careful, Balanced or Bold investor and follows your rules: a Careful profile waits for Confirm Buy and acts earlier on sell signs, buys name your limits, and the trade plan keeps to your limit for one stock. It applies to you only and is not general advice.
 - **Market calendar and news.** A new Calendar page counts down to the US Fed and Central Bank of Egypt rate decisions and Egypt's Eurobond repayments, with a note on any signal within 3 days of a decision (prices can swing sharply then). It also lists the latest EGX or gold headlines from Google News, in Arabic when the app is in Arabic, each opening on the publisher's site. Dates refresh online from `calendar/events.json`, so new meetings appear without a new version.
 - **Clearer for beginners:** a short first-run guide, plainer wording for Alarm, First and Confirm, a line explaining the market-health label, a clearer price date, and tips for the two chart-pattern steps.

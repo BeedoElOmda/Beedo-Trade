@@ -316,7 +316,7 @@ button.x { color: var(--muted); border: 0; background: none; cursor: pointer; } 
 .quiz .opt { display: inline-flex; align-items: center; gap: 6px; margin: 6px 14px 0 0; cursor: pointer; }
 .profile-line { font-size: 16px; margin: 4px 0 8px; }
 @media (max-width: 720px) { .quiz .opt { display: flex; margin-right: 0; } .settings-row select, .settings-row input { min-width: 0; width: 100%; } .settings-row label { flex: 1 1 140px; } }
-/* 2.3.3: calendar & news */
+/* 3.0: calendar & news */
 .cal-list { display: flex; flex-direction: column; gap: 8px; }
 .cal-item { display: flex; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); border-left: 4px solid var(--muted); }
 .cal-item.fed { border-left-color: #60A5FA; }

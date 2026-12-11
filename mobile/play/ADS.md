@@ -1,4 +1,4 @@
-# The ad banner (Android, from 2.3.3)
+# The ad banner (Android, from 3.0)
 
 The Google Play app shows one small AdMob banner at the very top of the screen, above the app's own header. It never covers the charts, the tables or the tab bar. The Windows and Mac apps have no ads.
 

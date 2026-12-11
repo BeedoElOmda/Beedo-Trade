@@ -307,7 +307,7 @@ class Api:
         except Exception as e:
             return {"error": f"Could not load gold and silver prices: {e}"}
 
-    # ---------- 2.3.3: market calendar and news ----------
+    # ---------- 3.0: market calendar and news ----------
     @staticmethod
     def _events_near():
         """Fed and CBE rate decisions within 3 days either side of today: signals around them carry more risk."""

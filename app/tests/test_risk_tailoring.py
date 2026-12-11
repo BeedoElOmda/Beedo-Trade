@@ -1,4 +1,4 @@
-"""2.3.3: the analysis follows the risk appetite the user gave in the questionnaire."""
+"""3.0: the analysis follows the risk appetite the user gave in the questionnaire."""
 import analyze
 from beedo_app import engine
 from test_engine import bars_from, wave

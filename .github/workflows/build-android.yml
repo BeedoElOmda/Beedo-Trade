@@ -1,7 +1,7 @@
 name: Build Android app
 
 # Builds the Android app with BeeWare Briefcase: a test APK (signed with a test key) and the Google Play bundle (.aab,
-# signed with your upload key). Since 2.3.3 nothing Android goes on a GitHub release: the phone app is published only
+# signed with your upload key). Since 3.0 nothing Android goes on a GitHub release: the phone app is published only
 # through Google Play. Download the .aab from this run's Artifacts (Actions tab > the run > Artifacts) and upload it in
 # Play Console. Runs when a release is published, on pull requests that touch the app, or by hand from the Actions tab.
 on:

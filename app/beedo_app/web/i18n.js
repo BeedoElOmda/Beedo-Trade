@@ -304,7 +304,7 @@ const AR = {
     "قدرتك على تحمّل المخاطرة (متى تحتاج المال ونسبته من مدخراتك) أقل من رغبتك فيها، لذلك تتبع قواعدك الأكثر حذرًا بين الاثنين.",
   "Max total loss at stops (%)": "أقصى خسارة إجمالية عند وقف الخسارة (%)", "Loss if every stop is hit": "الخسارة إذا نُفّذت كل أوامر الوقف",
 
-  // 2.3.3: analysis tailored to the risk profile, first-run guide, market health, chart-pattern tips
+  // 3.0: analysis tailored to the risk profile, first-run guide, market health, chart-pattern tips
   "These are the general course actions.": "هذه هي الإجراءات العامة للطريقة.", "Answer the risk profile questionnaire": "أجب عن استبيان مستوى المخاطرة",
   "to tailor them to you.": "لتناسبك أنت.",
   "Based on your answers to the risk profile questionnaire and the rules they set. It applies to you only. It isn't general advice or a recommendation for anyone else.":
@@ -365,7 +365,7 @@ const GROUP = { industry: "النشاط", sector: "القطاع", market: "ال�
 const tx = (s) => tr(s) || s;
 // Sentences assembled from parts
 const AR_RULES = [
-  // 2.3.3
+  // 3.0
   [/^Tailored to you as a (Careful|Balanced|Bold) investor$/, (m) => `مخصّص لك كمستثمر ${AR[m[1]]}`],
   [/^Your rules buy from: (.+)$/, (m) => `قواعدك تشتري ابتداءً من: ${AR[m[1]] || m[1]}`],
   [/^Risk per trade: ([\d.]+)%(?: · Max in one stock: (\d+)%)?(?: · Cash kept aside: (\d+)%)?$/,
