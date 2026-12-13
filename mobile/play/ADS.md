@@ -6,8 +6,8 @@ The build already uses Mo'ashir Trade's own AdMob IDs:
 
 | | ID |
 |---|---|
-| App ID | `ca-app-pub-9892407897847325~2032359161` |
-| Top banner ad unit | `ca-app-pub-9892407897847325/5396889101` |
+| App ID | `ca-app-pub-1087487559814078~8691607606` |
+| Top banner ad unit | `ca-app-pub-1087487559814078/4752362591` |
 
 The Google Play bundle (a release build) shows real ads from this unit. The test APK is a debug build, and debug builds always ask for **Google's test ads**, so testing in the emulator or on your phone never requests live ads.
 

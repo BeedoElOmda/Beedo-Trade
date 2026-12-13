@@ -22,8 +22,8 @@ jobs:
       # Mo'ashir Trade's AdMob app and top banner (these IDs ship inside the app, so they are not secrets). The GitHub
       # variables ADMOB_APP_ID and ADMOB_BANNER_ID override them. The test APK is a debug build, and debug builds always
       # ask for Google's test ads (AdBanner.java); only the Play bundle shows real ads. See mobile/play/ADS.md.
-      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-9892407897847325~2032359161' }}
-      ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID || 'ca-app-pub-9892407897847325/5396889101' }}
+      ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID || 'ca-app-pub-1087487559814078~8691607606' }}
+      ADMOB_BANNER_ID: ${{ vars.ADMOB_BANNER_ID || 'ca-app-pub-1087487559814078/4752362591' }}
     steps:  # build only; the test job below attaches the APK once it starts cleanly
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
