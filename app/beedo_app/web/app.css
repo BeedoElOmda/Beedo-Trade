@@ -264,7 +264,6 @@ button.small { padding: 6px 10px; font-size: 12px; }
   .stats { grid-template-columns: 1fr 1fr; } .hero-top { flex-wrap: wrap; gap: 8px; }
   .search { min-width: 0; max-width: none; flex: 1 1 100%; border-radius: 999px; }
   .search button.primary { border-radius: 999px; }
-  #csvBtn, #printBtn { display: none !important; }  /* no file dialog or printing in the phone app yet */
   .kf { grid-template-columns: 1fr 1fr; }
   .chart { height: 300px; }
   .checklist li { grid-template-columns: 48px 1fr auto; } .checklist .reading { grid-column: 1 / -1; }

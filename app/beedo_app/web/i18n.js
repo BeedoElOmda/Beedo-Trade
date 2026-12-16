@@ -421,7 +421,16 @@ const AR = {
   "Sharia-compliant only": "المتوافقة مع الشريعة فقط", "Gold funds in Egypt": "صناديق الذهب في مصر",
   "The Egyptian Exchange has no listed gold-mining shares. Egyptians who want gold as an investment use gold funds instead: mutual funds that hold gold and are bought and sold through the fund manager or your bank, not on the EGX. Their price follows the gold price above, so use the Gold analysis to judge the trend. Each fund's latest unit price and its date show below.": "لا توجد في البورصة المصرية أسهم مدرجة لشركات تعدين الذهب. من يريد الذهب استثمارًا يلجأ إلى صناديق الذهب: صناديق استثمار تملك ذهبًا وتُشترى وتُباع عبر مدير الصندوق أو بنكك، لا في البورصة. سعرها يتبع سعر الذهب أعلاه، فاستخدم تحليل الذهب للحكم على الاتجاه. يظهر بالأسفل آخر سعر لوثيقة كل صندوق وتاريخه.",
   "Sharia": "شرعي",
-  "What's new in 3.0": "الجديد في الإصدار 3.0", "Home:": "الرئيسية:", "a dashboard for your level, from Rookie to Professional, with your watchlist.": "لوحة حسب مستواك، من مبتدئ إلى محترف، مع قائمة المتابعة.",
+  "What's new in 3.0": "الجديد في الإصدار 3.0", "Added in 3.0": "أُضيف في الإصدار 3.0", "What's new in 3.1": "الجديد في الإصدار 3.1",
+  "Chart patterns:": "النماذج الفنية:", "indicators 10 and 11 now find head and shoulders, double and triple tops and bottoms, and triangles for you (shown, not counted in the score).":
+    "المؤشران 10 و11 يكتشفان لك الآن الرأس والكتفين والقمم والقيعان المزدوجة والثلاثية والمثلثات (تظهر ولا تُحسب في النقاط).",
+  "On the phone:": "على الهاتف:", "Import CSV, Export to Excel and Save as PDF work, and you can pull a page down to refresh it.":
+    "استيراد CSV والتصدير إلى Excel والحفظ بصيغة PDF تعمل الآن، ويمكنك سحب الصفحة لأسفل لتحديثها.",
+  "Notifications on the computer:": "إشعارات على الكمبيوتر:", "alerts and reminders show as Windows and Mac notifications while the app is open.":
+    "تظهر التنبيهات والتذكيرات كإشعارات ويندوز وماك أثناء فتح التطبيق.",
+  "Website:": "الموقع:", "the app's website, with the button above.": "موقع التطبيق، من الزر أعلاه.",
+  "Chart patterns (indicators 10 and 11) are found on the swing points, which are marked on the chart: check there what the app found.":
+    "النماذج الفنية (المؤشران 10 و11) تُكتشف من القمم والقيعان المحددة على الرسم البياني: راجع هناك ما وجده التطبيق.", "Home:": "الرئيسية:", "a dashboard for your level, from Rookie to Professional, with your watchlist.": "لوحة حسب مستواك، من مبتدئ إلى محترف، مع قائمة المتابعة.",
   "Budget and how to invest:": "الميزانية وكيف تستثمر:", "an emergency fund first, then what you can invest and how to split it (Portfolio page).": "صندوق طوارئ أولًا، ثم ما يمكنك استثماره وكيف توزعه (صفحة المحفظة).",
   "Sharia-compliant stocks:": "الأسهم المتوافقة مع الشريعة:", "a badge on stocks in the EGX33 Shariah Index, and a filter in the Screener.": "علامة على أسهم مؤشر EGX33 الشرعي، وفلتر في فرز الأسهم.",
   "Gold funds:": "صناديق الذهب:", "the gold funds sold in Egypt with their latest prices, on the Gold & Silver page.": "صناديق الذهب المتاحة في مصر بآخر أسعارها، في صفحة الذهب والفضة.",
