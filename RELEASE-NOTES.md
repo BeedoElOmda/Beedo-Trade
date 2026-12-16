@@ -1,5 +1,21 @@
 # Mo'ashir Trade release notes
 
+## 3.1.0
+
+Text for the GitHub release v3.1.0 (Windows and Mac). The Google Play notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).
+
+**Mo'ashir Trade 3.1: chart patterns found for you, and more on the phone.**
+
+- **Chart patterns found automatically:** checklist steps 10 and 11 now look for head and shoulders, double and triple tops and bottoms, and ascending, descending and symmetrical triangles on the swing points. Each one shows its prices and dates, the neckline or triangle lines, and whether the price has broken out. They are shown, not counted in the score, so your signals and back-tests stay as before. Always check a pattern on the chart.
+- **Notifications on Windows and Mac:** price alerts, score alerts, signal changes and calendar reminders now appear as system notifications while the app is open, once a day each.
+- **Phone: Import CSV:** Import CSV on the Analyze page opens the phone's file picker.
+- **Phone: Save to Excel and Save as PDF:** the Excel buttons open the phone's "save to" screen (Downloads, Drive and so on), and Save as PDF opens Android's print screen, where Save as PDF is a choice.
+- **Phone: pull to refresh:** pull the page down from the top and let go to update the prices now, even outside EGX hours.
+- **Website:** the About page links to the app's new website, beedoelomda.github.io.
+- **Android:** a smaller, faster app (code shrinking), as Google Play asks.
+
+Not investment advice. Mo'ashir Trade never places orders.
+
 ## 3.0.0
 
 Text for the GitHub release v3.0.0 (Windows and Mac). The Google Play release notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).

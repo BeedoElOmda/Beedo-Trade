@@ -231,3 +231,9 @@ Testers who installed an older GitHub `.apk` must **uninstall it first**: the Pl
 ## 7. Each new version
 
 Publish the release on GitHub as usual. The build makes a new `-play.aab` signed with your key and with a higher version code, as an artifact of that Actions run (not on the release). Download it, then in Play Console create a new release on the same track and upload it.
+
+**3.1.0** (version code 3010000). Release notes, each under 500 characters:
+- en-US: `3.1: chart patterns (head and shoulders, double and triple tops and bottoms, triangles) found for you in steps 10 and 11. Import CSV, Save to Excel and Save as PDF now work on the phone. Pull the page down to refresh prices. A link to the new website on the About page. A smaller, faster app.`
+- ar: `3.1: النماذج الفنية (الرأس والكتفين، القمم والقيعان المزدوجة والثلاثية، والمثلثات) تُكتشف لك في الخطوتين 10 و11. استيراد CSV والحفظ إلى Excel والحفظ PDF تعمل الآن على الهاتف. اسحب الصفحة لأسفل لتحديث الأسعار. رابط الموقع الجديد في صفحة حول. تطبيق أصغر وأسرع.`
+
+3.1 turns on R8 code shrinking (Google's "DEX code optimisation" warning). The mapping file goes inside the bundle, so Play needs no separate upload.

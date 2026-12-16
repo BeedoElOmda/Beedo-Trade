@@ -12,7 +12,7 @@ author = "BeedoElOmda"
 [tool.briefcase.app.beedotrade]
 formal_name = "Mo’ashir Trade"
 description = "Egyptian Exchange (EGX) technical and fundamental analysis"
-build = 3  # Play version code 3000003: 3.0.0 with the new Individual AdMob account IDs (Play needs a new code per upload)
+build = 0  # Play version code 3010000 for 3.1.0 (Play needs a higher code per upload; raise this for a re-upload of 3.1.0)
 sources = ["src/beedotrade", "src/beedo_app"]
 requires = ["certifi"]
 icon = "icons/beedotrade"  # PNGs made from app/packaging/icon.png by make_icons.py
@@ -34,6 +34,14 @@ build_gradle_dependencies = [
 build_gradle_extra_content = """
 chaquopy.defaultConfig.staticProxy("toga_android.widgets.internal.webview")
 chaquopy.defaultConfig.extractPackages("beedo_app", "beedotrade")
+// 3.1: R8 code shrinking (Google Play's "DEX code optimisation" warning). The test APK is shrunk too, so the
+// emulator test in build-android.yml proves the shrunk app still starts. Keep rules: mobile/android/proguard-rules.pro
+android {
+    buildTypes {
+        release { minifyEnabled true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro" }
+        debug { minifyEnabled true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro" }
+    }
+}
 """
 # The app talks to its own engine at http://127.0.0.1 (plain HTTP inside the phone)
 android_manifest_application_attrs_extra_content = 'android:usesCleartextTraffic="true"'

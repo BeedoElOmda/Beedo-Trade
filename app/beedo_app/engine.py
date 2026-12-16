@@ -158,13 +158,33 @@ def evaluate(r):
         note = "Check the chart: breakaway, continuation or exhaustion depends on where it sits in the trend."
     steps.append(_step(9, "Price gaps", txt, rung, note))
 
-    # 10-11. Chart patterns are judged by eye on the swing points (marked on the chart)
-    steps.append(_step(10, "Reversal patterns", "Look for head & shoulders, double/triple tops or bottoms on the marked swing points", 0,
-                       "Judged on the chart; not scored automatically. Beginner tip: two or three swing highs at about the same "
-                       "price, with the price then falling below the low between them, warn of a top; the mirror image warns of a bottom."))
-    steps.append(_step(11, "Continuation patterns", "Look for ascending, descending or symmetrical triangles on the marked swing points", 0,
-                       "Judged on the chart; not scored automatically. Beginner tip: join the swing highs and the swing lows with two "
-                       "lines. If they narrow into a triangle, wait for a close outside it; the trend usually goes on in that direction."))
+    # 10-11. Chart patterns (3.1: found automatically on the swing points; shown, not scored, so signals stay as before)
+    pat = r.get("patterns") or {}
+    seen = "Found automatically on the swing points; check it on the chart. Not counted in the score."
+    rv = pat.get("reversal")
+    if rv:
+        top = rv["bias"] == "bearish"
+        where = ", ".join(f"{p} ({d})" for d, p in rv["points"])
+        txt = f"{rv['name']} at {where}; neckline {rv['neckline']}. " + (
+            (f"Price closed {'below' if top else 'above'} the neckline: the course's First {'Sell' if top else 'Buy'} sign; "
+             "a failed retest of the neckline confirms it") if rv["broken"] else
+            f"Not broken yet: a close {'below' if top else 'above'} {rv['neckline']} on good volume would be the signal")
+        steps.append(_step(10, "Reversal patterns", txt, 0, seen))
+    else:
+        steps.append(_step(10, "Reversal patterns", "None clear on the recent swing points", 0,
+                           "Checked automatically for head & shoulders and double or triple tops and bottoms. Beginner tip: two or "
+                           "three swing highs at about the same price, with the price then falling below the low between them, warn of a top."))
+    tri = pat.get("continuation")
+    if tri:
+        brk = {"up": f"Closed above {tri['upper']}: breakout up; a retest that holds confirms it",
+               "down": f"Closed below {tri['lower']}: breakdown; a retest that stays below confirms it"}.get(
+            tri["breakout"], f"Inside it ({tri['lower']} to {tri['upper']}): Hold, and wait for a close outside on high volume")
+        lean = {"bullish": "usually breaks up", "bearish": "usually breaks down", "trend": "usually continues the trend before it"}[tri["bias"]]
+        steps.append(_step(11, "Continuation patterns", f"{tri['name']} ({lean}). {brk}", 0, seen))
+    else:
+        steps.append(_step(11, "Continuation patterns", "No triangle on the recent swing points", 0,
+                           "Checked automatically for ascending, descending and symmetrical triangles. Beginner tip: if the swing "
+                           "highs and lows narrow into a triangle, wait for a close outside it."))
 
     # 12. MACD 12/26/9: line above its signal = momentum up; on the positive side of zero = stronger
     m = r["macd"]

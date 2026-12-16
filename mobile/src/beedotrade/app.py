@@ -13,7 +13,7 @@ STARTING = """<html><head><meta name="viewport" content="width=device-width,init
 <div>{msg}</div></body></html>"""
 
 
-def _engine(ctx):
+def _engine(app, ctx):
     """Runs the desktop app's server; any start-up error goes to the log (logcat: python.stderr)."""
     try:
         from beedo_app import main  # after APPDATA is set: main reads it when it loads
@@ -23,9 +23,105 @@ def _engine(ctx):
         except Exception:
             traceback.print_exc()
         main.OPEN_URL = lambda url: _open_url(ctx, url)
+        main.PICK_FILE = lambda: _pick_file(app, ctx)  # 3.1: Import CSV, Save to Excel and Save as PDF on the phone
+        main.SAVE_FILE = lambda name, data: _save_file(app, ctx, name, data)
+        main.PRINT = lambda: _on_ui(lambda: _print(app))
         main.serve(port=PORT)
     except Exception:
         traceback.print_exc()
+
+
+def _on_ui(fn):
+    """Runs fn on Android's main thread (only it may open screens) and waits for its result. Called from the server thread."""
+    from java import dynamic_proxy, jclass
+    done, box = threading.Event(), {}
+
+    class Run(dynamic_proxy(jclass("java.lang.Runnable"))):
+        def run(self):
+            try:
+                box["v"] = fn()
+            except Exception as e:
+                traceback.print_exc()
+                box["e"] = e
+            finally:
+                done.set()
+    jclass("android.os.Handler")(jclass("android.os.Looper").getMainLooper()).post(Run())
+    done.wait(60)
+    if "e" in box:
+        raise box["e"]
+    return box.get("v")
+
+
+def _ask(app, intent):
+    """Opens an Android screen (file picker, "save to") and waits until the user picks or cancels. Returns the chosen
+    file's address, or None. Toga's intent_result does the asking; it runs on the app's main loop."""
+    done, box = threading.Event(), {}
+
+    def start():
+        task = app.loop.create_task(app._impl.intent_result(intent))
+        task.add_done_callback(lambda t: (box.update(r=None if t.exception() else t.result()), done.set()))
+    _on_ui(start)
+    done.wait(600)  # the user may browse folders for a while
+    r = box.get("r") or {}
+    data = r.get("resultData")
+    return data.getData() if r.get("resultCode") == -1 and data is not None else None  # -1 = Activity.RESULT_OK
+
+
+def _pick_file(app, ctx):
+    """main.PICK_FILE: Android's file picker. Returns (file name, bytes) or None."""
+    from java import jarray, jbyte, jclass
+    Intent = jclass("android.content.Intent")
+    i = Intent(Intent.ACTION_OPEN_DOCUMENT)
+    i.addCategory(Intent.CATEGORY_OPENABLE)
+    i.setType("*/*")  # a CSV's type differs from phone to phone (text/csv, text/comma-separated-values, ...)
+    uri = _ask(app, i)
+    if uri is None:
+        return None
+    res, name = ctx.getContentResolver(), "import.csv"
+    c = res.query(uri, None, None, None, None)
+    if c is not None:
+        try:
+            k = c.getColumnIndex("_display_name")  # OpenableColumns.DISPLAY_NAME
+            if c.moveToFirst() and k >= 0:
+                name = c.getString(k) or name
+        finally:
+            c.close()
+    stream, buf, out = res.openInputStream(uri), jarray(jbyte)(65536), bytearray()
+    try:
+        while len(out) < 20_000_000:  # a price history is far smaller; never fill the phone's memory
+            n = stream.read(buf)
+            if n < 0:
+                break
+            out += bytes(buf)[:n]
+    finally:
+        stream.close()
+    return name, bytes(out)
+
+
+def _save_file(app, ctx, name, data):
+    """main.SAVE_FILE: Android's "save to" screen (Downloads, Drive, ...). Returns the file name, or None if cancelled."""
+    from java import jclass
+    Intent = jclass("android.content.Intent")
+    i = Intent(Intent.ACTION_CREATE_DOCUMENT)
+    i.addCategory(Intent.CATEGORY_OPENABLE)
+    i.setType("text/csv")
+    i.putExtra(Intent.EXTRA_TITLE, name)
+    uri = _ask(app, i)
+    if uri is None:
+        return None
+    out = ctx.getContentResolver().openOutputStream(uri)
+    try:
+        out.write(data)
+    finally:
+        out.close()
+    return name
+
+
+def _print(app):
+    """main.PRINT: Android's print screen for the page on show; "Save as PDF" is one of its printers."""
+    from java import jclass
+    pm = app._impl.native.getSystemService(jclass("android.content.Context").PRINT_SERVICE)
+    pm.print("Mo'ashir Trade", app.web._impl.native.createPrintDocumentAdapter("Mo'ashir Trade"), None)
 
 
 def _open_url(ctx, url):
@@ -55,7 +151,7 @@ class BeedoTrade(toga.App):
     def startup(self):
         os.environ["APPDATA"] = str(self.paths.data)  # settings.json lives in the app's private storage
         ctx = self._impl.native.getApplicationContext()
-        threading.Thread(target=_engine, args=(ctx,), daemon=True).start()
+        threading.Thread(target=_engine, args=(self, ctx), daemon=True).start()
         self.web = toga.WebView()
         try:  # the page keeps the last results in localStorage to show them offline
             self.web._impl.native.getSettings().setDomStorageEnabled(True)

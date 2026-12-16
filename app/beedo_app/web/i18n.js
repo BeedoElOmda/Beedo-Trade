@@ -338,6 +338,18 @@ const AR = {
     "تُقيَّم على الرسم البياني ولا تُحسب آليًا. نصيحة للمبتدئ: قمتان أو ثلاث عند سعر متقارب ثم هبوط السعر تحت القاع الذي بينها إنذار بقمة، والعكس إنذار بقاع.",
   "Judged on the chart; not scored automatically. Beginner tip: join the swing highs and the swing lows with two lines. If they narrow into a triangle, wait for a close outside it; the trend usually goes on in that direction.":
     "تُقيَّم على الرسم البياني ولا تُحسب آليًا. نصيحة للمبتدئ: صِل القمم بخط والقيعان بخط آخر. إذا ضاقا على شكل مثلث فانتظر إغلاقًا خارجه، وغالبًا يستمر الاتجاه في هذا الاتجاه.",
+  // 3.1: chart patterns found automatically (checklist steps 10 and 11)
+  "Found automatically on the swing points; check it on the chart. Not counted in the score.": "اكتُشف آليًا من القمم والقيعان؛ راجعه على الرسم البياني. لا يُحسب في النقاط.",
+  "None clear on the recent swing points": "لا يوجد نموذج واضح عند القمم والقيعان الأخيرة",
+  "No triangle on the recent swing points": "لا يوجد مثلث عند القمم والقيعان الأخيرة",
+  "Checked automatically for head & shoulders and double or triple tops and bottoms. Beginner tip: two or three swing highs at about the same price, with the price then falling below the low between them, warn of a top.":
+    "فُحصت آليًا نماذج الرأس والكتفين والقمم والقيعان المزدوجة والثلاثية. نصيحة للمبتدئ: قمتان أو ثلاث عند سعر متقارب ثم هبوط السعر تحت القاع الذي بينها إنذار بقمة.",
+  "Checked automatically for ascending, descending and symmetrical triangles. Beginner tip: if the swing highs and lows narrow into a triangle, wait for a close outside it.":
+    "فُحصت آليًا المثلثات الصاعدة والهابطة والمتماثلة. نصيحة للمبتدئ: إذا ضاقت القمم والقيعان على شكل مثلث فانتظر إغلاقًا خارجه.",
+  "Double top": "قمة مزدوجة", "Double bottom": "قاع مزدوج", "Triple top": "قمة ثلاثية", "Triple bottom": "قاع ثلاثي",
+  "Head and shoulders": "الرأس والكتفين", "Inverse head and shoulders": "الرأس والكتفين المقلوب",
+  "Ascending triangle": "مثلث صاعد", "Descending triangle": "مثلث هابط", "Symmetrical triangle": "مثلث متماثل",
+  "Website": "الموقع",
 
   // TradingView sectors and industries
   "Commercial Services": "الخدمات التجارية", "Communications": "الاتصالات", "Consumer Durables": "السلع المعمّرة", "Consumer Non-Durables": "السلع الاستهلاكية",
@@ -409,7 +421,16 @@ const AR = {
   "Sharia-compliant only": "المتوافقة مع الشريعة فقط", "Gold funds in Egypt": "صناديق الذهب في مصر",
   "The Egyptian Exchange has no listed gold-mining shares. Egyptians who want gold as an investment use gold funds instead: mutual funds that hold gold and are bought and sold through the fund manager or your bank, not on the EGX. Their price follows the gold price above, so use the Gold analysis to judge the trend. Each fund's latest unit price and its date show below.": "لا توجد في البورصة المصرية أسهم مدرجة لشركات تعدين الذهب. من يريد الذهب استثمارًا يلجأ إلى صناديق الذهب: صناديق استثمار تملك ذهبًا وتُشترى وتُباع عبر مدير الصندوق أو بنكك، لا في البورصة. سعرها يتبع سعر الذهب أعلاه، فاستخدم تحليل الذهب للحكم على الاتجاه. يظهر بالأسفل آخر سعر لوثيقة كل صندوق وتاريخه.",
   "Sharia": "شرعي",
-  "What's new in 3.0": "الجديد في الإصدار 3.0", "Home:": "الرئيسية:", "a dashboard for your level, from Rookie to Professional, with your watchlist.": "لوحة حسب مستواك، من مبتدئ إلى محترف، مع قائمة المتابعة.",
+  "What's new in 3.0": "الجديد في الإصدار 3.0", "Added in 3.0": "أُضيف في الإصدار 3.0", "What's new in 3.1": "الجديد في الإصدار 3.1",
+  "Chart patterns:": "النماذج الفنية:", "indicators 10 and 11 now find head and shoulders, double and triple tops and bottoms, and triangles for you (shown, not counted in the score).":
+    "المؤشران 10 و11 يكتشفان لك الآن الرأس والكتفين والقمم والقيعان المزدوجة والثلاثية والمثلثات (تظهر ولا تُحسب في النقاط).",
+  "On the phone:": "على الهاتف:", "Import CSV, Export to Excel and Save as PDF work, and you can pull a page down to refresh it.":
+    "استيراد CSV والتصدير إلى Excel والحفظ بصيغة PDF تعمل الآن، ويمكنك سحب الصفحة لأسفل لتحديثها.",
+  "Notifications on the computer:": "إشعارات على الكمبيوتر:", "alerts and reminders show as Windows and Mac notifications while the app is open.":
+    "تظهر التنبيهات والتذكيرات كإشعارات ويندوز وماك أثناء فتح التطبيق.",
+  "Website:": "الموقع:", "the app's website, with the button above.": "موقع التطبيق، من الزر أعلاه.",
+  "Chart patterns (indicators 10 and 11) are found on the swing points, which are marked on the chart: check there what the app found.":
+    "النماذج الفنية (المؤشران 10 و11) تُكتشف من القمم والقيعان المحددة على الرسم البياني: راجع هناك ما وجده التطبيق.", "Home:": "الرئيسية:", "a dashboard for your level, from Rookie to Professional, with your watchlist.": "لوحة حسب مستواك، من مبتدئ إلى محترف، مع قائمة المتابعة.",
   "Budget and how to invest:": "الميزانية وكيف تستثمر:", "an emergency fund first, then what you can invest and how to split it (Portfolio page).": "صندوق طوارئ أولًا، ثم ما يمكنك استثماره وكيف توزعه (صفحة المحفظة).",
   "Sharia-compliant stocks:": "الأسهم المتوافقة مع الشريعة:", "a badge on stocks in the EGX33 Shariah Index, and a filter in the Screener.": "علامة على أسهم مؤشر EGX33 الشرعي، وفلتر في فرز الأسهم.",
   "Gold funds:": "صناديق الذهب:", "the gold funds sold in Egypt with their latest prices, on the Gold & Silver page.": "صناديق الذهب المتاحة في مصر بآخر أسعارها، في صفحة الذهب والفضة.",
@@ -426,6 +447,15 @@ const GROUP = { industry: "النشاط", sector: "القطاع", market: "ال�
 const tx = (s) => tr(s) || s;
 // Sentences assembled from parts
 const AR_RULES = [
+  // 3.1: chart patterns (steps 10 and 11)
+  [/^(.+?) at (.+); neckline (\S+)\. (?:Price closed (below|above) the neckline: the course's First (Sell|Buy) sign; a failed retest of the neckline confirms it|Not broken yet: a close (below|above) (\S+) on good volume would be the signal)$/,
+    (m) => `${AR[m[1]] || m[1]} عند ${m[2]}؛ خط العنق ${m[3]}. ` + (m[4]
+      ? `أغلق السعر ${m[4] === "below" ? "أسفل" : "أعلى"} خط العنق: إشارة ${m[5] === "Sell" ? "بيع" : "شراء"} أولية حسب المنهج، وفشل إعادة اختبار خط العنق يؤكدها`
+      : `لم يُكسر بعد: إغلاق ${m[6] === "below" ? "أسفل" : "أعلى"} ${m[7]} بحجم تداول جيد سيكون الإشارة`)],
+  [/^(.+? triangle) \((usually breaks up|usually breaks down|usually continues the trend before it)\)\. (?:Closed above (\S+): breakout up; a retest that holds confirms it|Closed below (\S+): breakdown; a retest that stays below confirms it|Inside it \((\S+) to (\S+)\): Hold, and wait for a close outside on high volume)$/,
+    (m) => `${AR[m[1]] || m[1]} (${{ "usually breaks up": "غالبًا يخترق لأعلى", "usually breaks down": "غالبًا يكسر لأسفل", "usually continues the trend before it": "غالبًا يكمل الاتجاه السابق" }[m[2]]}). ` +
+      (m[3] ? `أغلق أعلى من ${m[3]}: اختراق لأعلى، وإعادة اختبار ناجحة تؤكده` : m[4] ? `أغلق أدنى من ${m[4]}: كسر لأسفل، وبقاء السعر أسفله عند إعادة الاختبار يؤكده`
+        : `داخله (من ${m[5]} إلى ${m[6]}): احتفظ، وانتظر إغلاقًا خارجه بحجم تداول مرتفع`)],
   // 3.0
   [/^Tailored to you as a (Careful|Balanced|Bold) investor$/, (m) => `مخصّص لك كمستثمر ${AR[m[1]]}`],
   [/^Your rules buy from: (.+)$/, (m) => `قواعدك تشتري ابتداءً من: ${AR[m[1]] || m[1]}`],

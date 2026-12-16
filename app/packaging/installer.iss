@@ -61,7 +61,8 @@ Source: "{#GuideFile}"; DestDir: "{app}\docs"; DestName: "Moashir-Trade User Gui
 Source: "{#GuideFileAr}"; DestDir: "{app}\docs"; DestName: "Moashir-Trade User Guide (Arabic) {#AppVersion}.pdf"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "EGX technical and fundamental analysis"
+; AppUserModelID: Windows shows the app's alert notifications under this shortcut's name and icon (beedo_app/notify.py)
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"; Comment: "EGX technical and fundamental analysis"; AppUserModelID: "BeedoElOmda.MoashirTrade"
 Name: "{group}\{#AppName} User Guide"; Filename: "{app}\docs\Moashir-Trade User Guide {#AppVersion}.pdf"
 Name: "{group}\{#AppName} User Guide (Arabic)"; Filename: "{app}\docs\Moashir-Trade User Guide (Arabic) {#AppVersion}.pdf"
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
