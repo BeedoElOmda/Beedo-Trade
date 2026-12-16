@@ -870,6 +870,7 @@ function askNotify() {  // the desktop app shows a system notification too where
   try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) { /* not supported */ }
 }
 function sysNotify(h) {
+  if (window.pywebview) return;  // 3.1: the Windows and Mac app sends its own system notifications (notify.py)
   try { if ("Notification" in window && Notification.permission === "granted") new Notification("Mo'ashir Trade", { body: h.text }); } catch (e) { /* not supported */ }
 }
 document.addEventListener("click", (ev) => {
@@ -1053,7 +1054,8 @@ $("#updateCheck").addEventListener("click", () => checkUpdate(true));
 $("#langBtn").addEventListener("click", async () => { await api("save_settings", { lang: settings.lang === "ar" ? "en" : "ar" }); location.reload(); });
 
 /* ---------- 1.5: save as PDF, export to Excel ---------- */
-$("#printBtn").addEventListener("click", () => window.print());
+// 3.1: the phone's web view can't print, so the app opens Android's print screen ("Save as PDF") instead
+$("#printBtn").addEventListener("click", async () => { if (window.pywebview || !(await api("print_page"))?.ok) window.print(); });
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-export]");
   if (!b) return;
@@ -1408,13 +1410,13 @@ function mktPill(t) {
   el.className = `mkt-pill ${open ? "open" : "closed"}`;
   el.innerHTML = `<i aria-hidden="true"></i>${open ? L(`EGX open · updated ${t}`, `البورصة مفتوحة · تحديث ${t}`) : L("EGX closed", "البورصة مغلقة")}`;
 }
-async function autoRefresh(force = false) {
-  if (settings.auto_update === false || autoBusy || document.hidden) return autoStamp();
-  if (!force && Date.now() - autoAt < AUTO_MS) return autoStamp();
-  const page = ($(".page.active") || {}).id || "", stocks = egxOpen();
+async function autoRefresh(force = false, pull = false) {  // pull = the user pulled the page down: update now, open or not
+  if ((!pull && settings.auto_update === false) || autoBusy || document.hidden) return autoStamp();
+  if (!force && !pull && Date.now() - autoAt < AUTO_MS) return autoStamp();
+  const page = ($(".page.active") || {}).id || "", stocks = egxOpen() || pull;
   autoBusy = true;
   try {
-    if (page === "page-metals") { if (metalsOpen()) await loadMetals(); await loadGoldFunds(false); }
+    if (page === "page-metals") { if (metalsOpen() || pull) await loadMetals(); await loadGoldFunds(false); }
     else if (stocks) {
       if (page === "page-home") await renderHome();
       else if (page === "page-portfolio") await loadPortfolio();
@@ -1429,4 +1431,25 @@ async function autoRefresh(force = false) {
   finally { autoAt = Date.now(); autoBusy = false; autoStamp(); }
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) autoRefresh(); });
+// 3.1: pull to refresh on touch screens. Pull the page down from the top and let go past the line.
+(() => {
+  const main = $("main"), pill = document.createElement("div");
+  let y0 = null, dy = 0;
+  pill.className = "pull-pill hidden"; document.body.appendChild(pill);
+  main.addEventListener("touchstart", (e) => { y0 = main.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  main.addEventListener("touchmove", (e) => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (dy < 10 || main.scrollTop > 0) return pill.classList.add("hidden");
+    pill.textContent = dy > 80 ? L("↻ Release to refresh", "↻ اترك للتحديث") : L("↓ Pull to refresh", "↓ اسحب للتحديث");
+    pill.classList.remove("hidden");
+  }, { passive: true });
+  main.addEventListener("touchend", async () => {
+    pill.classList.add("hidden");
+    if (y0 === null || dy <= 80 || main.scrollTop > 0) return (y0 = null);
+    y0 = null;
+    toast(L("Refreshing…", "جارٍ التحديث…"));
+    await autoRefresh(true, true);
+  });
+})();
 $("#autoUpdate").addEventListener("change", (e) => { save({ auto_update: e.target.checked }); settings.auto_update = e.target.checked; autoStamp(); });

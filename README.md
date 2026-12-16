@@ -70,7 +70,7 @@ Also in 3.0:
 - **Mac:** download the `.dmg` from Releases (`arm64` for Apple Silicon, `x86_64` for Intel), drag Mo'ashir Trade to Applications, and on first launch allow it under **System Settings → Privacy & Security → Open Anyway** (the app isn't notarised by Apple). Not tested on a real Mac yet: please report problems.
 - **Automatic builds:** publishing a GitHub release builds the Windows installer and both Mac `.dmg` files and attaches them (`.github/workflows/`).
 - **Build it yourself:** install [uv](https://docs.astral.sh/uv/) and Inno Setup (`winget install JRSoftware.InnoSetup`), then from `app/` run `powershell -ExecutionPolicy Bypass -File packaging\build.ps1`.
-- **How it decides:** `app/beedo_app/engine.py` turns the method rules into code and uses the same `analyze.py`, `fundamentals.py`, `metals.py` and `timemachine.py` as the Claude skill, so the numbers match. Chart patterns (steps 10 and 11) are left for you to judge on the chart, where the swing points are marked.
+- **How it decides:** `app/beedo_app/engine.py` turns the method rules into code and uses the same `analyze.py`, `fundamentals.py`, `metals.py` and `timemachine.py` as the Claude skill, so the numbers match. Since 3.1 chart patterns (steps 10 and 11) are found automatically on the swing points (`analyze.patterns`) and shown with their neckline or triangle lines; they are not counted in the score, so check them on the chart, where the swing points are marked.
 
 ## Claude skill
 

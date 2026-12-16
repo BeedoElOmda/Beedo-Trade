@@ -242,6 +242,58 @@ def engulf(p, b):
         return "Bearish Engulfing"
     return None
 
+def patterns(bars, sw, lookback=120, fresh=60):
+    """Steps 10-11 (3.1): chart patterns found on the swing points. A pattern counts only if its last point is in the
+    last `fresh` bars. Reversal: double/triple top or bottom, head & shoulders (and inverse), with the neckline and
+    whether the latest close has broken it. Continuation: ascending, descending or symmetrical triangle."""
+    n, c = len(bars), bars[-1]["c"]
+    rec = [p for p in sw if p[0] >= n - lookback]
+    H = [(i, p) for i, t, p in rec if t == "H"]
+    L = [(i, p) for i, t, p in rec if t == "L"]
+    near = lambda a, b, tol: abs(a - b) <= tol * max(a, b)
+    pts = lambda xs: [(bars[i]["d"], round(p, 2)) for i, p in xs]
+    rev = []
+    for top, ext, other in ((True, H, L), (False, L, H)):
+        found = None
+        if len(ext) >= 3 and ext[-1][0] >= n - fresh:
+            (i1, a), (_, b), (i3, e) = ext[-3:]
+            mids = [p for k, p in other if i1 < k < i3]
+            if mids:
+                neck = min(mids) if top else max(mids)
+                if near(a, b, .03) and near(b, e, .03) and near(a, e, .03):
+                    found = ("Triple top" if top else "Triple bottom", ext[-3:], neck)
+                elif top and b > max(a, e) * 1.02 and near(a, e, .05):
+                    found = ("Head and shoulders", ext[-3:], neck)
+                elif not top and b < min(a, e) * 0.98 and near(a, e, .05):
+                    found = ("Inverse head and shoulders", ext[-3:], neck)
+        if not found and len(ext) >= 2 and ext[-1][0] >= n - fresh:
+            (i1, a), (i2, b) = ext[-2:]
+            mids = [p for k, p in other if i1 < k < i2]
+            if mids and near(a, b, .03):
+                found = ("Double top" if top else "Double bottom", ext[-2:], min(mids) if top else max(mids))
+        if found:
+            name, xs, neck = found
+            peaks = [p for _, p in xs]
+            if (min(peaks) >= neck * 1.03) if top else (max(peaks) <= neck * 0.97):  # too shallow is just noise
+                rev.append({"name": name, "bias": "bearish" if top else "bullish", "points": pts(xs),
+                            "neckline": round(neck, 2), "broken": c < neck if top else c > neck, "last_i": xs[-1][0]})
+    tri = None
+    h, l = H[-3:], L[-3:]
+    if len(h) >= 2 and len(l) >= 2 and len(h) + len(l) >= 5 and min(h[0][0], l[0][0]) >= n - fresh:
+        hs, ls = [p for _, p in h], [p for _, p in l]
+        flat = lambda xs: max(xs) - min(xs) <= 0.02 * max(xs)
+        rising = lambda xs: all(y > x for x, y in zip(xs, xs[1:]))
+        falling = lambda xs: all(y < x for x, y in zip(xs, xs[1:]))
+        kind = "Ascending triangle" if flat(hs) and rising(ls) else "Descending triangle" if flat(ls) and falling(hs) else \
+               "Symmetrical triangle" if falling(hs) and rising(ls) else None
+        if kind:
+            upper, lower = (max(hs) if kind.startswith("Asc") else hs[-1]), (min(ls) if kind.startswith("Desc") else ls[-1])
+            tri = {"name": kind, "bias": {"A": "bullish", "D": "bearish", "S": "trend"}[kind[0]], "upper": round(upper, 2),
+                   "lower": round(lower, 2), "highs": pts(h), "lows": pts(l),
+                   "breakout": "up" if c > upper else "down" if c < lower else None}
+    rev.sort(key=lambda x: x.pop("last_i"))
+    return {"reversal": rev[-1] if rev else None, "continuation": tri}
+
 # ---------- report ----------
 MA = (5, 9, 18)  # fast / mid / slow moving averages of the course; --ma or the app's Settings change them
 
@@ -365,6 +417,9 @@ def analyze(bars):
     r["gaps_30d"] = gaps or "none"
     r["closes_last10"] = [(b["d"], round(b["c"], 2)) for b in bars[-10:]]
 
+    # Steps 10-11 (3.1): chart patterns on the swing points
+    r["patterns"] = patterns(bars, sw)
+
     # Step 12 (desktop app): MACD 12 / 26 / 9
     ml, ms, mh = macd(C)
     r["macd"] = {"line": round(ml[i], 3), "signal": round(ms[i], 3), "hist": round(mh[i], 3), "hist_prev": round(mh[i - 1], 3),
@@ -391,6 +446,14 @@ def selftest():
     assert any(e[1] == "UP" for e in analyze(bars)["moving_averages"]["confirm_crosses_9x18"])
     assert candle(dict(o=10, c=10.2, h=10.25, l=9), "down").startswith("Hammer")
     assert candle(dict(o=10, c=9.8, h=11, l=9.78), "up").startswith("Shooting")
+    # Patterns (3.1): a double top at 120 broken below its 100 neckline; an ascending triangle under a flat 50
+    mk = lambda cs: [dict(d=str(k), o=c, h=c, l=c, c=c, v=1) for k, c in enumerate(cs)]
+    walk = lambda pts: [a + (b - a) * t / 10 for a, b in zip(pts, pts[1:]) for t in range(10)]
+    p = patterns(mk(walk([80, 120, 100, 121, 95])), swings(mk(walk([80, 120, 100, 121, 95]))))
+    assert p["reversal"]["name"] == "Double top" and p["reversal"]["neckline"] == 100 and p["reversal"]["broken"]
+    cs = walk([40, 50, 42, 50, 45, 50.3, 47, 49])
+    t = patterns(mk(cs), swings(mk(cs)))["continuation"]
+    assert t["name"] == "Ascending triangle" and t["breakout"] is None, t
     import tempfile, os  # CSV loader: Investing.com-style export, newest first, K/M volumes, a "-"
     rows = ["Date,Price,Open,High,Low,Vol.,Change %"] + \
            [f'"{(dt.date(2026, 1, 1) + dt.timedelta(k)).strftime("%m/%d/%Y")}",{100 + k},{100 + k},{101 + k},{99 + k},{"1.2M" if k else "-"},0%'

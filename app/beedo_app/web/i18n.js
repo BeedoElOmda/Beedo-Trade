@@ -338,6 +338,18 @@ const AR = {
     "تُقيَّم على الرسم البياني ولا تُحسب آليًا. نصيحة للمبتدئ: قمتان أو ثلاث عند سعر متقارب ثم هبوط السعر تحت القاع الذي بينها إنذار بقمة، والعكس إنذار بقاع.",
   "Judged on the chart; not scored automatically. Beginner tip: join the swing highs and the swing lows with two lines. If they narrow into a triangle, wait for a close outside it; the trend usually goes on in that direction.":
     "تُقيَّم على الرسم البياني ولا تُحسب آليًا. نصيحة للمبتدئ: صِل القمم بخط والقيعان بخط آخر. إذا ضاقا على شكل مثلث فانتظر إغلاقًا خارجه، وغالبًا يستمر الاتجاه في هذا الاتجاه.",
+  // 3.1: chart patterns found automatically (checklist steps 10 and 11)
+  "Found automatically on the swing points; check it on the chart. Not counted in the score.": "اكتُشف آليًا من القمم والقيعان؛ راجعه على الرسم البياني. لا يُحسب في النقاط.",
+  "None clear on the recent swing points": "لا يوجد نموذج واضح عند القمم والقيعان الأخيرة",
+  "No triangle on the recent swing points": "لا يوجد مثلث عند القمم والقيعان الأخيرة",
+  "Checked automatically for head & shoulders and double or triple tops and bottoms. Beginner tip: two or three swing highs at about the same price, with the price then falling below the low between them, warn of a top.":
+    "فُحصت آليًا نماذج الرأس والكتفين والقمم والقيعان المزدوجة والثلاثية. نصيحة للمبتدئ: قمتان أو ثلاث عند سعر متقارب ثم هبوط السعر تحت القاع الذي بينها إنذار بقمة.",
+  "Checked automatically for ascending, descending and symmetrical triangles. Beginner tip: if the swing highs and lows narrow into a triangle, wait for a close outside it.":
+    "فُحصت آليًا المثلثات الصاعدة والهابطة والمتماثلة. نصيحة للمبتدئ: إذا ضاقت القمم والقيعان على شكل مثلث فانتظر إغلاقًا خارجه.",
+  "Double top": "قمة مزدوجة", "Double bottom": "قاع مزدوج", "Triple top": "قمة ثلاثية", "Triple bottom": "قاع ثلاثي",
+  "Head and shoulders": "الرأس والكتفين", "Inverse head and shoulders": "الرأس والكتفين المقلوب",
+  "Ascending triangle": "مثلث صاعد", "Descending triangle": "مثلث هابط", "Symmetrical triangle": "مثلث متماثل",
+  "Website": "الموقع",
 
   // TradingView sectors and industries
   "Commercial Services": "الخدمات التجارية", "Communications": "الاتصالات", "Consumer Durables": "السلع المعمّرة", "Consumer Non-Durables": "السلع الاستهلاكية",
@@ -426,6 +438,15 @@ const GROUP = { industry: "النشاط", sector: "القطاع", market: "ال�
 const tx = (s) => tr(s) || s;
 // Sentences assembled from parts
 const AR_RULES = [
+  // 3.1: chart patterns (steps 10 and 11)
+  [/^(.+?) at (.+); neckline (\S+)\. (?:Price closed (below|above) the neckline: the course's First (Sell|Buy) sign; a failed retest of the neckline confirms it|Not broken yet: a close (below|above) (\S+) on good volume would be the signal)$/,
+    (m) => `${AR[m[1]] || m[1]} عند ${m[2]}؛ خط العنق ${m[3]}. ` + (m[4]
+      ? `أغلق السعر ${m[4] === "below" ? "أسفل" : "أعلى"} خط العنق: إشارة ${m[5] === "Sell" ? "بيع" : "شراء"} أولية حسب المنهج، وفشل إعادة اختبار خط العنق يؤكدها`
+      : `لم يُكسر بعد: إغلاق ${m[6] === "below" ? "أسفل" : "أعلى"} ${m[7]} بحجم تداول جيد سيكون الإشارة`)],
+  [/^(.+? triangle) \((usually breaks up|usually breaks down|usually continues the trend before it)\)\. (?:Closed above (\S+): breakout up; a retest that holds confirms it|Closed below (\S+): breakdown; a retest that stays below confirms it|Inside it \((\S+) to (\S+)\): Hold, and wait for a close outside on high volume)$/,
+    (m) => `${AR[m[1]] || m[1]} (${{ "usually breaks up": "غالبًا يخترق لأعلى", "usually breaks down": "غالبًا يكسر لأسفل", "usually continues the trend before it": "غالبًا يكمل الاتجاه السابق" }[m[2]]}). ` +
+      (m[3] ? `أغلق أعلى من ${m[3]}: اختراق لأعلى، وإعادة اختبار ناجحة تؤكده` : m[4] ? `أغلق أدنى من ${m[4]}: كسر لأسفل، وبقاء السعر أسفله عند إعادة الاختبار يؤكده`
+        : `داخله (من ${m[5]} إلى ${m[6]}): احتفظ، وانتظر إغلاقًا خارجه بحجم تداول مرتفع`)],
   // 3.0
   [/^Tailored to you as a (Careful|Balanced|Bold) investor$/, (m) => `مخصّص لك كمستثمر ${AR[m[1]]}`],
   [/^Your rules buy from: (.+)$/, (m) => `قواعدك تشتري ابتداءً من: ${AR[m[1]] || m[1]}`],

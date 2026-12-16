@@ -485,3 +485,6 @@ button.today-tile { cursor: pointer; } button.today-tile:hover { border-color: v
   .sheet-item.active { background: color-mix(in srgb, var(--btn) 18%, transparent); } .sheet-item.active svg { color: var(--touch); }
 }
 #pTable td > button.x { margin-inline-start: 6px; padding: 2px 6px; font-size: 15px; }  /* 3.0.1: remove button beside the code */
+/* 3.1: pull to refresh on touch screens */
+.pull-pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 14px; font-size: 13px; color: var(--text); pointer-events: none; }

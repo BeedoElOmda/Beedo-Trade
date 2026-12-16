@@ -1,5 +1,5 @@
 """Beedo-Trade desktop app: a native window (Edge WebView2 on Windows, WebKit on macOS) around the course engine."""
-import csv, datetime as dt, json, os, re, sqlite3, subprocess, sys, threading, time, urllib.request, webbrowser
+import csv, datetime as dt, io, json, os, re, sqlite3, subprocess, sys, threading, time, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -40,6 +40,10 @@ DEFAULTS = {"watchlist": ["COMI", "TMGH", "SWDY", "ETEL", "EAST", "EGAL"], "cash
 REPO = "BeedoElOmda/Beedo-Trade"
 NOTIFY = None  # the phone app sets this to show each alert as a phone notification
 OPEN_URL = None  # the phone app sets this: Python's webbrowser can't open links on Android
+# 3.1, phone only (the web view has no file dialogs and can't print): the phone app sets these
+PICK_FILE = None  # () -> (file name, bytes) or None if cancelled
+SAVE_FILE = None  # (file name, bytes) -> where it was saved, or None if cancelled
+PRINT = None      # () -> opens Android's print screen, where "Save as PDF" is a choice
 ANDROID = hasattr(sys, "getandroidapilevel") or "ANDROID_ROOT" in os.environ
 PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.beedoelomda.beedotrade"
 RULE_RANGES = {"risk_pct": (0.25, 5), "max_stock_pct": (5, 50), "max_stocks": (1, 15), "cash_pct": (0, 90),
@@ -224,7 +228,17 @@ class Api:
             return {"error": str(e), "symbol": sym}
 
     def analyze_csv(self, symbol=""):
-        paths = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("CSV files (*.csv)", "All files (*.*)"))
+        if self._window:
+            paths = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("CSV files (*.csv)", "All files (*.*)"))
+        elif PICK_FILE:  # phone: Android's file picker; the file is copied into the app's own folder to read it
+            picked = PICK_FILE()
+            if picked:
+                DATA_DIR.mkdir(parents=True, exist_ok=True)
+                path = DATA_DIR / re.sub(r"[^\w.-]", "_", Path(picked[0]).name or "import.csv")
+                path.write_bytes(picked[1])
+            paths = [str(path)] if picked else None
+        else:
+            return {"error": "Not available in developer mode."}
         if not paths:
             return {"cancelled": True}
         path = paths[0]
@@ -651,6 +665,14 @@ class Api:
     # ---------- export, updates ----------
     def export_csv(self, name, rows):
         """Saves a table as a CSV file that Excel opens directly (UTF-8 with a byte-order mark)."""
+        if not self._window and SAVE_FILE:  # phone: Android's "save to" screen (Downloads, Drive, ...)
+            buf = io.StringIO()
+            csv.writer(buf).writerows(rows)
+            try:
+                where = SAVE_FILE(re.sub(r"[^\w-]", "", str(name)) + ".csv", buf.getvalue().encode("utf-8-sig"))
+            except Exception as e:
+                return {"error": f"Could not save the file: {e}"}
+            return {"ok": True, "path": where} if where else {"cancelled": True}
         if not self._window:
             return {"error": "Not available in developer mode."}
         path = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename=re.sub(r"[^\w-]", "", str(name)) + ".csv",
@@ -664,6 +686,13 @@ class Api:
         except OSError as e:
             return {"error": f"Could not save the file: {e}"}
         return {"ok": True, "path": path}
+
+    def print_page(self):
+        """Phone: Android's print screen for this page ("Save as PDF"). Elsewhere the page prints itself."""
+        if not PRINT:
+            return {"ok": False}
+        PRINT()
+        return {"ok": True}
 
     def check_update(self):
         try:
@@ -727,7 +756,7 @@ def serve(port=8765):
             fn = getattr(api, name, None) if not name.startswith("_") else None
             args = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or "[]")
             try:
-                body = fn(*args) if fn and name != "analyze_csv" else {"error": "Not available in developer mode."}
+                body = fn(*args) if fn else {"error": "Not available in developer mode."}
             except Exception as e:
                 body = {"error": str(e)}
             data = json.dumps(body, default=str).encode()
@@ -739,8 +768,11 @@ def serve(port=8765):
 
 
 def main():
+    global NOTIFY
     if "--serve" in sys.argv:
         return serve()
+    from beedo_app import notify  # 3.1: alerts as Windows / Mac system notifications
+    NOTIFY = notify.notifier(portable=bool(PORTABLE_DIR))
     api = Api()
     api._window = webview.create_window(f"Mo'ashir Trade {VERSION}", str(BASE / "web" / "index.html"), js_api=api,
                                        width=1360, height=880, min_size=(1024, 680), background_color="#0B0C0E")
