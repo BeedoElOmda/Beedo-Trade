@@ -1449,7 +1449,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) auto
     if (y0 === null || dy <= 80 || main.scrollTop > 0) return (y0 = null);
     y0 = null;
     toast(L("Refreshing…", "جارٍ التحديث…"));
-    await autoRefresh(true, true);
+    const btn = $(".page.active .pull-btn");  // the page's own Refresh (hidden on phones): Calendar, News, Portfolio, Gold
+    if (btn) btn.click(); else await autoRefresh(true, true);
   });
 })();
 $("#autoUpdate").addEventListener("change", (e) => { save({ auto_update: e.target.checked }); settings.auto_update = e.target.checked; autoStamp(); });
