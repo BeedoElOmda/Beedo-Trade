@@ -42,10 +42,28 @@ let current = null, charts = null;
 /* 3.0: stocks in the EGX33 Shariah Index get a small "Sharia" badge wherever a code is shown */
 let SHARIA = new Set(), shariaInfo = null;
 function halal(sym) {
+  return sharBadge(sym) + shortBadge(sym);
+}
+function sharBadge(sym) {
   if (!SHARIA.has(sym)) return "";
   const t = L(`In the ${shariaInfo.index} (review from ${dt(shariaInfo.effective)}). A screening result, not a fatwa.`,
     `ضمن مؤشر ${shariaInfo.index} (مراجعة ${dt(shariaInfo.effective)}). نتيجة فحص وليست فتوى.`);
   return ` <span class="halal" title="${esc(t)}">${L("Sharia", "شرعي")}</span>`;
+}
+/* 3.2: stocks that can be sold short on the EGX get a "Short" badge (hidden at the Rookie level) */
+let SHORTS = new Set(), shortInfo = null;
+const rookie = () => (settings.level || "rookie") === "rookie";
+const applyLevel = () => document.body.classList.toggle("no-short", rookie());
+function shortBadge(sym) {
+  if (!SHORTS.has(sym) || rookie()) return "";
+  return ` <span class="halal short-badge" title="${esc(L("Can be sold short on the EGX (covered short selling)", "يمكن بيعه على المكشوف في البورصة المصرية"))}">${L("Short", "مكشوف")}</span>`;
+}
+async function loadShorts() {
+  const s = await api("short_list");
+  if (!s || s.error || !Array.isArray(s.symbols)) return;
+  SHORTS = new Set(s.symbols); shortInfo = s;
+  for (const id of Object.keys(tableRows)) fillTable(id, tableRows[id]);
+  if (current) { $("#rSym").innerHTML = esc(current.symbol) + halal(current.symbol); updatePlan(); }
 }
 async function loadSharia() {
   const s = await api("sharia");
@@ -482,7 +500,8 @@ let planTimer;
 async function updatePlan() {
   if (!current) return;
   const cash = $("#cash").value, risk = $("#risk").value;
-  const p = await api("plan", current.symbol, cash, risk);
+  const [p, sp] = await Promise.all([api("plan", current.symbol, cash, risk), api("short_plan", current.symbol, cash, risk)]);
+  drawShort(sp);
   const box = $("#plan");
   const kn = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   if (p.error) { box.innerHTML = `<div class="warn">${esc(p.error)}</div>`; kn("#knStop", "–"); kn("#knTarget", "–"); return; }
@@ -498,6 +517,26 @@ async function updatePlan() {
   clearTimeout(planTimer);
   planTimer = setTimeout(() => { save({ cash: Number($("#cash").value) || 0, risk_pct: Number($("#risk").value) || 2 }); updatePlan(); }, 300);
 }));
+
+/* 3.2: "If you short": only for stocks on the short-selling list, and never at the Rookie level */
+function drawShort(p) {
+  const box = $("#aShortBox");
+  box.classList.toggle("hidden", !p || !!p.not_listed || !current);
+  if (!p || p.not_listed || !current) return;
+  if (p.error) { $("#aShort").innerHTML = `<div class="why">${esc(p.error)}</div>`; return; }
+  const sell = current.signal.rung <= -2;
+  const head = sell ? L("A sell signal: a short can be considered, with the stop set before you sell.", "إشارة بيع: يمكن التفكير في البيع على المكشوف، مع تحديد وقف الخسارة قبل البيع.")
+    : L("No sell signal: don't short now. Keep this plan ready in case the signal turns.", "لا توجد إشارة بيع: لا تبع على المكشوف الآن. احتفظ بهذه الخطة جاهزة إن تغيرت الإشارة.");
+  const rows = [[L("Sell at (last close)", "البيع عند (آخر إغلاق)"), `${fmt(p.entry)} EGP`], [L("Stop (above resistance)", "وقف الخسارة (فوق المقاومة)"), `${fmt(p.stop)} EGP`],
+    [L("Target (support)", "الهدف (الدعم)"), `${fmt(p.target)} EGP`], [L("Margin call at", "طلب تغطية الهامش عند"), `${fmt(p.margin_call)} EGP`],
+    [L("Forced buy-back at", "إعادة الشراء الإجبارية عند"), `${fmt(p.forced)} EGP`]];
+  if (p.shares != null) rows.push([L("Shares", "الأسهم"), fmt(p.shares, 0)], [L("Margin needed (50%)", "الهامش المطلوب (50%)"), `${fmt(p.margin, 0)} EGP`],
+    [L("Loss if stopped", "الخسارة عند الوقف"), `${fmt(p.loss_at_stop, 0)} EGP (${fmt(p.loss_pct_of_cash, 1)}%)`]);
+  $("#aShort").innerHTML = `<p>${head}</p><div class="plan"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>`
+    + (p.warnings || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("")
+    + `<p class="muted tiny">${L("A short loses when the price rises, and the rise has no ceiling. You pay a lending fee and any dividend paid while you are short, and the lender sets the period (at least 3 days). Short selling is generally not Sharia-compliant.",
+      "البيع على المكشوف يخسر عندما يرتفع السعر، ولا سقف للارتفاع. تدفع رسوم الاقتراض وأي توزيعات تُصرف أثناء البيع، والمُقرض يحدد المدة (3 أيام على الأقل). البيع على المكشوف غير متوافق مع الشريعة عمومًا.")}</p>`;
+}
 
 /* ---------- watchlist ---------- */
 function drawChips() {
@@ -573,7 +612,7 @@ $("#runScreener").addEventListener("click", async () => {
   body.innerHTML = `<tr><td colspan="14" class="muted center">Rating every EGX company, then checking the best ones with technical and fundamental analysis…</td></tr>`;
   $("#sSummary").textContent = "";
   try {
-    const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value, $("#fSharia").checked);
+    const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value, $("#fSharia").checked, !rookie() && $("#fShort").checked);
     if (r.error) { body.innerHTML = `<tr><td colspan="14" class="why">${esc(r.error)}</td></tr>`; return; }
     $("#sSummary").textContent = `Rated ${r.rated} companies · ${r.passed_quality} met the quality filter · checked the top ${r.checked} with technical and fundamental analysis` +
       (r.skipped_no_prices ? ` · ${r.skipped_no_prices} skipped (no price history)` : "") + ` · ${r.results.length} match. Click a column header to sort.`;
@@ -752,7 +791,8 @@ async function renderHome() {
   $("#todayStrip").innerHTML = today; $("#homePair").innerHTML = pairParts.join(""); $("#homeGrid").innerHTML = restParts.join("");
 }
 $("#levelSel").addEventListener("change", (e) => {
-  save({ level: e.target.value }); settings.level = e.target.value; renderHome();
+  save({ level: e.target.value }); settings.level = e.target.value; applyLevel(); renderHome();
+  for (const id of Object.keys(tableRows)) fillTable(id, tableRows[id]);
 });
 document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-home-go]");
@@ -843,7 +883,7 @@ document.addEventListener("click", (e) => {
   if (h.get("a")) analyse(h.get("a")).then(() => { if (h.has("weekly")) $('#tf [data-tf="w"]').click(); if (h.has("bt")) $("#btBtn").click(); if (h.has("tm")) $("#tmBtn").click(); });
   else if (h.get("p")) { go(h.get("p")); if (h.has("scan")) $("#scanBtn").click(); if (h.has("run")) $("#runScreener").click(); }
   else go("home");
-  loadSectors(); loadSharia();
+  applyLevel(); loadSectors(); loadSharia(); loadShorts();
   $("#symbol").focus();
 })();
 
@@ -1321,11 +1361,21 @@ async function loadPortfolio() {
     const del = (r) => `<button class="x" data-hold-del="${r.i}" aria-label="${esc(L(`Remove ${r.symbol}`, `حذف ${r.symbol}`))}" title="${esc(L("Remove", "حذف"))}">✕</button>`;
     body.innerHTML = p.rows.map((r) => r.error
       ? `<tr><td><b>${esc(r.symbol)}</b>${del(r)}</td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td></tr>`
-      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
+      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${r.short ? ` <span class="halal short-badge">${L("Sold short", "مباع على المكشوف")}</span>` : halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
         <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td>
         <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl >= 0 ? "pos" : "neg"}">${fmt(r.pl, 0)}</span></td>
-        <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${esc(r.action)}</td></tr>`).join("");
+        <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${r.short ? shortAction(r) : esc(r.action)}</td></tr>`).join("");
   } finally { btn.disabled = false; }
+}
+/* 3.2: what to do with an open short: margin first, then the signal */
+function shortAction(r) {
+  const s = r.short;
+  if (s.status === "forced") return `<b class="neg">${L(`At the forced buy-back price (${fmt(s.forced)}): the broker buys the shares back.`, `عند سعر إعادة الشراء الإجبارية (${fmt(s.forced)}): الوسيط يعيد شراء الأسهم.`)}</b>`;
+  if (s.status === "call") return `<b class="neg">${L(`Margin call (${fmt(s.margin_call)}): add margin within 2 working days or buy back.`, `طلب تغطية الهامش (${fmt(s.margin_call)}): أضف هامشًا خلال يومي عمل أو أعد الشراء.`)}</b>`;
+  const near = s.status === "near" ? L(` Close to the margin call (${fmt(s.margin_call)}).`, ` قريب من طلب تغطية الهامش (${fmt(s.margin_call)}).`) : "";
+  const sig = r.rung >= 1 ? L("The signal turned up: consider buying back (closing the short).", "الإشارة اتجهت للصعود: فكّر في إعادة الشراء (إغلاق المركز).")
+    : L("Hold the short; buy back at your stop or at the target.", "احتفظ بالمركز؛ أعد الشراء عند وقف الخسارة أو الهدف.");
+  return esc(sig + near) + `<div class="muted tiny">${L(`Collateral ${fmt(s.collateral_pct, 0)}% · call at ${fmt(s.margin_call)}`, `الضمان ${fmt(s.collateral_pct, 0)}% · الطلب عند ${fmt(s.margin_call)}`)}</div>`;
 }
 $("#pRefresh").addEventListener("click", loadPortfolio);
 /* 3.0: a code is checked against the EGX list before it is saved, and the same stock bought twice becomes one
@@ -1336,7 +1386,8 @@ function mergeHoldings(list) {
     const j = out.findIndex((o) => o.symbol === h.symbol);
     if (j < 0) { out.push({ ...h }); continue; }
     const o = out[j], qty = o.qty + h.qty;
-    out[j] = { symbol: o.symbol, qty, price: Math.round(((o.qty * o.price + h.qty * h.price) / qty) * 100) / 100 };
+    if ((o.side || "long") !== (h.side || "long")) continue;  // 3.2: a code is either owned or sold short
+    out[j] = { ...o, qty, price: Math.round(((o.qty * o.price + h.qty * h.price) / qty) * 100) / 100 };
   }
   return out;
 }
@@ -1355,6 +1406,7 @@ $("#pForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target, btn = form.querySelector('button[type="submit"]');
   const symbol = code($("#pSym")), qty = Number($("#pQty").value), price = Number($("#pPrice").value);
+  const side = !rookie() && $("#pSide").value === "short" ? "short" : "long";
   if (!symbol) return;
   if (!(qty > 0) || !(price > 0)) return toast("Enter the quantity and the price you paid");
   busy(btn, L("Checking…", "جارٍ التحقق…"), async () => {
@@ -1362,8 +1414,10 @@ $("#pForm").addEventListener("submit", (e) => {
     if (!c || !c.ok) return notEgx(c, symbol);  // the typed values stay in the boxes so they can be corrected
     if (c.unchecked) toast(L(`Couldn't check ${symbol} online, so it was added as typed. If it shows no prices, remove it with ✕.`,
                              `تعذّر التحقق من ${symbol} عبر الإنترنت، فتمت إضافته كما كُتب. إن لم تظهر له أسعار فاحذفه بزر ✕.`));
-    const had = (settings.portfolio || []).some((h) => h.symbol === symbol);
-    await save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price }]) });
+    if (side === "short" && !SHORTS.has(symbol)) return toast(L(`${symbol} is not on the EGX short-selling list`, `${symbol} ليس ضمن قائمة البيع على المكشوف`));
+    const had = (settings.portfolio || []).find((h) => h.symbol === symbol);
+    if (had && (had.side || "long") !== side) return toast(L(`${symbol} is already in your portfolio as ${had.side === "short" ? "a short" : "owned"}`, `${symbol} موجود في محفظتك بالفعل`));
+    await save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price, ...(side === "short" ? { side } : {}) }]) });
     if (had) toast(L(`${symbol} is already in your portfolio: the quantities were added and the average price updated`,
                      `${symbol} موجود في محفظتك بالفعل: تمت إضافة الكمية وتحديث متوسط سعر الشراء`));
     form.reset(); loadPortfolio();

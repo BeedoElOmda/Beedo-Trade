@@ -163,6 +163,7 @@
             <div id="personal" class="personal"></div>
             <div class="action" data-role="cash"><div class="action-title">Cash holder</div><div id="aCash"></div></div>
             <div class="action" data-role="shareholder"><div class="action-title">Shareholder</div><div id="aShare"></div></div>
+            <div class="action short-only hidden" data-role="short" id="aShortBox"><div class="action-title">If you short</div><div id="aShort"></div></div>
           </div>
 
           <div class="card span3">
@@ -273,6 +274,7 @@
       <form id="pForm" class="card filters">
         <label>Code<input id="pSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
         <label>Quantity<input id="pQty" type="number" min="0" step="any"></label>
+        <label class="short-only">Type<select id="pSide"><option value="long">Owned</option><option value="short">Sold short</option></select></label>
         <label>Average buy price (EGP)<input id="pPrice" type="number" min="0" step="any"></label>
         <button class="primary" type="submit">Add holding</button>
       </form>
@@ -389,6 +391,7 @@
         <label>Sector
           <select id="fSector"><option value="">All sectors</option></select></label>
         <label class="check-line"><input type="checkbox" id="fSharia"> Sharia-compliant only</label>
+        <label class="check-line short-only"><input type="checkbox" id="fShort"> Can be sold short only</label>
         <button id="runScreener" class="primary">Run screener</button>
         <button class="ghost" data-export="#sTable" data-name="Moashir-Trade-screener">Export to Excel</button>
       </div>

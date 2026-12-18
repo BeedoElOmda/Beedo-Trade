@@ -606,10 +606,18 @@ def portfolio(holdings, rows):
         line = {"i": i, "symbol": h["symbol"], "qty": h["qty"], "price": h["price"], "cost": round(cost, 2)}
         if r.get("error"):
             out.append({**line, "error": r["error"]}); continue
-        value = h["qty"] * r["close"]
-        cost_t += cost; value_t += value
         chg = r.get("chg")
-        day = round(value - value / (1 + chg / 100), 2) if chg is not None and chg > -100 else None
+        if h.get("side") == "short":  # 3.2: a short is worth its margin plus its profit (the price fell) or minus its loss
+            from beedo_app import shortsell
+            pos = shortsell.position(h["price"], h["qty"], r["close"])
+            cost = h["qty"] * h["price"] * shortsell.MARGIN
+            value = cost + pos["pl"]
+            day = round(-(h["qty"] * r["close"] - h["qty"] * r["close"] / (1 + chg / 100)), 2) if chg is not None and chg > -100 else None
+            line.update(side="short", cost=round(cost, 2), short=pos)
+        else:
+            value = h["qty"] * r["close"]
+            day = round(value - value / (1 + chg / 100), 2) if chg is not None and chg > -100 else None
+        cost_t += cost; value_t += value
         if day is not None:
             day_t += day; day_known = True
         out.append({**line, "name": r["name"], "close": r["close"], "date": r["date"], "value": round(value, 2), "chg": chg, "day_pl": day,

@@ -23,7 +23,7 @@ else:
 
 import analyze  # noqa: E402  (shared with the Claude skill, so numbers always match)
 import dividends, fundamentals, metals, timemachine  # noqa: E402  (also shared with the skill)
-from beedo_app import engine, events, funds, sharia, store  # noqa: E402
+from beedo_app import engine, events, funds, sharia, shortsell, store  # noqa: E402
 
 from beedo_app import __version__ as VERSION  # noqa: E402  (single source: beedo_app/__init__.py)
 MAC = sys.platform == "darwin"
@@ -410,7 +410,7 @@ class Api:
         except Exception as e:
             return {"error": str(e)}
 
-    def screener(self, min_quality=2, min_rung=2, sector="", sharia_only=False):
+    def screener(self, min_quality=2, min_rung=2, sector="", sharia_only=False, short_only=False):
         """Rates every EGX company, keeps those meeting the quality bar, then runs the course checklist on the best 40.
         sharia_only keeps only the stocks in the EGX33 Shariah Index."""
         try:
@@ -418,6 +418,8 @@ class Api:
         except Exception as e:
             return {"error": str(e)}
         halal = set(sharia.load()["symbols"]) if sharia_only else None
+        if short_only:  # 3.2: only the stocks that can be sold short
+            halal = set(shortsell.load()["symbols"]) & (halal if halal is not None else set(shortsell.load()["symbols"]))
         rated = [fundamentals.rate(r, rows) for r in rows if (not sector or r.get("sector") == sector)
                  and (halal is None or r.get("symbol") in halal)]
         keep = [f for f in rated if f["quality"]["level"] is not None and f["quality"]["level"] >= int(min_quality)]
@@ -437,6 +439,29 @@ class Api:
             return sharia.load()
         except Exception as e:
             return {"error": f"Could not load the Sharia-compliant list: {e}"}
+
+    def short_list(self):
+        """3.2: the stocks that can be sold short on the EGX, with the source and the rules (margin, call, forced buy-back)."""
+        try:
+            return {**shortsell.load(), "margin_pct": shortsell.MARGIN * 100, "call_pct": shortsell.CALL * 100,
+                    "forced_pct": shortsell.FORCED * 100, "min_days": shortsell.MIN_DAYS}
+        except Exception as e:
+            return {"error": f"Could not load the short-selling list: {e}"}
+
+    def short_plan(self, symbol, cash, risk_pct):
+        """3.2: the plan if you short this stock now (only for stocks on the short-selling list)."""
+        sym = (symbol or "").upper()
+        rep = self._cache.get(sym)
+        if not rep:
+            return {"error": "Analyse the stock first."}
+        if sym not in shortsell.load()["symbols"]:
+            return {"error": "This stock is not on the EGX short-selling list.", "not_listed": True}
+        try:
+            cash = float(cash) if cash not in (None, "") else None
+            risk_pct = float(risk_pct or 2)
+        except ValueError:
+            return {"error": "Cash and risk must be numbers."}
+        return shortsell.plan(rep, cash, risk_pct, self._dividend(sym))
 
     def gold_funds(self, refresh=False):
         """Egypt's gold funds with each fund's latest unit price and its date (read on the device, last good list kept).
@@ -631,11 +656,25 @@ class Api:
             if NOTIFY:
                 self._notify_new(cal)
             return {"hits": cal, "checked": len(rows), "closed": True}
-        hits = engine.alerts(rows, s["alerts"], s["signals"]) + cal
+        hits = engine.alerts(rows, s["alerts"], s["signals"]) + self._short_alerts(s["portfolio"], rows) + cal
         self.save_settings({"signals": {k: r["rung"] for k, r in rows.items()}})
         if NOTIFY:
             self._notify_new(hits)
         return {"hits": hits, "checked": len(rows)}
+
+    @staticmethod
+    def _short_alerts(holdings, rows):
+        """3.2: a short near the margin call, at it, or at the forced buy-back price."""
+        out, say = [], {"near": "is close to the margin-call price", "call": "reached the margin-call price: add margin within 2 working days",
+                        "forced": "reached the forced buy-back price"}
+        for h in holdings:
+            r = rows.get(h["symbol"])
+            if h.get("side") != "short" or not r:
+                continue
+            p = shortsell.position(h["price"], h["qty"], r["close"])
+            if p["status"] in say:
+                out.append({"symbol": h["symbol"], "kind": "short", "text": f"Short {h['symbol']} at {r['close']} {say[p['status']]} ({p['margin_call']})"})
+        return out
 
     def calendar_alerts(self, notify=True):
         """3.0: reminders the user set on the Calendar page (a rate decision tomorrow or today), as alerts."""
