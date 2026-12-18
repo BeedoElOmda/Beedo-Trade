@@ -44,6 +44,9 @@ OPEN_URL = None  # the phone app sets this: Python's webbrowser can't open links
 PICK_FILE = None  # () -> (file name, bytes) or None if cancelled
 SAVE_FILE = None  # (file name, bytes) -> where it was saved, or None if cancelled
 PRINT = None      # () -> opens Android's print screen, where "Save as PDF" is a choice
+# 3.2, phone only: Google's ad-consent form again (EEA/UK/Swiss users) and Play's in-app rating box
+PRIVACY = None    # (needed: () -> bool, show: () -> None)
+RATE = None       # () -> asks Google Play to show its "Rate this app" box
 ANDROID = hasattr(sys, "getandroidapilevel") or "ANDROID_ROOT" in os.environ
 PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.beedoelomda.beedotrade"
 RULE_RANGES = {"risk_pct": (0.25, 5), "max_stock_pct": (5, 50), "max_stocks": (1, 15), "cash_pct": (0, 90),
@@ -694,6 +697,20 @@ class Api:
         PRINT()
         return {"ok": True}
 
+    def privacy(self, show=False):
+        """Phone: whether the "Privacy choices" button must show (ad consent in the EEA, UK, Switzerland); show=True opens the form."""
+        if not PRIVACY:
+            return {"needed": False}
+        if show:
+            PRIVACY[1]()
+        return {"needed": bool(PRIVACY[0]())}
+
+    def ask_rating(self):
+        """Phone: Google Play's own rating box (Play decides if it shows). Elsewhere nothing happens."""
+        if RATE:
+            RATE()
+        return {"ok": bool(RATE)}
+
     def check_update(self):
         try:
             req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest", headers={"User-Agent": "Moashir-Trade"})
@@ -719,7 +736,9 @@ class Api:
             for p in sorted(found, key=lambda f: f.stat().st_mtime, reverse=True)[:1]:  # newest guide
                 subprocess.run(["open", str(p)]) if MAC else os.startfile(p)
                 return {"ok": True}
-        webbrowser.open("https://github.com/BeedoElOmda/Beedo-Trade#standalone-app-for-windows-and-mac-no-claude-needed")
+        # 3.2: no local copy (the phone, or a bare install): the PDF in the same language, from GitHub
+        name = "Moashir-Trade User Guide (Arabic).pdf" if arabic else "Moashir-Trade User Guide.pdf"
+        self.open_url(f"https://github.com/{REPO}/raw/main/app/packaging/guide/" + urllib.request.quote(name))
         return {"ok": True, "online": True}
 
     def fx(self):

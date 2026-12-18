@@ -99,6 +99,16 @@ function applyTheme(theme) {
   const r = await api("open_guide", AR_UI() ? "ar" : "en");
   toast(r && r.online ? "Opening the online guide…" : "Opening the user guide…");
 }));
+// 3.2, phone only: "Privacy choices" (change the ad consent) shows only where Google requires it (EEA, UK, Switzerland)
+api("privacy").then((r) => $("#privacyBtn").classList.toggle("hidden", !(r && r.needed))).catch(() => {});
+$("#privacyBtn").addEventListener("click", () => api("privacy", true));
+// 3.2, phone only: on the 5th day the app is opened, ask Google Play once for its "Rate this app" box
+(() => {
+  const today = new Date().toISOString().slice(0, 10), days = JSON.parse(localStorage.getItem("daysUsed") || "[]");
+  if (localStorage.getItem("rateAsked") || days.includes(today)) return;
+  days.push(today); localStorage.setItem("daysUsed", JSON.stringify(days.slice(-10)));
+  if (days.length >= 5) setTimeout(() => api("ask_rating").then((r) => { if (r && r.ok) localStorage.setItem("rateAsked", today); }), 20000);
+})();
 $("#themeBtn").addEventListener("click", () => { const t = { dark: "light", light: "system", system: "dark" }[themeMode]; save({ theme: t }); applyTheme(t); });
 // System: follow the computer or phone. The "change" event isn't always delivered (some web views, a switch made while
 // the app was in the background), so check again whenever the window comes back into view or gets focus.
@@ -590,7 +600,7 @@ const LEVELS = {
     en: "Professional: everything at a glance, with shortcuts to the screener, the plan and the exports.",
     ar: "محترف: كل شيء في نظرة واحدة، مع اختصارات لفرز الأسهم والخطة والتصدير." },
 };
-const homeCard = (title, body, wide = false) => `<div class="card home-card${wide ? " wide" : ""}"><div class="card-head"><h3>${title}</h3></div>${body}</div>`;
+const homeCard = (title, body, wide = false, action = "") => `<div class="card home-card${wide ? " wide" : ""}"><div class="card-head"><h3>${title}</h3>${action}</div>${body}</div>`;  // 3.2: the card's main button sits on the heading line
 const kv = (k, v, cls = "") => `<div class="kf-row"><span>${k}</span><b class="${cls}">${v}</b></div>`;
 const goBtn = (page, label, extra = "") => `<button class="ghost small" data-home-go="${page}"${extra}>${label}</button>`;
 
@@ -644,14 +654,14 @@ const homeApi = (name, ...args) => (homeCache[name] = homeCache[name] || api(nam
 async function homePortfolio() {
   const title = L("Portfolio", "المحفظة");
   if (!(settings.portfolio || []).length) return homeCard(title,
-    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("portfolio", L("Add what you own", "أضف ما تملكه"))}`);
+    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>`, false, goBtn("portfolio", L("Add what you own", "أضف ما تملكه")));
   const p = await homeApi("portfolio");
   if (!p || p.error) return homeCard(title, `<p class="why">${esc(p ? p.error : L("Couldn't load the portfolio", "تعذّر تحميل المحفظة"))}</p>`);
   const sells = p.rows.filter((r) => r.rung < 0).map((r) => r.symbol);
   return homeCard(title, `<div class="home-sum"><div><span class="k">${L("Value", "القيمة")}</span><b>${fmt(p.value, 0)} EGP</b></div>`
     + `<div><span class="k">${L("Profit / loss", "الربح / الخسارة")}</span><b>${fmt(p.pl, 0)} EGP ${signed(p.pl_pct)}</b></div></div>`
     + homeTable(p.rows.filter((r) => !r.error), { head: L("P/L", "ربح/خسارة"), cell: (r) => signed(r.pl_pct) })
-    + (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : "") + goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
+    + (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : ""), false, goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
 }
 
 async function homeMarket() {
@@ -672,7 +682,7 @@ async function homeWatchRows(list) {
 async function homeWatchlist() {
   const title = L("Watchlist", "قائمة المتابعة"), list = settings.watchlist || [];
   if (!list.length) return homeCard(title,
-    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة"))}`);
+    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>`, false, goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة")));
   const rows = await homeWatchRows(list);
   const sig = settings.signals || {}, rungOf = (s) => { const r = rows.find((x) => x.symbol === s); return r ? r.rung : sig[s]; };
   const buys = list.filter((s) => rungOf(s) >= 2), sells = list.filter((s) => rungOf(s) <= -2);
@@ -680,7 +690,7 @@ async function homeWatchlist() {
   return homeCard(title, `<div class="home-sum"><div><span class="k">${L("Stocks", "الأسهم")}</span><b>${list.length}</b></div>`
     + `<div><span class="k">${L("Buy signals", "إشارات شراء")}</span><b class="${buys.length ? "pos" : ""}">${buys.length}</b></div>`
     + `<div><span class="k">${L("Sell signals", "إشارات بيع")}</span><b class="${sells.length ? "neg" : ""}">${sells.length}</b></div></div>`
-    + homeTable(best) + goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")));
+    + homeTable(best), false, goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")));
 }
 
 /* the Today strip: four numbers at the top of Home */

@@ -26,6 +26,10 @@ def _engine(app, ctx):
         main.PICK_FILE = lambda: _pick_file(app, ctx)  # 3.1: Import CSV, Save to Excel and Save as PDF on the phone
         main.SAVE_FILE = lambda name, data: _save_file(app, ctx, name, data)
         main.PRINT = lambda: _on_ui(lambda: _print(app))
+        from java import jclass  # 3.2: ad-consent "Privacy choices" and Play's rating box (mobile/android/*.java)
+        ads, review = jclass("io.github.beedoelomda.beedotrade.AdBanner"), jclass("io.github.beedoelomda.beedotrade.Review")
+        main.PRIVACY = (lambda: ads.privacyNeeded(app._impl.native), lambda: ads.showPrivacy(app._impl.native))
+        main.RATE = lambda: review.ask(app._impl.native)
         main.serve(port=PORT)
     except Exception:
         traceback.print_exc()
