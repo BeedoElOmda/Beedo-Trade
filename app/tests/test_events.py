@@ -17,7 +17,9 @@ def fresh_cache():
 def test_builtin_is_valid_and_matches_the_online_file():
     assert events._valid(events.BUILTIN)
     online = json.loads((ROOT / "calendar" / "events.json").read_text(encoding="utf-8"))
+    history = online.pop("history", None)  # rate history rides along so installed apps get new decisions
     assert online == events.BUILTIN, "calendar/events.json must be regenerated from events.BUILTIN"
+    assert history in (None, json.loads(json.dumps(events.HISTORY))), "calendar history must match events.HISTORY"
 
 
 def test_every_event_has_both_languages_and_an_https_source():
