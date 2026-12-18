@@ -653,3 +653,14 @@ Object.assign(AR, {
   "Over about the last year of this stock: each time the signal changed, did the price move its way 20 trading days later? Past results do not predict future results.":
     "خلال العام الأخير تقريبًا لهذا السهم: في كل مرة تغيرت فيها الإشارة، هل تحرك السعر في اتجاهها بعد 20 يوم تداول؟ النتائج السابقة لا تتنبأ بالمستقبل.",
 });
+
+/* 4.0 stage 6: alerts and portfolio */
+Object.assign(AR, {
+  "Notifications": "الإشعارات", "A short summary after the close": "ملخص قصير بعد الإغلاق", "When a signal changes": "عند تغير الإشارة",
+  "My price and score alerts": "تنبيهات السعر والنقاط التي أضفتها", "Quiet hours": "ساعات الهدوء", "None": "لا يوجد",
+  "10 pm to 8 am": "من 10 مساءً إلى 8 صباحًا", "8 pm to 9 am": "من 8 مساءً إلى 9 صباحًا", "All day (pause notifications)": "طوال اليوم (إيقاف الإشعارات مؤقتًا)",
+  "Targets, stops, short-selling warnings and your calendar reminders always notify, except in quiet hours.": "الأهداف ووقف الخسارة وتحذيرات البيع على المكشوف وتذكيرات التقويم تصل دائمًا، إلا في ساعات الهدوء.",
+  "Use support and resistance": "استخدم الدعم والمقاومة", "Practice portfolio": "المحفظة التجريبية",
+  "Pretend money: try the signals without risk": "أموال افتراضية: جرّب الإشارات بلا مخاطرة",
+  "Entry": "الدخول", "Stop": "وقف الخسارة", "Target": "الهدف", "Status": "الحالة",
+});

@@ -614,6 +614,47 @@ def alerts(rows, price_alerts, last_signals):
     return out
 
 
+PRICE_KINDS = {"above", "below", "score"}
+
+
+def notify_filter(hits, prefs, hour):
+    """4.0: which alerts become phone notifications. prefs (from the welcome tour or Settings):
+    {"signals": bool, "prices": bool, "quiet": [from_hour, to_hour] or None}. No prefs (older installs) = all on.
+    Quiet hours hold every notification; the alerts still show in the app."""
+    if not prefs:
+        return hits
+    q = prefs.get("quiet")
+    if q and q[0] != q[1] and ((q[0] <= hour < q[1]) if q[0] < q[1] else (hour >= q[0] or hour < q[1])):
+        return []
+    return [h for h in hits if not (h.get("kind") == "signal" and not prefs.get("signals"))
+            and not (h.get("kind") in PRICE_KINDS and not prefs.get("prices"))]
+
+
+def plan_hits(holdings, rows, practice=False):
+    """4.0: holdings (real or practice) that carry a stop and a target: did the last close reach one of them?"""
+    out, tag = [], "Practice: " if practice else ""
+    for h in holdings:
+        r = rows.get(h.get("symbol"))
+        if not r or not h.get("stop") or not h.get("target"):
+            continue
+        if r["close"] >= h["target"]:
+            out.append({"symbol": r["symbol"], "kind": "target", "text": f"{tag}{r['symbol']} closed at {r['close']}: reached the target {h['target']}"})
+        elif r["close"] <= h["stop"]:
+            out.append({"symbol": r["symbol"], "kind": "stop", "text": f"{tag}{r['symbol']} closed at {r['close']}: reached the stop {h['stop']}"})
+    return out
+
+
+def daily_summary(symbols, rows):
+    """4.0: one line after the close for the watchlist: how many buy and sell signals, and the biggest move."""
+    rs = [rows[s] for s in symbols if s in rows]
+    if not rs:
+        return None
+    buy, sell = sum(r["rung"] > 0 for r in rs), sum(r["rung"] < 0 for r in rs)
+    big = max((r for r in rs if r.get("chg") is not None), key=lambda r: abs(r["chg"]), default=None)
+    move = f" Biggest move: {big['symbol']} {big['chg']:+.1f}%." if big else ""
+    return {"symbol": "", "kind": "summary", "text": f"Today on your watchlist: {buy} buy and {sell} sell signals, {len(rs) - buy - sell} hold.{move}"}
+
+
 def portfolio(holdings, rows):
     """holdings: [{symbol, qty, price}]; rows: {symbol: scan row}. Value and profit at the last close, plus the shareholder action."""
     out, cost_t, value_t, day_t, day_known = [], 0.0, 0.0, 0.0, False

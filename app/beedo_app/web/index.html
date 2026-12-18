@@ -279,6 +279,7 @@
           <label>Alert at or above (EGP)<input id="alAbove" type="number" min="0" step="any"></label>
           <label>Alert at or below (EGP)<input id="alBelow" type="number" min="0" step="any"></label>
           <label>Alert at score (5 or -5)<input id="alScore" type="number" min="-30" max="30" step="1"></label>
+          <button class="ghost" type="button" id="alSR">Use support and resistance</button>
           <button class="ghost" type="submit">Add alert</button>
         </form>
         <div id="alertList" class="chips editable"></div>
@@ -307,6 +308,15 @@
           <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Buy price</th><th class="num">Close</th><th class="num">Cost</th><th class="num">Value</th><th class="num">Profit / loss</th><th class="num">%</th><th>Signal</th><th>What to do</th></tr></thead>
           <tbody><tr><td colspan="10" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr></tbody>
         </table>
+      </div>
+      <div class="card" id="paperCard" style="margin-top:16px">
+        <div class="card-head"><h3>Practice portfolio</h3><span class="muted tiny">Pretend money: try the signals without risk</span></div>
+        <div class="stats" id="paperTotals"></div>
+        <div class="table-wrap"><table class="table" id="paperTable">
+          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Close</th><th class="num">Stop</th><th class="num">Target</th><th class="num">%</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <p class="muted tiny" id="paperDone"></p>
       </div>
       <div class="card" id="journalCard" style="margin-top:16px">
         <div class="card-head"><h3>Trade journal</h3><button class="ghost small" data-export="#jTable" data-name="Moashir-Trade-journal">Export to Excel</button></div>
@@ -529,6 +539,14 @@
               <label>Up and down colours<select id="colSel"><option value="std">Green and red</option><option value="cb">Blue and orange (easier to tell apart)</option></select></label>
               <label>Digits<select id="digSel"><option value="en">Western (123)</option><option value="ar">Arabic (١٢٣)</option></select></label>
             </div>
+            <h3 style="margin-top:16px">Notifications</h3>
+            <div class="filters settings-row" id="notifyRow">
+              <label class="check"><input type="checkbox" id="nSummary"> A short summary after the close</label>
+              <label class="check"><input type="checkbox" id="nSignals"> When a signal changes</label>
+              <label class="check"><input type="checkbox" id="nPrices"> My price and score alerts</label>
+              <label>Quiet hours<select id="nQuiet"><option value="">None</option><option value="22-8">10 pm to 8 am</option><option value="20-9">8 pm to 9 am</option><option value="0-24">All day (pause notifications)</option></select></label>
+            </div>
+            <p class="muted tiny">Targets, stops, short-selling warnings and your calendar reminders always notify, except in quiet hours.</p>
             <div class="links"><button class="ghost small" id="tourAgain">Show the welcome tour again</button><button class="ghost small" id="wizAgain">Answer the risk questions again</button></div>
           </div>
           <div class="card span3">

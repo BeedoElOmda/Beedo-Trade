@@ -90,8 +90,9 @@ function go(page) {
   if (page === "metals" && !metalsLoaded) { loadMetals(); loadGoldFunds(); }
   if (page === "calendar" && !calLoaded) loadCalendar();
   if (page === "news") loadNews();
-  if (page === "portfolio") { loadPortfolio(); fillBudget(); loadJournal(); }
+  if (page === "portfolio") { loadPortfolio(); fillBudget(); loadJournal(); loadPaper(); }
   if (page === "home") renderHome();
+  if ($("#setCard") && $("#setCard").closest(".page.active")) drawNotify();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
 $$(".nav-item[data-page], .sheet-item").forEach((b) => b.addEventListener("click", () => {
@@ -124,13 +125,11 @@ function applyTheme(theme) {
 // 3.2, phone only: "Privacy choices" (change the ad consent) shows only where Google requires it (EEA, UK, Switzerland)
 api("privacy").then((r) => $("#privacyBtn").classList.toggle("hidden", !(r && r.needed))).catch(() => {});
 $("#privacyBtn").addEventListener("click", () => api("privacy", true));
-// 3.2, phone only: on the 5th day the app is opened, ask Google Play once for its "Rate this app" box
-(() => {
-  const today = new Date().toISOString().slice(0, 10), days = JSON.parse(localStorage.getItem("daysUsed") || "[]");
-  if (localStorage.getItem("rateAsked") || days.includes(today)) return;
-  days.push(today); localStorage.setItem("daysUsed", JSON.stringify(days.slice(-10)));
-  if (days.length >= 5) setTimeout(() => api("ask_rating").then((r) => { if (r && r.ok) localStorage.setItem("rateAsked", today); }), 20000);
-})();
+// 4.0, phone only: ask Google Play once for its "Rate this app" box at a happy moment: a target was reached
+const rateAtTarget = (hits) => {
+  if (localStorage.getItem("rateAsked") || !hits.some((h) => h.kind === "target")) return;
+  setTimeout(() => api("ask_rating").then((r) => { if (r && r.ok) localStorage.setItem("rateAsked", new Date().toISOString().slice(0, 10)); }), 3000);
+};
 $("#themeBtn").addEventListener("click", () => { const t = { dark: "light", light: "system", system: "dark" }[themeMode]; save({ theme: t }); applyTheme(t); $("#themeSel").value = t; });
 /* 4.0: the Settings card (About, or More → Settings on the phone): theme, language, text size, up/down colours, digits */
 function applyLook() {
@@ -1424,6 +1423,7 @@ async function checkAlerts(manual) {
     $("#alertHits").innerHTML = hits.map((h) => `<div class="notice alert click" data-go="${esc(h.symbol)}">${esc(h.text)}</div>`).join("");
     $("#alertDot").classList.toggle("hidden", !hits.length || $("#page-watchlist").classList.contains("active"));
     hits.filter((h) => h.kind === "calendar").forEach(sysNotify);
+    rateAtTarget(hits);
     if (hits.length) toast(hits.length === 1 ? hits[0].text : `${hits.length} alerts: open the Watchlist page`);
     else if (manual) toast("No alerts right now");
   } finally { btn.disabled = false; }
@@ -1435,7 +1435,8 @@ $("#alertForm").addEventListener("submit", (e) => {
     score = Math.max(-30, Math.min(30, Math.round(Number($("#alScore").value)))) || null;
   if (!symbol) return;
   if (!above && !below && !score) return toast("Enter a price or a score to be alerted at");
-  save({ alerts: [...(settings.alerts || []), { symbol, above, below, score }] });
+  const prefs = settings.alert_prefs;  // 4.0: an alert you add is one you want to hear about
+  save({ alerts: [...(settings.alerts || []), { symbol, above, below, score }], ...(prefs && !prefs.prices ? { alert_prefs: { ...prefs, prices: true } } : {}) });
   e.target.reset(); drawAlerts();
 });
 document.addEventListener("click", (e) => {
@@ -1465,12 +1466,13 @@ async function loadPortfolio() {
     if (!p || p.error) { body.innerHTML = `<tr><td colspan="10" class="why">${esc(p ? p.error : "Couldn't load the portfolio")}</td></tr>`; return; }
     const stat = (k, v, s = "") => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     $("#pTotals").innerHTML = stat("Cost", `${fmt(p.cost, 0)} EGP`) + stat("Value", `${fmt(p.value, 0)} EGP`, "at the last close") +
-      stat("Profit / loss", `<span class="${p.pl >= 0 ? "pos" : "neg"}">${fmt(p.pl, 0)} EGP</span>`) + stat("Return", signed(p.pl_pct));
+      stat("Profit / loss", `<span class="${p.pl >= 0 ? "pos" : "neg"}">${fmt(p.pl, 0)} EGP</span>`) + stat("Return", signed(p.pl_pct)) +
+      (p.div_year ? stat(L("Dividends a year", "التوزيعات في السنة"), `${fmt(p.div_year, 0)} EGP`, L("estimate from the current yield", "تقدير من العائد الحالي")) : "");
     // 3.0.1: the remove button sits beside the code, so it stays on screen on a phone (testers couldn't reach the last column)
     const del = (r) => `<button class="x" data-hold-del="${r.i}" aria-label="${esc(L(`Remove ${r.symbol}`, `حذف ${r.symbol}`))}" title="${esc(L("Remove", "حذف"))}">✕</button>`;
     body.innerHTML = p.rows.map((r) => r.error
       ? `<tr><td><b>${esc(r.symbol)}</b>${del(r)}</td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td></tr>`
-      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${r.short ? ` <span class="halal short-badge">${L("Sold short", "مباع على المكشوف")}</span>` : halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
+      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${r.short ? ` <span class="halal short-badge">${L("Sold short", "مباع على المكشوف")}</span>` : halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis">${esc(r.name)}</div>${r.div_year ? `<div class="muted tiny">${L(`Dividends ≈ ${fmt(r.div_year, 0)} EGP a year`, `توزيعات ≈ ${fmt(r.div_year, 0)} ج.م في السنة`)}</div>` : ""}</td>
         <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td>
         <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl >= 0 ? "pos" : "neg"}">${fmt(r.pl, 0)}</span></td>
         <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${r.short ? shortAction(r) : esc(r.action)}</td></tr>`).join("");
@@ -2072,3 +2074,63 @@ $("#trBtn").addEventListener("click", async () => {
     `<div class="table-wrap"><table class="table"><thead><tr><th>${L("Signal", "الإشارة")}</th><th class="num">${L("Times", "مرات")}</th><th class="num">${L("Went its way", "اتجهت كما توقعت")}</th><th class="num">${L(`Average move after ${r.days} days`, `متوسط الحركة بعد ${r.days} يومًا`)}</th></tr></thead><tbody>` +
     r.rows.map((x) => `<tr><td>${badge(x.rung)}</td><td class="num">${x.times}</td><td class="num">${x.right_pct}%</td><td class="num">${signed(x.avg_pct)}</td></tr>`).join("") + `</tbody></table></div>`;
 });
+
+/* ================= 4.0 stage 6: alerts and portfolio ================= */
+/* notifications: which kinds, and quiet hours (saved as settings.alert_prefs; the welcome tour sets the first choice) */
+function drawNotify() {
+  const p = settings.alert_prefs || { summary: false, signals: true, prices: true };
+  $("#nSummary").checked = !!p.summary; $("#nSignals").checked = !!p.signals; $("#nPrices").checked = !!p.prices;
+  $("#nQuiet").value = p.quiet ? p.quiet.join("-") : "";
+}
+$("#notifyRow").addEventListener("change", () => {
+  const q = $("#nQuiet").value;
+  save({ alert_prefs: { summary: $("#nSummary").checked, signals: $("#nSignals").checked, prices: $("#nPrices").checked, quiet: q ? q.split("-").map(Number) : null } });
+  toast(L("Saved", "تم الحفظ"));
+});
+
+/* support and resistance alert: fill the alert prices from the stock's nearest levels */
+$("#alSR").addEventListener("click", async () => {
+  const sym = findCode($("#alSym").value); if (!sym) return toast(L("Enter a stock first", "أدخل السهم أولًا"));
+  $("#alSym").value = sym;
+  const d = current && current.symbol === sym ? current : await api("analyze", sym);
+  if (!d || d.error) return toast(d ? d.error : "Couldn't load");
+  const lv = d.levels.recent_90d, s = lv.supports_nearest_first[0], r = lv.resistances_nearest_first[0];
+  if (!s && !r) return toast(L("No clear support or resistance right now", "لا يوجد دعم أو مقاومة واضحة الآن"));
+  $("#alBelow").value = s ? Math.round(s * 1.01 * 100) / 100 : ""; $("#alAbove").value = r || "";
+  toast(L("Alert near support (1% above it) and on a break of resistance. Press Add alert.", "تنبيه قرب الدعم (أعلى منه بـ1%) وعند اختراق المقاومة. اضغط إضافة تنبيه."));
+});
+
+/* the practice portfolio: trades added from "Plan this trade", with their stop and target */
+async function loadPaper() {
+  const list = settings.paper || [], body = $("#paperTable tbody");
+  const done = settings.paper_done || [], won = done.filter((x) => x.pct > 0).length;
+  $("#paperDone").textContent = done.length ? L(`Closed practice trades: ${done.length}, ${won} with a profit.`, `صفقات تجريبية مغلقة: ${done.length}، منها ${won} رابحة.`) : "";
+  if (!list.length) {
+    $("#paperTotals").innerHTML = "";
+    body.innerHTML = `<tr><td colspan="8" class="muted center">${L("Analyse a stock and press \"Add to practice portfolio\" under the trade plan.", "حلّل سهمًا واضغط \"أضف إلى المحفظة التجريبية\" تحت خطة الصفقة.")}</td></tr>`;
+    return;
+  }
+  body.innerHTML = `<tr><td colspan="8" class="muted center">${L("Loading prices…", "جارٍ تحميل الأسعار…")}</td></tr>`;
+  const p = await api("portfolio", true);
+  if (!p || p.error) { body.innerHTML = `<tr><td colspan="8" class="why">${esc(p ? p.error : "Couldn't load")}</td></tr>`; return; }
+  const stat = (k, v) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  $("#paperTotals").innerHTML = stat(L("Pretend money in", "المبلغ التجريبي"), `${fmt(p.cost, 0)} EGP`) + stat(L("Profit / loss", "الربح / الخسارة"), `<span class="${p.pl >= 0 ? "pos" : "neg"}">${fmt(p.pl, 0)} EGP</span>`) + stat(L("Return", "العائد"), signed(p.pl_pct));
+  const hits = [];
+  body.innerHTML = p.rows.map((r) => {
+    const st = r.error ? `<span class="why">${esc(r.error)}</span>` : r.target && r.close >= r.target ? (hits.push({ kind: "target" }), `<b class="pos">${L("Target reached", "تحقق الهدف")}</b>`)
+      : r.stop && r.close <= r.stop ? `<b class="neg">${L("Stop reached", "وصل لوقف الخسارة")}</b>` : L("Open", "مفتوحة");
+    return `<tr><td><b>${esc(r.symbol)}</b><button class="x" data-paper-close="${r.i}" aria-label="${esc(L(`Close ${r.symbol}`, `إغلاق ${r.symbol}`))}" title="${esc(L("Close the trade", "إغلاق الصفقة"))}">✕</button><div class="muted tiny">${esc(r.date || "")}</div></td>
+      <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${r.close == null ? "–" : fmt(r.close)}</td><td class="num">${fmt(r.stop)}</td><td class="num">${fmt(r.target)}</td>
+      <td class="num">${r.pl_pct == null ? "–" : signed(r.pl_pct)}</td><td>${st}</td></tr>`;
+  }).join("");
+  rateAtTarget(hits);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-paper-close]"); if (!b) return;
+  e.stopPropagation();
+  const i = Number(b.dataset.paperClose), t = (settings.paper || [])[i]; if (!t) return;
+  const row = $$("#paperTable tbody tr")[i], pctTxt = row ? row.children[6].textContent : "";
+  const pct = parseFloat(pctTxt.replace(/[^\d.+-]/g, "")) || 0;
+  await save({ paper: settings.paper.filter((_, k) => k !== i), paper_done: [...(settings.paper_done || []), { symbol: t.symbol, pct }].slice(-200) });
+  toast(L(`Practice trade closed: ${t.symbol} ${pctTxt}`, `أُغلقت الصفقة التجريبية: ${t.symbol} ${pctTxt}`)); loadPaper();
+}, true);

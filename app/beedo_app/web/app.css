@@ -616,3 +616,7 @@ body.chart-full .chart-card .rsi-head, body.chart-full .chart-card #rsiChart, bo
 .card.fold.folded > :first-child h3::after { content: " ▾"; }
 .card.fold.folded > :not(:first-child) { display: none; }
 .card.fold.folded > .card-head .muted, .card.fold.folded > .card-head button { display: none; }
+
+/* 4.0 stage 6 */
+.filters label.check { flex-direction: row; align-items: center; gap: 8px; flex: 1 1 100%; font-size: 14px; color: var(--text); font-weight: 400; min-height: 40px; }
+.settings-row label.check input { width: 20px; height: 20px; min-width: 0; margin: 0; flex: none; }

@@ -671,14 +671,21 @@ class Api:
         """Price alerts reached, and signals that changed since the last check, for the watchlist, alerts and portfolio.
         daily = the phone's check after the close: on an EGX holiday (no stock traded today) it sends nothing."""
         s = self.get_settings()
+        paper = s.get("paper") or []
         rows = {k: r for k, r in self._rows(self._watched(s) + [a["symbol"] for a in s["alerts"]] +
-                                            [h["symbol"] for h in s["portfolio"]]).items() if not r.get("error")}
+                                            [h["symbol"] for h in s["portfolio"] + paper]).items() if not r.get("error")}
         cal = self.calendar_alerts(notify=False)
         if daily and not engine.traded_today(rows, dt.datetime.now(CAIRO).date().isoformat()):
             if NOTIFY:
                 self._notify_new(cal)
             return {"hits": cal, "checked": len(rows), "closed": True}
-        hits = engine.alerts(rows, s["alerts"], s["signals"]) + self._short_alerts(s["portfolio"], rows) + cal
+        hits = (engine.alerts(rows, s["alerts"], s["signals"]) + self._short_alerts(s["portfolio"], rows) + cal
+                + engine.plan_hits(s["portfolio"], rows) + engine.plan_hits(paper, rows, practice=True))
+        prefs = s.get("alert_prefs")
+        if daily and prefs and prefs.get("summary"):  # 4.0: one summary notification after the close
+            summ = engine.daily_summary(s["watchlist"], rows)
+            if summ:
+                hits.append(summ)
         if WIDGET:  # 3.2: the phone's Home screen widget shows the watchlist signals of this check
             try:
                 WIDGET(engine.widget_lines(s["watchlist"], rows))
@@ -686,7 +693,7 @@ class Api:
                 traceback.print_exc()
         self.save_settings({"signals": {k: r["rung"] for k, r in rows.items()}})
         if NOTIFY:
-            self._notify_new(hits)
+            self._notify_new(engine.notify_filter(hits, prefs, dt.datetime.now(CAIRO).hour))
         return {"hits": hits, "checked": len(rows)}
 
     @staticmethod
@@ -792,9 +799,23 @@ class Api:
         except (OSError, UnicodeDecodeError) as e:
             return {"error": f"Could not read the file: {e}"}
 
-    def portfolio(self):
-        hold = self.get_settings()["portfolio"]
-        return engine.portfolio(hold, self._rows([h["symbol"] for h in hold]))
+    def portfolio(self, practice=False):
+        """practice (4.0) = the practice portfolio filled from "Plan this trade"; it keeps each trade's stop and target."""
+        s = self.get_settings()
+        hold = (s.get("paper") or []) if practice else s["portfolio"]
+        p = engine.portfolio(hold, self._rows([h["symbol"] for h in hold]))
+        try:  # 4.0: dividends a year per holding, estimated from the current yield
+            dy = {r["symbol"]: r.get("dividend_yield") for r in fundamentals.market()}
+        except Exception:
+            dy = {}
+        for r in p.get("rows", []):
+            h = hold[r["i"]] if r.get("i") is not None and r["i"] < len(hold) else {}
+            r.update({k: h[k] for k in ("stop", "target", "date") if h.get(k)})
+            y = dy.get(r["symbol"])
+            if y and r.get("value") and not r.get("short"):
+                r["div_year"] = round(r["value"] * y / 100)
+        p["div_year"] = sum(r.get("div_year", 0) for r in p.get("rows", []))
+        return p
 
     # ---------- export, updates ----------
     def export_csv(self, name, rows):
