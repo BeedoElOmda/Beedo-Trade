@@ -629,3 +629,28 @@ body.chart-full .chart-card .rsi-head, body.chart-full .chart-card #rsiChart, bo
 .cmp-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-top: 8px; }
 .cmp-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-inline-end: 6px; vertical-align: middle; }
 #newsLang { margin-top: 8px; }
+
+/* 4.0: Screener tabs, Calendar filter, About and Settings pages */
+.stabs { display: flex; flex-wrap: wrap; margin: 4px 0 14px; width: fit-content; max-width: 100%; }
+.stabs button { padding: 8px 16px; }
+.stabs button[aria-selected="true"] { background: color-mix(in srgb, var(--btn) 16%, var(--panel)); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btn) 45%, transparent); }
+.stab-off { display: none !important; }
+.stab-panel.card { margin-top: 0; }
+body.rookie .pro-tab { display: none; }
+#calKind { margin: 4px 0 12px; flex-wrap: wrap; }
+.cal-item.hidden { display: none; }
+.about-hero { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.about-hero h1 { margin: 0; }
+.about-lead { margin: 0 0 14px; }
+.about-logo { width: 64px; height: 64px; border-radius: 16px; flex: none; }
+.ver-badge { font-size: 13px; font-weight: 600; vertical-align: middle; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--btn) 16%, var(--panel)); color: var(--text); }
+.about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.whatsnew { border-color: color-mix(in srgb, var(--btn) 45%, var(--line)); }
+#page-settings .card h3 { margin-top: 0; }
+@media (max-width: 760px) {
+  .stabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  body.rookie .stabs { grid-template-columns: 1fr 1fr; }
+  #calKind { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .about-logo { width: 48px; height: 48px; border-radius: 12px; }
+  .about-actions button { flex: 1 1 45%; }
+}

@@ -27,6 +27,7 @@
       <button class="nav-item more-only" data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Calendar</button>
       <button class="nav-item more-only" data-page="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>News</button>
       <button class="nav-item more-only" data-page="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+      <button class="nav-item more-only" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
       <button class="nav-item nav-more" id="navMore" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
     </nav>
     <div class="sidebar-foot">
@@ -47,7 +48,7 @@
       <button class="sheet-item" data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Calendar</button>
       <button class="sheet-item" data-page="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>News</button>
       <button class="sheet-item" data-page="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
-      <button class="sheet-item set-item" data-page="about" data-anchor="#setCard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+      <button class="sheet-item" data-page="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
     </div>
   </div>
 
@@ -404,6 +405,7 @@
       <div class="card">
         <div class="card-head"><h3>Coming up</h3><span class="muted tiny" id="calMeta"></span></div>
         <div id="calError" class="notice error hidden"></div>
+        <div class="segmented" id="calKind" role="radiogroup" aria-label="Show"><button data-ckind="" role="radio" aria-checked="true">All</button><button data-ckind="cbe" role="radio" aria-checked="false">CBE</button><button data-ckind="fed" role="radio" aria-checked="false">US Fed</button><button data-ckind="debt" role="radio" aria-checked="false">Egypt debt</button></div>
         <label class="check-line cal-all"><input type="checkbox" id="calAll"> Remind me of every CBE and US Fed rate decision</label>
         <p class="muted tiny cal-help">A reminder comes the day before and on the day: a notification on the phone, and an alert in the app on the computer. Press the bell on any date to be reminded of just that one.</p>
         <div id="calList" class="cal-list"><div class="skeleton h160"></div></div>
@@ -443,6 +445,10 @@
     <section class="page" id="page-screener">
       <h1>Screener</h1>
       <p class="muted">Find strong companies that technical and fundamental analysis say are in a buy zone, across the whole Egyptian Exchange.</p>
+      <div class="segmented stabs" id="sTabs" role="tablist" aria-label="Screener tools">
+        <button role="tab" data-stab="find" aria-selected="true">Find stocks</button><button role="tab" data-stab="compare" class="pro-tab" aria-selected="false">Compare</button><button role="tab" data-stab="industries" class="pro-tab" aria-selected="false">Industries</button><button role="tab" data-stab="dividends" aria-selected="false">Dividends</button>
+      </div>
+      <div class="stab-panel" data-stab="find">
       <div class="preset-row" id="sPresets" role="group" aria-label="Quick searches">
         <button class="chip" data-preset="best">Best buys</button>
         <button class="chip" data-preset="buys">All buys</button>
@@ -471,7 +477,8 @@
           <tbody><tr><td colspan="15" class="muted center">Choose your filters and press "Run screener". It takes about 20 to 40 seconds.</td></tr></tbody>
         </table>
       </div>
-      <div class="card" style="margin-top:16px" id="compareCard">
+      </div>
+      <div class="card stab-panel" data-stab="compare" id="compareCard">
         <div class="card-head"><h3>Compare stocks</h3></div>
         <p class="muted tiny">Two to four stocks side by side: price, signal, score, company quality and the main ratios.</p>
         <form id="cForm" class="filters">
@@ -482,7 +489,7 @@
         <div class="chart cmp-chart hidden" id="cChart" aria-label="The stocks on one chart, as % change over 6 months"></div>
         <div class="table-wrap"><table class="table" id="cTable"><tbody></tbody></table></div>
       </div>
-      <div class="card table-wrap" style="margin-top:16px" id="industryCard">
+      <div class="card table-wrap stab-panel" data-stab="industries" id="industryCard">
         <div class="card-head"><h3>Industry health</h3><button class="ghost small" data-export="#iTable" data-name="Moashir-Trade-industries">Export to Excel</button></div>
         <p class="muted tiny">Healthy: at least 60% of the industry's stocks are above both their 50-day and 200-day averages. Weak: 40% or fewer above both. Industries with fewer than 3 stocks get no label. TradingView, end of day.</p>
         <div class="heatmap" id="heatmap" aria-label="Industries coloured by today's average change"></div>
@@ -491,7 +498,7 @@
           <tbody><tr><td colspan="7" class="muted center">Loading…</td></tr></tbody>
         </table>
       </div>
-      <div class="card table-wrap" style="margin-top:16px">
+      <div class="card table-wrap stab-panel" data-stab="dividends" id="divCard">
         <div class="card-head"><h3>Dividends</h3><button class="ghost small" data-export="#dTable" data-name="Moashir-Trade-dividends">Export to Excel</button></div>
         <p class="muted tiny">Cash dividends and bonus shares of the last 5 years, from Yahoo Finance, and the payout to expect next from that history. Expected payouts are a pattern from history, not an announcement: the company's general assembly decides. Past amounts are adjusted for later bonus shares. The months are ex-dividend months: buy before the ex-dividend date to receive the dividend.</p>
         <div class="filters">
@@ -510,10 +517,33 @@
     <!-- ================= ABOUT ================= -->
     <section class="page" id="page-about">
       <div class="about">
-        <h1>About Mo'ashir Trade</h1>
-        <p>Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: technical and fundamental analysis (11 chart indicators, MACD and the company's fundamentals), one signal, and separate advice for a cash holder and a shareholder.</p>
-        <div class="links"><button class="ghost small" data-url="https://beedoelomda.github.io/">Website</button></div>
+        <div class="about-hero">
+          <img src="icon.png" alt="" class="about-logo" onerror="this.remove()">
+          <h1>Mo'ashir Trade <span class="ver-badge" id="aboutVer"></span></h1>
+        </div>
+        <p class="about-lead">Technical and fundamental analysis for Egyptian Exchange stocks, the same way every time: 11 chart indicators, MACD and the company's fundamentals, one signal, and separate advice for a cash holder and a shareholder.</p>
+        <div class="about-actions">
+          <button class="primary small" id="guideBtn2">Open the user guide</button>
+          <button class="ghost small" id="waFeedback">Send feedback on WhatsApp</button>
+          <button class="ghost small" data-url="https://beedoelomda.github.io/">Website</button>
+          <button class="ghost small" data-page-go="settings">Settings</button>
+        </div>
         <div class="grid">
+          <div class="card span3 whatsnew">
+            <h3>What's new in 4.0</h3>
+            <ul class="plain">
+              <li><b>Easier to start:</b> a short welcome tour, Rookie or Pro, risk questions one at a time, and sample data to try the app.</li>
+              <li><b>Find stocks by name:</b> type a code or a company name, in Arabic or English, with your recent searches.</li>
+              <li><b>Several watchlists:</b> make, rename and sort lists; swipe a row to remove it or set an alert.</li>
+              <li><b>Clearer signals:</b> a plain-words reason for each signal, a (?) guide, tap a term to learn it, and each signal's track record on the stock.</li>
+              <li><b>Plan this trade:</b> add the plan to your portfolio or to a new practice portfolio with pretend money.</li>
+              <li><b>Share a picture</b> of the chart, signal and plan, open the stock's live page on the EGX website, and view the chart full screen.</li>
+              <li><b>Alerts your way:</b> choose what notifies you, set quiet hours, get a daily summary, and alerts at support, resistance, targets and stops.</li>
+              <li><b>More for short sellers:</b> a collateral gauge, a trailing stop, squeeze and daily-limit warnings, the running cost and break-even, and a hedge amount.</li>
+              <li><b>A new Settings page and tidier pages:</b> all settings in one place, Screener tools in tabs, and the Calendar by CBE, US Fed or Egypt debt.</li>
+              <li><b>Also:</b> compare stocks on one chart, dividends a year per holding, a news language filter, feedback on WhatsApp, and a small EGX30 widget.</li>
+            </ul>
+          </div>
           <div class="card span3" id="aboutWhat">
             <h3>What the app does</h3>
             <ul class="plain">
@@ -537,88 +567,16 @@
               <li><b>Everywhere:</b> Windows, Mac and Android, plus a Claude skill and connector.</li>
             </ul>
           </div>
-          <div class="card span3" id="setCard">
-            <h3>Settings</h3>
-            <div class="filters settings-row">
-              <label>Theme<select id="themeSel"><option value="system">Follow the device</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
-              <label>Language<select id="langSel"><option value="en">English</option><option value="ar">العربية</option></select></label>
-              <label>Text size<select id="txtSel"><option value="m">Normal</option><option value="l">Large</option><option value="xl">Extra large</option></select></label>
-              <label>Up and down colours<select id="colSel"><option value="std">Green and red</option><option value="cb">Blue and orange (easier to tell apart)</option></select></label>
-              <label>Digits<select id="digSel"><option value="en">Western (123)</option><option value="ar">Arabic (١٢٣)</option></select></label>
-            </div>
-            <h3 style="margin-top:16px">Notifications</h3>
-            <div class="filters settings-row" id="notifyRow">
-              <label class="check"><input type="checkbox" id="nSummary"> A short summary after the close</label>
-              <label class="check"><input type="checkbox" id="nSignals"> When a signal changes</label>
-              <label class="check"><input type="checkbox" id="nPrices"> My price and score alerts</label>
-              <label>Quiet hours<select id="nQuiet"><option value="">None</option><option value="22-8">10 pm to 8 am</option><option value="20-9">8 pm to 9 am</option><option value="0-24">All day (pause notifications)</option></select></label>
-            </div>
-            <p class="muted tiny">Targets, stops, short-selling warnings and your calendar reminders always notify, except in quiet hours.</p>
-            <h3 style="margin-top:16px">Feedback</h3>
-            <p class="muted tiny">Ideas, problems or questions: send them on WhatsApp to the developer, <span dir="ltr">@BeedoOmda</span>.</p>
-            <div class="links"><button class="primary small" id="waFeedback">Send feedback on WhatsApp</button></div>
-            <div class="links"><button class="ghost small" id="tourAgain">Show the welcome tour again</button><button class="ghost small" id="wizAgain">Answer the risk questions again</button></div>
-          </div>
-          <div class="card span3">
-            <h3>What's new in 4.0</h3>
-            <ul class="plain">
-              <li><b>Easier to start:</b> a short welcome tour, Rookie or Pro, risk questions one at a time, and sample data to try the app.</li>
-              <li><b>Find stocks by name:</b> type a code or a company name, in Arabic or English, with your recent searches.</li>
-              <li><b>Several watchlists:</b> make, rename and sort lists; swipe a row to remove it or set an alert.</li>
-              <li><b>Clearer signals:</b> a plain-words reason for each signal, a (?) guide, tap a term to learn it, and each signal's track record on the stock.</li>
-              <li><b>Plan this trade:</b> add the plan to your portfolio or to a new practice portfolio with pretend money.</li>
-              <li><b>Share a picture</b> of the chart, signal and plan, open the stock's live page on the EGX website, and view the chart full screen.</li>
-              <li><b>Alerts your way:</b> choose what notifies you, set quiet hours, get a daily summary, and alerts at support, resistance, targets and stops.</li>
-              <li><b>More for short sellers:</b> a collateral gauge, a trailing stop, squeeze and daily-limit warnings, the running cost and break-even, and a hedge amount.</li>
-              <li><b>Also:</b> compare stocks on one chart, dividends a year per holding, a news language filter, feedback on WhatsApp, and a small EGX30 widget.</li>
-            </ul>
-            <p class="muted tiny">Since 3.0: your Home dashboard, budget and how to invest, technical and company analysis together, chart patterns, short selling, the trade journal, compare stocks, the sector heatmap, backup files and the Home screen widget.</p>
-          </div>
-          <div class="card span3">
-            <h3>Added in 3.2</h3>
-            <ul class="plain">
-              <li><b>Short selling:</b> a Short badge on the 80 stocks that can be sold short on the EGX, a Screener filter, an "If you short" plan with the margin call and forced buy-back prices, and shorts in your Portfolio with alerts (not at the Rookie level).</li>
-              <li><b>Trade journal:</b> log your trades and why, and see your win rate, average gain and loss, and which signals worked for you (Portfolio page).</li>
-              <li><b>Compare stocks and sector heatmap:</b> 2 to 4 stocks side by side, and every industry coloured by today's move (Screener page).</li>
-              <li><b>Backup file:</b> save your settings and journal as a file, and load it on another PC or phone.</li>
-              <li><b>On the phone:</b> a Watchlist signals widget for your Home screen, the user guide opens in your language, and Privacy choices for users in Europe.</li>
-            </ul>
-          </div>
-          <div class="card span3">
-            <h3>Added in 3.1</h3>
-            <ul class="plain">
-              <li><b>Chart patterns:</b> indicators 10 and 11 now find head and shoulders, double and triple tops and bottoms, and triangles for you (shown, not counted in the score).</li>
-              <li><b>On the phone:</b> Import CSV, Export to Excel and Save as PDF work, and you can pull a page down to refresh it.</li>
-              <li><b>Notifications on the computer:</b> alerts and reminders show as Windows and Mac notifications while the app is open.</li>
-              <li><b>Website:</b> the app's website, with the button above.</li>
-            </ul>
-          </div>
-          <div class="card span3">
-            <h3>Added in 3.0</h3>
-            <ul class="plain">
-              <li><b>Home:</b> a dashboard for your level, from Rookie to Professional, with your watchlist.</li>
-              <li><b>Budget and how to invest:</b> an emergency fund first, then what you can invest and how to split it (Portfolio page).</li>
-              <li><b>Sharia-compliant stocks:</b> a badge on stocks in the EGX33 Shariah Index, and a filter in the Screener.</li>
-              <li><b>Gold funds:</b> the gold funds sold in Egypt with their latest prices, on the Gold &amp; Silver page.</li>
-              <li><b>No trial:</b> the app works fully for everyone, with no unlock code.</li>
-              <li><b>Calendar and News:</b> rate decisions and Egypt's debt dates, and headlines on your own stocks.</li>
-              <li><b>Tailored to you:</b> What to do follows your risk profile once you answer My trading rules.</li>
-              <li><b>Safer portfolio:</b> codes are checked, the same stock is kept once, and your data stays in a small database on this device.</li>
-              <li><b>New look:</b> the graphite and violet theme and icon.</li>
-              <li><b>Automatic updates:</b> prices update by themselves every 15 minutes while the market is open.</li>
-              <li><b>Design:</b> a Today strip and side-by-side Portfolio and Watchlist on Home, the signal first on Analyze, arrows beside the colours, a grouped menu with the market status, and five tabs at the bottom on the phone.</li>
-              <li><b>Calendar reminders:</b> press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.</li>
-              <li><b>Past rate decisions:</b> the Calendar shows each CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with the source.</li>
-              <li><b>Readable dates:</b> dates read 11 Dec 2026, in Arabic too, and indicator 13 shows Company quality on its own line under Fundamentals.</li>
-            </ul>
-          </div>
           <div class="card span3">
             <h3>The signal ladder</h3>
             <div class="ladder legend" id="ladderLegend"></div>
-            <p class="muted">Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules. The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.</p>
+            <p class="muted">Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules.</p>
+            <details class="tech-more"><summary>How the score works</summary><p class="muted">The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.</p></details>
           </div>
           <div class="card span3">
             <h3>Where the numbers come from</h3>
+            <p class="muted tiny">Prices are 15 minutes delayed during trading hours. Open for the details of each source.</p>
+            <details class="tech-more"><summary>Data sources</summary>
             <ul class="plain">
               <li>Prices: daily history from Yahoo Finance (e.g. COMI → COMI.CA), and the last two trading days from TradingView, 15 minutes delayed (during trading hours, today so far). The larger, widely traded EGX stocks are covered; for others, use <b>Import CSV</b> with date, open, high, low, close and volume columns.</li>
               <li>Indicators: moving averages you choose (default 5 / 9 / 18), MACD 12 / 26 / 9, RSI 14 (Wilder), swing highs and lows, support and resistance, 20-day volume average, reversal candles and gaps.</li>
@@ -626,28 +584,66 @@
               <li>Company fundamentals: TradingView's market data (last 12 months of reported results), rated with standard rules and compared with similar companies. Smaller companies often have too few reported figures to rate.</li>
               <li>Gold, silver and the US dollar: Yahoo Finance's international prices, converted at the official USD/EGP rate.</li>
               <li>Gold funds: each fund's latest unit price from SNDUK's public fund-price page, read at most every 6 hours (fund prices change once a day).</li>
-            </ul>
-            <label class="check-line"><input type="checkbox" id="autoUpdate" checked> Update prices automatically</label>
-            <p class="muted tiny">Every 15 minutes while the EGX is open (Sunday to Thursday, 10:00 to 15:00 Cairo time), on the page you are viewing. Gold and silver also update on weekdays outside these hours.</p>
+            </ul></details>
           </div>
           <div class="card span3">
             <h3>Important</h3>
             <p>This is a learning and decision-support tool. It is <b>not investment advice</b>, it does not know your full financial situation, and it never places orders. Free data can be delayed: always check the live price and the day's disclosures before trading.</p>
             <div class="links">
-              <button class="ghost small" id="guideBtn2">Open the user guide</button>
               <button class="ghost small" id="updateCheck">Check for updates</button>
               <button class="ghost small" data-url="https://github.com/BeedoElOmda/Beedo-Trade/issues">Report a problem</button>
-              <button class="ghost small hidden" id="privacyBtn">Privacy choices</button>
             </div>
             <p class="thanks">Special thanks to <b>Dr. Ahmed El Otefy</b>.</p>
             <p class="muted tiny" id="aboutInfo"></p>
-            <h3>Copy your settings to another device</h3>
+            <p class="muted tiny">Charts by <a href="#" data-url="https://www.tradingview.com/">TradingView</a> Lightweight Charts™ (Apache 2.0). Source: <a href="#" data-url="https://github.com/BeedoElOmda/Beedo-Trade">github.com/BeedoElOmda/Beedo-Trade</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4.0: every setting on one page (was spread over About) -->
+    <section class="page" id="page-settings">
+      <div class="about">
+        <h1>Settings</h1>
+        <div class="grid">
+          <div class="card span3" id="setCard">
+            <h3>Look and language</h3>
+            <div class="filters settings-row">
+              <label>Theme<select id="themeSel"><option value="system">Follow the device</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+              <label>Language<select id="langSel"><option value="en">English</option><option value="ar">العربية</option></select></label>
+              <label>Text size<select id="txtSel"><option value="m">Normal</option><option value="l">Large</option><option value="xl">Extra large</option></select></label>
+              <label>Up and down colours<select id="colSel"><option value="std">Green and red</option><option value="cb">Blue and orange (easier to tell apart)</option></select></label>
+              <label>Digits<select id="digSel"><option value="en">Western (123)</option><option value="ar">Arabic (١٢٣)</option></select></label>
+            </div>
+          </div>
+          <div class="card span3">
+            <h3>Notifications</h3>
+            <div class="filters settings-row" id="notifyRow">
+              <label class="check"><input type="checkbox" id="nSummary"> A short summary after the close</label>
+              <label class="check"><input type="checkbox" id="nSignals"> When a signal changes</label>
+              <label class="check"><input type="checkbox" id="nPrices"> My price and score alerts</label>
+              <label>Quiet hours<select id="nQuiet"><option value="">None</option><option value="22-8">10 pm to 8 am</option><option value="20-9">8 pm to 9 am</option><option value="0-24">All day (pause notifications)</option></select></label>
+            </div>
+            <p class="muted tiny">Targets, stops, short-selling warnings and your calendar reminders always notify, except in quiet hours.</p>
+          </div>
+          <div class="card span3">
+            <h3>Prices</h3>
+            <label class="check-line"><input type="checkbox" id="autoUpdate" checked> Update prices automatically</label>
+            <p class="muted tiny">Every 15 minutes while the EGX is open (Sunday to Thursday, 10:00 to 15:00 Cairo time), on the page you are viewing. Gold and silver also update on weekdays outside these hours.</p>
+          </div>
+          <div class="card span3">
+            <h3>Backup and other devices</h3>
+            <p class="muted tiny">A backup file holds everything, including your trade journal. Load it on any PC or phone to restore it.</p>
+            <div class="links"><button class="primary small" id="bakSave">Save backup file</button><button class="ghost small" id="bakLoad">Load backup file</button></div>
+            <details class="tech-more"><summary>Or copy a settings code</summary>
             <p class="muted tiny">Your watchlist, alerts, portfolio, level, budget, moving averages and ticked indicators as one code. Press "Show my code", copy it, paste it into this box on your other PC or phone, and press "Apply pasted code".</p>
             <textarea id="setCode" rows="3" spellcheck="false" class="set-code" aria-label="Settings code"></textarea>
             <div class="links"><button class="ghost small" id="setCopy">Show my code</button><button class="ghost small" id="setApply">Apply pasted code</button></div>
-            <p class="muted tiny">Or keep a backup file: it also holds your trade journal. Load it on any PC or phone to restore everything.</p>
-            <div class="links"><button class="ghost small" id="bakSave">Save backup file</button><button class="ghost small" id="bakLoad">Load backup file</button></div>
-            <p class="muted tiny">Charts by <a href="#" data-url="https://www.tradingview.com/">TradingView</a> Lightweight Charts™ (Apache 2.0). Source: <a href="#" data-url="https://github.com/BeedoElOmda/Beedo-Trade">github.com/BeedoElOmda/Beedo-Trade</a></p>
+            </details>
+          </div>
+          <div class="card span3">
+            <h3>Start again</h3>
+            <div class="links"><button class="ghost small" id="tourAgain">Show the welcome tour again</button><button class="ghost small" id="wizAgain">Answer the risk questions again</button><button class="ghost small hidden" id="privacyBtn">Privacy choices</button></div>
           </div>
         </div>
       </div>

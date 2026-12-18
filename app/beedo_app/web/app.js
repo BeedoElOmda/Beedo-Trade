@@ -81,7 +81,7 @@ const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList
 /* ---------- navigation ---------- */
 function go(page) {
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  $$(".sheet-item:not(.set-item)").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+  $$(".sheet-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
   const inMore = !!$(`.nav-item.more-only[data-page="${page}"]`);
   $("#navMore").classList.toggle("active", inMore);
   closeMore();
@@ -95,7 +95,8 @@ function go(page) {
     $("#sFee").value = settings.short_fee || ""; $("#sInt").value = settings.short_interest || "";
   }
   if (page === "home") renderHome();
-  if ($("#setCard") && $("#setCard").closest(".page.active")) drawNotify();
+  if (page === "settings") drawNotify();
+  if (page === "screener") sTabApply();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
 $$(".nav-item[data-page], .sheet-item").forEach((b) => b.addEventListener("click", () => {
@@ -965,7 +966,7 @@ document.addEventListener("click", (e) => {
   loadNames(); drawLists();
   const info = await api("info");
   $("#version").textContent = `Version ${info.version}`;
-  $("#verTag").textContent = `v${info.version}`;
+  $("#verTag").textContent = `v${info.version}`; $("#aboutVer").textContent = `v${info.version}`;
   api("fx").then((f) => { if (!f || f.error) return; $("#fxRate").textContent = fmt(f.usd_egp); $("#fxChg").innerHTML = `${signed(f.usd_egp_change)} · ${esc(dt(f.fx_date))}`; $("#fxBox").classList.remove("hidden"); });
   $("#aboutInfo").textContent = `Version ${info.version}. Your settings are saved in ${info.data_dir}.`;
   $("#cash").value = settings.cash; $("#risk").value = settings.risk_pct;
@@ -1096,6 +1097,8 @@ async function loadCalendar() {
         <div class="cal-body"><span class="cal-kind">${esc(kindLabel(e.kind))}</span>${bell(e)}<div class="cal-title">${esc(AR_UI() ? e.ar : e.en)}</div>
         <div class="muted tiny">${esc(AR_UI() ? e.note_ar || "" : e.note_en || "")}${e.source ? ` <a href="#" data-url="${esc(e.source)}">${esc(L("Source", "المصدر"))}</a>` : ""}</div></div></div>`).join("")
       : `<p class="muted">${esc(L("No dates ahead yet. They appear here as soon as the banks publish them.", "لا مواعيد قادمة بعد. ستظهر هنا فور إعلانها."))}</p>`;
+    $("#calList").insertAdjacentHTML("beforeend", `<p class="muted hidden" id="calNone">${esc(L("No dates of this kind ahead yet.", "لا مواعيد قادمة من هذا النوع بعد."))}</p>`);
+    calKindApply();
   }
 }
 /* News page: "My stocks" (watchlist and portfolio, by company name) or general news on the EGX or gold and silver */
@@ -2191,7 +2194,37 @@ $("#newsLang").addEventListener("click", (e) => {
   newsLangSel = b.dataset.nlang; newsLangApply();
 });
 
+/* Calendar: All, CBE, US Fed or Egypt debt (remembered on this device) */
+function calKindApply() {
+  const k = localStorage.getItem("calKind") || "";
+  $$("#calKind button").forEach((x) => x.setAttribute("aria-checked", String(x.dataset.ckind === k)));
+  let shown = 0;
+  $$("#calList .cal-item").forEach((el) => { const hide = !!k && !el.classList.contains(k); el.classList.toggle("hidden", hide); if (!hide) shown++; });
+  const none = $("#calNone"); if (none) none.classList.toggle("hidden", !!shown || !$("#calList .cal-item"));
+  if ((k === "cbe" || k === "fed") && histBank !== k) { histBank = k; drawHistory(); }  // the rate history follows the bank you picked
+}
+$("#calKind").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-ckind]"); if (!b) return;
+  localStorage.setItem("calKind", b.dataset.ckind); calKindApply();
+});
+
 /* the running cost of a short: the user's broker's yearly borrow fee and margin interest */
 $("#shortCosts").addEventListener("change", () => {
   save({ short_fee: Number($("#sFee").value) || 0, short_interest: Number($("#sInt").value) || 0 }).then(loadPortfolio);
 });
+
+/* 4.0: Screener tools in tabs (Find stocks, Compare, Industries, Dividends), the last one used remembered */
+function sTabApply() {
+  let t = localStorage.getItem("sTab") || "find";
+  if (rookie() && (t === "compare" || t === "industries")) t = "find";  // hidden at the Rookie level
+  $$("#sTabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.stab === t)));
+  $$("#page-screener .stab-panel").forEach((p) => p.classList.toggle("stab-off", p.dataset.stab !== t));
+}
+$("#sTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-stab]"); if (!b) return;
+  localStorage.setItem("sTab", b.dataset.stab); sTabApply();
+  if (b.dataset.stab === "compare" && cmpChart) requestAnimationFrame(() => { try { cmpChart.timeScale().fitContent(); } catch (_) {} });
+});
+sTabApply();
+/* buttons that open another page (About > Settings) */
+$$("[data-page-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.pageGo)));

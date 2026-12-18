@@ -689,3 +689,20 @@ Object.assign(AR, {
   "Since 3.0: your Home dashboard, budget and how to invest, technical and company analysis together, chart patterns, short selling, the trade journal, compare stocks, the sector heatmap, backup files and the Home screen widget.":
     "منذ 3.0: لوحتك الرئيسية، والميزانية وطريقة الاستثمار، والتحليل الفني وتحليل الشركة معًا، والنماذج السعرية، والبيع على المكشوف، وسجل الصفقات، ومقارنة الأسهم، وخريطة القطاعات، وملفات النسخ الاحتياطي، وأداة الشاشة الرئيسية.",
 });
+
+/* 4.0: Settings page, Screener tabs, Calendar filter, About */
+Object.assign(AR, {
+  "Find stocks": "ابحث عن أسهم", "Industries": "القطاعات", "CBE": "البنك المركزي المصري", "Egypt debt": "ديون مصر",
+  "Look and language": "المظهر واللغة", "Prices": "الأسعار", "Backup and other devices": "النسخ الاحتياطي والأجهزة الأخرى", "Start again": "البدء من جديد",
+  "Or copy a settings code": "أو انسخ رمز الإعدادات", "Data sources": "مصادر البيانات", "How the score works": "كيف تُحسب النقاط",
+  "A backup file holds everything, including your trade journal. Load it on any PC or phone to restore it.": "ملف النسخة الاحتياطية يحفظ كل شيء، ومنه سجل صفقاتك. حمّله على أي كمبيوتر أو هاتف لاستعادته.",
+  "Prices are 15 minutes delayed during trading hours. Open for the details of each source.": "الأسعار متأخرة 15 دقيقة أثناء التداول. افتح لترى تفاصيل كل مصدر.",
+  "Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules.":
+    "التنبيه = إشارة مبكرة: راقب عن قرب. الأولي = أول إشارة واضحة: تبدأ الطريقة بكمية صغيرة (أو تبدأ التخفيف). التأكيد = عدة مؤشرات متفقة: أقوى إشارة في الطريقة. لا شيء من ذلك أمر تداول: حدّد حجم كل صفقة بقواعدك.",
+  "The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.":
+    "الإشارة هي مجموع نقاط المؤشرات المحددة: كل مؤشر يضيف درجته (تأكيد +3، أولي +2، تنبيه +1، انتظار 0، وبالسالب للبيع)؛ 9 فأكثر = تأكيد، 5 = أولي، 2 = تنبيه.",
+  "Technical and fundamental analysis for Egyptian Exchange stocks, the same way every time: 11 chart indicators, MACD and the company's fundamentals, one signal, and separate advice for a cash holder and a shareholder.":
+    "تحليل فني وأساسي لأسهم البورصة المصرية بالطريقة نفسها في كل مرة: 11 مؤشرًا على الرسم و MACD وأساسيات الشركة، وإشارة واحدة، ونصيحة منفصلة لمن معه نقد ولمن يملك السهم.",
+  "A new Settings page and tidier pages:": "صفحة إعدادات جديدة وصفحات أكثر ترتيبًا:",
+  "all settings in one place, Screener tools in tabs, and the Calendar by CBE, US Fed or Egypt debt.": "كل الإعدادات في مكان واحد، وأدوات الفلتر في تبويبات، والتقويم حسب البنك المركزي المصري أو الفيدرالي الأمريكي أو ديون مصر.",
+});
