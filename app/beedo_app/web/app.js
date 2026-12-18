@@ -183,8 +183,9 @@ function showError(e, symbol) {
   box.classList.remove("hidden");
 }
 async function analyse(symbol, quiet = false) {
-  symbol = (symbol || "").trim().toUpperCase();
+  symbol = findCode(symbol);
   if (!symbol) return;
+  if (!quiet) addRecent(symbol);
   if (quiet) {  // automatic update: keep the result on screen and swap it only for good new data
     const d = await api("analyze", symbol);
     if (d && !d.error && !d.cancelled && current && current.symbol === symbol && $("#page-analyze").classList.contains("active")) { keepOffline(d); render(d); }
@@ -565,25 +566,26 @@ function drawShort(p) {
 function drawChips() {
   $("#wChips").innerHTML = settings.watchlist.map((s) => `<span class="chip">${esc(s)}<button class="x" data-del="${esc(s)}" aria-label="Remove ${esc(s)}">✕</button></span>`).join("");
   $("#quick").innerHTML = settings.watchlist.map((s) => `<button class="chip" data-go="${esc(s)}">${esc(s)}</button>`).join("");
+  drawLists();
 }
 document.addEventListener("click", (e) => {
   // 4.0 phone list cards: ▾ opens the row's numbers instead of going to Analyze
   const more = e.target.closest("[data-more]");
   if (more) { const tr = more.closest("tr"), open = tr.classList.toggle("open"); more.setAttribute("aria-expanded", String(open)); more.textContent = open ? "▴" : "▾"; return; }
   const del = e.target.closest("[data-del]"), gotoBtn = e.target.closest("[data-go]"), link = e.target.closest("[data-url]");
-  if (del) { save({ watchlist: settings.watchlist.filter((s) => s !== del.dataset.del) }); drawChips(); }
+  if (del) { saveWatch(settings.watchlist.filter((s) => s !== del.dataset.del)); drawChips(); }
   if (gotoBtn) analyse(gotoBtn.dataset.go);
   if (link) { e.preventDefault(); api("open_url", link.dataset.url); }
 });
 $("#addForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const s = $("#addSym").value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{2,6}$/.test(s)) return toast("Enter an EGX code such as COMI");
+  const s = findCode($("#addSym").value);
+  if (!s) return;
   if (settings.watchlist.includes(s)) { $("#addSym").value = ""; return toast(L(`${s} is already in your watchlist`, `${s} موجود في قائمة المتابعة بالفعل`)); }
   busy(e.target.querySelector('button[type="submit"]'), L("Checking…", "جارٍ التحقق…"), async () => {
     const c = await api("check_code", s);
     if (!c || !c.ok) return notEgx(c, s);
-    save({ watchlist: [...settings.watchlist, s] });
+    saveWatch([...settings.watchlist, s]);
     $("#addSym").value = ""; drawChips();
   });
 });
@@ -936,9 +938,9 @@ document.addEventListener("click", (e) => {
 
 /* ---------- start ---------- */
 (async function init() {
-  $("#symbols").innerHTML = SUGGEST.map(([c, n]) => `<option value="${c}">${esc(n)}</option>`).join("");
   ladder($("#ladderLegend"), 99);
   settings = { ...settings, ...(await api("get_settings")) };
+  loadNames(); drawLists();
   const info = await api("info");
   $("#version").textContent = `Version ${info.version}`;
   $("#verTag").textContent = `v${info.version}`;
@@ -1757,7 +1759,7 @@ function startTour() {
         const s = b.dataset.pick; picks = picks.includes(s) ? picks.filter((x) => x !== s) : [...picks, s];
         b.classList.toggle("on"); b.setAttribute("aria-pressed", String(picks.includes(s))); })),
       valid: () => picks.length > 0 || (toast(L("Pick at least one stock.", "اختر سهمًا واحدًا على الأقل.")), false),
-      save: async () => { await save({ watchlist: picks }); drawChips(); finish(); } },
+      save: async () => { await saveWatch(picks); drawChips(); drawLists(); finish(); } },
     { html: () => `<p><b>${L("You're set.", "كل شيء جاهز.")}</b> ${L("One more thing: 6 quick questions make the advice fit you, such as how much to risk on each trade.", "شيء أخير: 6 أسئلة سريعة تجعل النصيحة مناسبة لك، مثل مقدار ما تخاطر به في كل صفقة.")}</p>` +
         `<button class="ghost" id="tourLater">${L("Later", "لاحقًا")}</button>`,
       after: () => $("#tourLater").addEventListener("click", () => { closeSteps(); renderHome(); }),
@@ -1776,9 +1778,9 @@ async function loadSample() {
   const rows = ((await api("scan", SAMPLE)) || []).filter((r) => !r.error && r.close);
   if (!rows.length) return toast(L("Sample data needs an internet connection.", "تحتاج البيانات التجريبية إلى اتصال بالإنترنت."));
   const hold = rows.map((r) => ({ symbol: r.symbol, qty: 100, price: Math.round(r.close * 0.95 * 100) / 100 }));
-  await save({ portfolio: mergeHoldings([...(settings.portfolio || []), ...hold]), sample: true,
-    ...(!(settings.watchlist || []).length ? { watchlist: [...SAMPLE] } : {}) });
-  drawChips(); renderHome(); if ($("#page-portfolio").classList.contains("active")) loadPortfolio();
+  await save({ portfolio: mergeHoldings([...(settings.portfolio || []), ...hold]), sample: true });
+  if (!(settings.watchlist || []).length) await saveWatch([...SAMPLE]);
+  drawChips(); drawLists(); renderHome(); if ($("#page-portfolio").classList.contains("active")) loadPortfolio();
 }
 async function clearSample() {
   await save({ portfolio: (settings.portfolio || []).filter((h) => !SAMPLE.includes(h.symbol)), sample: false });
@@ -1796,3 +1798,128 @@ function stampBar() {
 }
 ["online", "offline"].forEach((ev) => window.addEventListener(ev, stampBar));
 setInterval(stampBar, 60 * 1000);
+
+/* ================= 4.0: search by code, English or Arabic name, with recent searches ================= */
+// Arabic names of the main EGX stocks (TradingView gives English names only); the rest are found by code or English name
+const AR_NAMES = { GOLD: "الذهب", SILVER: "الفضة", COMI: "البنك التجاري الدولي", TMGH: "طلعت مصطفى القابضة", SWDY: "السويدي اليكتريك",
+  ETEL: "المصرية للاتصالات", EAST: "الشرقية للدخان ايسترن كومباني", EGAL: "مصر للألومنيوم", FWRY: "فوري", ABUK: "أبوقير للأسمدة",
+  HRHO: "إي إف جي القابضة هيرميس", ORAS: "أوراسكوم كونستراكشون", PHDC: "بالم هيلز للتعمير", MFPC: "مصر لإنتاج الأسمدة موبكو",
+  AMOC: "الإسكندرية للزيوت المعدنية أموك", ESRS: "حديد عز", JUFO: "جهينة للصناعات الغذائية", EFID: "إيديتا للصناعات الغذائية",
+  ORWE: "النساجون الشرقيون", HELI: "مصر الجديدة للإسكان والتعمير", MASR: "مدينة مصر للإسكان", EMFD: "إعمار مصر للتنمية",
+  CIEB: "كريدي أجريكول مصر", SKPC: "سيدي كرير للبتروكيماويات", EKHO: "القابضة المصرية الكويتية", EFIH: "إي فاينانس",
+  ADIB: "مصرف أبوظبي الإسلامي مصر", HDBK: "بنك التعمير والإسكان", SAUD: "بنك البركة مصر", EXPA: "البنك المصري لتنمية الصادرات",
+  MNHD: "مدينة نصر للإسكان والتعمير", OCDI: "السادس من أكتوبر للتنمية سوديك", CCAP: "القلعة للاستشارات المالية", BTFH: "بلتون المالية القابضة",
+  ISPH: "ابن سينا فارما", RAYA: "راية القابضة", TAQA: "طاقة عربية", CLHO: "مستشفى كليوباترا", ALCN: "الإسكندرية لتداول الحاويات",
+  ARCC: "العربية للأسمنت", MCQE: "مصر للأسمنت قنا", SCEM: "أسمنت سيناء", CNFN: "كونتكت المالية", VALU: "فاليو", GBCO: "جي بي كوربوريشن غبور",
+  OIH: "أوراسكوم للاستثمار القابضة", ORHD: "أوراسكوم للتنمية مصر", POUL: "القاهرة للدواجن", DSCW: "دايس للملابس الجاهزة",
+  EGCH: "الصناعات الكيماوية المصرية كيما", AMER: "عامر جروب", ATQA: "مصر الوطنية للصلب عتاقة", MPRC: "مصر للإنتاج الإعلامي",
+  ELKA: "القاهرة للإسكان والتعمير", EGTS: "المصرية للمنتجعات السياحية", PHAR: "المصرية الدولية للصناعات الدوائية إيبيكو", RMDA: "راميدا للأدوية" };
+const normAr = (s) => String(s || "").toLowerCase().replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u0652ـ]/g, "").replace(/\s+/g, " ").trim();
+let NAMES = SUGGEST.map(([c, n]) => [c, n]);
+async function loadNames() {
+  const r = await api("stock_names").catch(() => null);
+  if (Array.isArray(r) && r.length) NAMES = [...SUGGEST.filter(([c]) => !r.some((x) => x[0] === c)), ...r];
+}
+const nameOf = (c) => (NAMES.find((x) => x[0] === c) || [c, ""])[1];
+function matches(q, n = 8) {
+  const k = normAr(q); if (!k) return [];
+  const score = ([c, en]) => { const ar = normAr(AR_NAMES[c]), e = normAr(en), cl = c.toLowerCase();
+    return cl === k ? 0 : cl.startsWith(k) ? 1 : ar.startsWith(k) || e.startsWith(k) ? 2 : ar.includes(k) || e.includes(k) ? 3 : 9; };
+  return NAMES.map((x) => [score(x), x]).filter(([s]) => s < 9).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, x]) => x[0]);
+}
+// a typed code stays a code; a name becomes the code of its best match
+function findCode(text) {
+  const t = String(text || "").trim(), up = t.toUpperCase();
+  if (!t) return null;
+  if (/^[A-Z0-9]{2,6}$/.test(up) && (NAMES.length < 30 || NAMES.some((x) => x[0] === up))) return up;
+  const m = matches(t, 1)[0];
+  if (m) return m;
+  if (/^[A-Z0-9]{2,6}$/.test(up)) return up;
+  toast(L(`No EGX stock matches "${t}"`, `لا يوجد سهم في البورصة المصرية يطابق "${t}"`)); return null;
+}
+function addRecent(c) { const r = [c, ...(settings.recent || []).filter((x) => x !== c)].slice(0, 8); if (String(r) !== String(settings.recent || [])) save({ recent: r }); }
+function suggestBox(input, list, onPick) {
+  const draw = () => {
+    const q = input.value.trim(), codes = q ? matches(q) : (settings.recent || []).slice(0, 8);
+    list.innerHTML = (!q && codes.length ? `<li class="sug-head">${L("Recent", "عمليات بحث سابقة")}</li>` : "") + codes.map((c) =>
+      `<li role="option" data-pick="${esc(c)}"><b class="code">${esc(c)}</b><span>${esc(AR_UI() && AR_NAMES[c] ? AR_NAMES[c] : nameOf(c) || AR_NAMES[c] || "")}</span></li>`).join("");
+    list.classList.toggle("hidden", !codes.length);
+  };
+  input.addEventListener("input", draw); input.addEventListener("focus", draw);
+  input.addEventListener("blur", () => setTimeout(() => list.classList.add("hidden"), 150));
+  input.addEventListener("keydown", (e) => { if (e.key === "Escape") list.classList.add("hidden"); });
+  list.addEventListener("mousedown", (e) => { const li = e.target.closest("[data-pick]"); if (!li) return; e.preventDefault(); input.value = li.dataset.pick; list.classList.add("hidden"); onPick(); });
+}
+suggestBox($("#symbol"), $("#symbolSug"), () => $("#searchForm").requestSubmit());
+suggestBox($("#addSym"), $("#addSymSug"), () => $("#addForm").requestSubmit());
+
+/* ================= 4.0: named watchlists; settings.watchlist is always the open list ================= */
+const listsOf = () => (settings.lists && Object.keys(settings.lists).length ? settings.lists : { [L("My list", "قائمتي")]: settings.watchlist || [] });
+const activeList = () => { const l = listsOf(); return l[settings.list_active] ? settings.list_active : Object.keys(l)[0]; };
+function saveWatch(codes) { const lists = { ...listsOf(), [activeList()]: codes }; return save({ watchlist: codes, lists, list_active: activeList() }); }
+function drawLists() {
+  const l = listsOf(), a = activeList();
+  $("#wList").innerHTML = Object.keys(l).map((n) => `<option value="${esc(n)}" ${n === a ? "selected" : ""}>${esc(n)} (${l[n].length})</option>`).join("");
+  $("#wDelList").disabled = Object.keys(l).length < 2;
+}
+function openList(name) {
+  const l = listsOf(); save({ lists: l, list_active: name, watchlist: l[name] || [] });
+  tableRows["#wTable"] = []; $("#wTable tbody").innerHTML = `<tr><td colspan="15" class="muted center">${L("Press \"Scan all\" to check every stock on this list.", "اضغط \"افحص الكل\" لفحص كل أسهم هذه القائمة.")}</td></tr>`;
+  drawChips(); drawLists();
+}
+$("#wList").addEventListener("change", (e) => openList(e.target.value));
+$("#wNew").addEventListener("click", () => {
+  const n = (prompt(L("Name of the new list, e.g. Banks", "اسم القائمة الجديدة، مثل البنوك")) || "").trim().slice(0, 30);
+  if (!n) return; if (listsOf()[n]) return toast(L("A list with this name exists", "توجد قائمة بهذا الاسم"));
+  settings.lists = { ...listsOf(), [n]: [] }; openList(n);
+});
+$("#wRen").addEventListener("click", () => {
+  const old = activeList(), n = (prompt(L("New name", "الاسم الجديد"), old) || "").trim().slice(0, 30);
+  if (!n || n === old || listsOf()[n]) return;
+  const lists = Object.fromEntries(Object.entries(listsOf()).map(([k, v]) => [k === old ? n : k, v]));
+  settings.lists = lists; openList(n);
+});
+$("#wDelList").addEventListener("click", () => {
+  const a = activeList(), l = { ...listsOf() };
+  if (Object.keys(l).length < 2 || !confirm(L(`Delete the list "${a}"? Its stocks are removed from it.`, `حذف القائمة "${a}"؟ ستُزال أسهمها منها.`))) return;
+  delete l[a]; settings.lists = l; openList(Object.keys(l)[0]);
+});
+
+/* sort and filter chips (phones have no column headers to tap) */
+let wSort = null;
+$("#wSortChips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-wsort]"); if (!b) return;
+  const rows = tableRows["#wTable"]; if (!rows || !rows.length) return toast(L("Press Scan all first", "اضغط افحص الكل أولًا"));
+  wSort = wSort === b.dataset.wsort ? null : b.dataset.wsort;
+  $$("#wSortChips .chip").forEach((c) => c.classList.toggle("on", c.dataset.wsort === wSort));
+  const by = { rung: (r) => r.rung, chg: (r) => r.chg, score: (r) => r.score, buy: (r) => r.score }[wSort] || ((r) => r.score);
+  const list = (wSort === "buy" ? rows.filter((r) => r.rung >= 1) : rows).slice().sort((a, b) => (by(b) ?? -99) - (by(a) ?? -99));
+  $("#wTable tbody").innerHTML = list.length ? list.map(resultRow).join("") : `<tr><td colspan="15" class="muted center">${L("No buy signals on this list now.", "لا توجد إشارات شراء في هذه القائمة الآن.")}</td></tr>`;
+});
+
+/* swipe a watchlist row: left removes it (with Undo), right opens a price alert for it */
+let swipe = null;
+$("#wTable").addEventListener("touchstart", (e) => { const tr = e.target.closest("tr[data-go]"); swipe = tr ? { tr, x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+$("#wTable").addEventListener("touchmove", (e) => {
+  if (!swipe) return; const dx = e.touches[0].clientX - swipe.x;
+  if (Math.abs(e.touches[0].clientY - swipe.y) > 30) { swipe.tr.style.transform = ""; swipe = null; return; }
+  swipe.tr.style.transform = `translateX(${Math.max(-120, Math.min(120, dx))}px)`;
+}, { passive: true });
+$("#wTable").addEventListener("touchend", (e) => {
+  if (!swipe) return; const { tr, x } = swipe, dx = e.changedTouches[0].clientX - x, s = tr.dataset.go; swipe = null;
+  tr.style.transform = "";
+  if (Math.abs(dx) < 90) return;
+  const rtl = document.documentElement.dir === "rtl", remove = rtl ? dx > 0 : dx < 0;
+  if (remove) {
+    const before = [...settings.watchlist]; saveWatch(before.filter((c) => c !== s)); drawChips(); tr.remove(); buzz();
+    toastUndo(L(`${s} removed`, `تمت إزالة ${s}`), () => { saveWatch(before); drawChips(); $("#scanBtn").click(); });
+  } else {
+    $("#alSym").value = s; $("#alAbove").focus(); $("#alertForm").scrollIntoView({ behavior: "smooth", block: "center" }); buzz();
+  }
+});
+const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(15); } catch { /* not supported */ } };
+function toastUndo(msg, undo) {
+  toast(msg); const t = $("#toast");
+  const b = document.createElement("button"); b.className = "toast-btn"; b.textContent = L("Undo", "تراجع");
+  b.addEventListener("click", () => { t.classList.add("hidden"); undo(); }, { once: true }); t.appendChild(b);
+}

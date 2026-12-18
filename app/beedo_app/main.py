@@ -405,6 +405,18 @@ class Api:
                [r["symbol"] for r in rows if r.get("symbol", "").startswith(sym[:2])]
         return {"ok": False, "symbol": sym, "suggest": sorted(near)[:4]}
 
+    def stock_names(self):
+        """4.0: every EGX code with its English name, for the search box (Arabic names for the main stocks ship in app.js)."""
+        try:
+            return sorted([r["symbol"], r.get("name") or ""] for r in fundamentals.market() if r.get("symbol"))
+        except Exception as e:
+            return {"error": str(e)}
+
+    @staticmethod
+    def _watched(s):
+        """4.0: the codes on all the named watchlists (the active one is settings["watchlist"])."""
+        return list(dict.fromkeys(s["watchlist"] + [x for v in (s.get("lists") or {}).values() for x in v]))
+
     def sectors(self):
         try:
             return sorted({r["sector"] for r in fundamentals.market() if r.get("sector")})
@@ -650,7 +662,7 @@ class Api:
         """Price alerts reached, and signals that changed since the last check, for the watchlist, alerts and portfolio.
         daily = the phone's check after the close: on an EGX holiday (no stock traded today) it sends nothing."""
         s = self.get_settings()
-        rows = {k: r for k, r in self._rows(s["watchlist"] + [a["symbol"] for a in s["alerts"]] +
+        rows = {k: r for k, r in self._rows(self._watched(s) + [a["symbol"] for a in s["alerts"]] +
                                             [h["symbol"] for h in s["portfolio"]]).items() if not r.get("error")}
         cal = self.calendar_alerts(notify=False)
         if daily and not engine.traded_today(rows, dt.datetime.now(CAIRO).date().isoformat()):

@@ -72,8 +72,8 @@
       <header class="topbar">
         <form id="searchForm" class="search" autocomplete="off">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-          <input id="symbol" list="symbols" placeholder="EGX code, e.g. COMI" maxlength="6" spellcheck="false" aria-label="EGX stock code">
-          <datalist id="symbols"></datalist>
+          <input id="symbol" placeholder="Code or name, e.g. COMI" maxlength="60" spellcheck="false" autocomplete="off" aria-label="EGX stock code or name">
+          <ul class="suggest hidden" id="symbolSug" role="listbox"></ul>
           <button type="submit" class="primary">Analyze</button>
         </form>
         <button id="csvBtn" class="ghost" title="Analyse daily prices from a CSV file">Import CSV</button>
@@ -237,13 +237,20 @@
       <header class="topbar">
         <form id="addForm" class="search">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          <input id="addSym" placeholder="Add EGX code" maxlength="6" spellcheck="false" aria-label="Add stock">
+          <input id="addSym" placeholder="Add a code or name" maxlength="60" spellcheck="false" autocomplete="off" aria-label="Add stock by code or name">
+          <ul class="suggest hidden" id="addSymSug" role="listbox"></ul>
           <button class="ghost" type="submit">Add</button>
         </form>
         <button id="wExport" class="ghost" data-export="#wTable" data-name="Moashir-Trade-watchlist">Export to Excel</button>
         <button id="scanBtn" class="primary">Scan all</button>
       </header>
+      <div class="list-bar"><label>List<select id="wList" aria-label="Watchlist"></select></label>
+        <button class="ghost small" id="wNew">New list</button><button class="ghost small" id="wRen">Rename</button><button class="ghost small" id="wDelList">Delete list</button></div>
       <div id="wChips" class="chips editable"></div>
+      <div class="preset-row" id="wSortChips" role="group" aria-label="Sort and filter">
+        <button class="chip" data-wsort="rung">By signal</button><button class="chip" data-wsort="chg">By today's change</button>
+        <button class="chip" data-wsort="score">By score</button><button class="chip" data-wsort="buy">Buy signals only</button></div>
+      <p class="muted tiny phone-only">On a phone: swipe a row left to remove it, right to set an alert.</p>
       <div class="card table-wrap">
         <table class="table" id="wTable">
           <thead><tr><th data-sort="symbol">Stock</th><th data-sort="close" class="num">Close</th><th data-sort="rung">Signal</th><th data-sort="score" class="num" title="Total of the ticked indicators: 9 = Confirm, 5 = First, 2 = Alarm">Score</th><th data-sort="quality_score">Company</th><th data-sort="pe" class="num">P/E</th><th data-sort="pb" class="num">P/B</th><th data-sort="roe" class="num">ROE</th><th data-sort="net_margin" class="num">Net margin</th><th data-sort="debt_to_equity" class="num">Debt/Eq.</th><th data-sort="eps_growth" class="num">EPS growth</th><th data-sort="dividend_yield" class="num">Div. yield</th><th data-sort="market_cap" class="num">Mkt cap</th><th data-sort="perf_ytd" class="num">YTD</th><th data-sort="verdict">View</th></tr></thead>

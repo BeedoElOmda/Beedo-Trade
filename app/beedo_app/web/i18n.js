@@ -636,3 +636,11 @@ Object.assign(AR, {
   "Back": "رجوع", "Close": "إغلاق", "Show the welcome tour again": "اعرض جولة الترحيب مرة أخرى", "Answer the risk questions again": "أجب عن أسئلة المخاطرة مرة أخرى",
   "Your profile:": "ملفك:",
 });
+
+/* 4.0 stage 4: watchlists */
+Object.assign(AR, {
+  "List": "القائمة", "New list": "قائمة جديدة", "Rename": "إعادة تسمية", "Delete list": "احذف القائمة", "By signal": "حسب الإشارة",
+  "By today's change": "حسب تغير اليوم", "By score": "حسب النقاط", "Buy signals only": "إشارات الشراء فقط",
+  "On a phone: swipe a row left to remove it, right to set an alert.": "على الهاتف: اسحب الصف لليسار لإزالته، ولليمين لضبط تنبيه.",
+  "Code or name, e.g. COMI": "الرمز أو الاسم، مثل COMI أو التجاري الدولي", "Add a code or name": "أضف رمزًا أو اسمًا",
+});
