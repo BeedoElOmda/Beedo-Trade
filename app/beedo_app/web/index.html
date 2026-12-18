@@ -301,6 +301,10 @@
         <label>Average buy price (EGP)<input id="pPrice" type="number" min="0" step="any"></label>
         <button class="primary" type="submit">Add holding</button>
       </form>
+      <div class="filters short-only" id="shortCosts">
+        <label>Borrow fee for shorts, % a year<input id="sFee" type="number" min="0" max="50" step="0.1" placeholder="0"></label>
+        <label>Margin interest, % a year<input id="sInt" type="number" min="0" max="50" step="0.1" placeholder="0"></label>
+      </div>
       <div id="pSample"></div>
       <div class="stats" id="pTotals"></div>
       <div class="card table-wrap" style="margin-top:16px">
@@ -427,7 +431,8 @@
           <div class="segmented" id="newsKind" role="radiogroup" aria-label="Which news"><button data-kind="mine" role="radio" aria-checked="true">My stocks</button><button data-kind="general" role="radio" aria-checked="false">General news</button></div>
           <div class="segmented hidden" id="newsTopic" role="radiogroup" aria-label="News topic"><button data-topic="egx" role="radio" aria-checked="true">EGX</button><button data-topic="gold" role="radio" aria-checked="false">Gold &amp; Silver</button></div>
         </div>
-        <p class="muted tiny hidden" id="newsMine">Your watchlist and portfolio stocks, searched by company name over the last 14 days.</p>
+        <div class="segmented" id="newsLang" role="radiogroup" aria-label="News language"><button data-nlang="" role="radio" aria-checked="true">All</button><button data-nlang="ar" role="radio" aria-checked="false">Arabic</button><button data-nlang="en" role="radio" aria-checked="false">English</button></div>
+      <p class="muted tiny hidden" id="newsMine">Your watchlist and portfolio stocks, searched by company name over the last 14 days.</p>
         <div id="newsError" class="notice error hidden"></div>
         <div id="newsList" class="news-list"><div class="skeleton h160"></div></div>
         <p class="muted tiny" id="newsNote">Headlines from Google News. Tap one to read it on the publisher's site. Mo'ashir Trade doesn't check or endorse the news.</p>
@@ -473,6 +478,8 @@
           <label class="wide">Codes<input id="cSyms" spellcheck="false" placeholder="COMI ETEL TMGH"></label>
           <button class="primary" type="submit">Compare</button>
         </form>
+        <div class="cmp-legend" id="cLegend"></div>
+        <div class="chart cmp-chart hidden" id="cChart" aria-label="The stocks on one chart, as % change over 6 months"></div>
         <div class="table-wrap"><table class="table" id="cTable"><tbody></tbody></table></div>
       </div>
       <div class="card table-wrap" style="margin-top:16px" id="industryCard">
@@ -547,6 +554,9 @@
               <label>Quiet hours<select id="nQuiet"><option value="">None</option><option value="22-8">10 pm to 8 am</option><option value="20-9">8 pm to 9 am</option><option value="0-24">All day (pause notifications)</option></select></label>
             </div>
             <p class="muted tiny">Targets, stops, short-selling warnings and your calendar reminders always notify, except in quiet hours.</p>
+            <h3 style="margin-top:16px">Feedback</h3>
+            <p class="muted tiny">Ideas, problems or questions: send them on WhatsApp to the developer, <span dir="ltr">@BeedoOmda</span>.</p>
+            <div class="links"><button class="primary small" id="waFeedback">Send feedback on WhatsApp</button></div>
             <div class="links"><button class="ghost small" id="tourAgain">Show the welcome tour again</button><button class="ghost small" id="wizAgain">Answer the risk questions again</button></div>
           </div>
           <div class="card span3">

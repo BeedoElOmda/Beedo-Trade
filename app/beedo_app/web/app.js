@@ -90,7 +90,10 @@ function go(page) {
   if (page === "metals" && !metalsLoaded) { loadMetals(); loadGoldFunds(); }
   if (page === "calendar" && !calLoaded) loadCalendar();
   if (page === "news") loadNews();
-  if (page === "portfolio") { loadPortfolio(); fillBudget(); loadJournal(); loadPaper(); }
+  if (page === "portfolio") {
+    loadPortfolio(); fillBudget(); loadJournal(); loadPaper();
+    $("#sFee").value = settings.short_fee || ""; $("#sInt").value = settings.short_interest || "";
+  }
   if (page === "home") renderHome();
   if ($("#setCard") && $("#setCard").closest(".page.active")) drawNotify();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
@@ -1113,7 +1116,9 @@ async function loadNews() {
   }
   list.innerHTML = n.items.length ? n.items.map((x) => `<a class="news-item" href="#" data-url="${esc(x.url)}" dir="auto">
       <span class="news-title">${x.symbol ? `<span class="news-sym" dir="ltr">${esc(x.symbol)}</span>` : ""}${esc(x.title)}</span><span class="muted tiny">${esc(x.source)}${x.time ? ` · ${esc(ago(x.time))}` : ""}</span></a>`).join("")
-    : `<p class="muted">${esc(mine ? L("No headlines about your stocks in the last 14 days.", "لا عناوين عن أسهمك في آخر 14 يومًا.") : L("No headlines in the last 7 days.", "لا عناوين في آخر 7 أيام."))}</p>`;
+    : "";
+  if (n.items.length) { newsLangApply(); return; }
+  list.innerHTML = `<p class="muted">${esc(mine ? L("No headlines about your stocks in the last 14 days.", "لا عناوين عن أسهمك في آخر 14 يومًا.") : L("No headlines in the last 7 days.", "لا عناوين في آخر 7 أيام."))}</p>`;
 }
 $("#calRefresh").addEventListener("click", () => { calLoaded = false; $("#calList").innerHTML = '<div class="skeleton h160"></div>'; loadCalendar(); });
 $("#newsRefresh").addEventListener("click", loadNews);
@@ -1467,7 +1472,8 @@ async function loadPortfolio() {
     const stat = (k, v, s = "") => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     $("#pTotals").innerHTML = stat("Cost", `${fmt(p.cost, 0)} EGP`) + stat("Value", `${fmt(p.value, 0)} EGP`, "at the last close") +
       stat("Profit / loss", `<span class="${p.pl >= 0 ? "pos" : "neg"}">${fmt(p.pl, 0)} EGP</span>`) + stat("Return", signed(p.pl_pct)) +
-      (p.div_year ? stat(L("Dividends a year", "التوزيعات في السنة"), `${fmt(p.div_year, 0)} EGP`, L("estimate from the current yield", "تقدير من العائد الحالي")) : "");
+      (p.div_year ? stat(L("Dividends a year", "التوزيعات في السنة"), `${fmt(p.div_year, 0)} EGP`, L("estimate from the current yield", "تقدير من العائد الحالي")) : "") +
+      (p.hedge && !rookie() ? stat(L("To hedge (EGX30 ETF short)", "للتحوط (بيع صندوق EGX30 على المكشوف)"), `${fmt(p.hedge.value, 0)} EGP`, L(`margin about ${fmt(p.hedge.margin, 0)} EGP; protects against a market-wide fall`, `هامش نحو ${fmt(p.hedge.margin, 0)} ج.م؛ يحمي من هبوط السوق كله`)) : "");
     // 3.0.1: the remove button sits beside the code, so it stays on screen on a phone (testers couldn't reach the last column)
     const del = (r) => `<button class="x" data-hold-del="${r.i}" aria-label="${esc(L(`Remove ${r.symbol}`, `حذف ${r.symbol}`))}" title="${esc(L("Remove", "حذف"))}">✕</button>`;
     body.innerHTML = p.rows.map((r) => r.error
@@ -1486,7 +1492,12 @@ function shortAction(r) {
   const near = s.status === "near" ? L(` Close to the margin call (${fmt(s.margin_call)}).`, ` قريب من طلب تغطية الهامش (${fmt(s.margin_call)}).`) : "";
   const sig = r.rung >= 1 ? L("The signal turned up: consider buying back (closing the short).", "الإشارة اتجهت للصعود: فكّر في إعادة الشراء (إغلاق المركز).")
     : L("Hold the short; buy back at your stop or at the target.", "احتفظ بالمركز؛ أعد الشراء عند وقف الخسارة أو الهدف.");
-  return esc(sig + near) + `<div class="muted tiny">${L(`Collateral ${fmt(s.collateral_pct, 0)}% · call at ${fmt(s.margin_call)}`, `الضمان ${fmt(s.collateral_pct, 0)}% · الطلب عند ${fmt(s.margin_call)}`)}</div>`;
+  // 4.0: collateral gauge from the forced buy-back (130%) to the start (150%+), the trailing stop and the running cost
+  const g = Math.max(0, Math.min(100, ((s.collateral_pct || 0) - 130) / 30 * 100)), gc = s.status === "ok" ? "var(--up)" : "var(--down)";
+  const run = r.running && r.running.days ? `<div class="muted tiny">${L(`Cost so far ${fmt(r.running.cost, 0)} EGP over ${r.running.days} days · break-even ${fmt(r.running.break_even)}`, `التكلفة حتى الآن ${fmt(r.running.cost, 0)} ج.م خلال ${r.running.days} يومًا · التعادل ${fmt(r.running.break_even)}`)}</div>` : "";
+  return esc(sig + near) + `<div class="gauge" role="meter" aria-valuemin="130" aria-valuemax="160" aria-valuenow="${s.collateral_pct}" aria-label="${esc(L("Collateral", "الضمان"))}"><span style="width:${g}%;background:${gc}"></span><i style="left:33.3%"></i></div>`
+    + `<div class="muted tiny">${L(`Collateral ${fmt(s.collateral_pct, 0)}% · call at ${fmt(s.margin_call)} (140%) · forced at ${fmt(s.forced)} (130%)`, `الضمان ${fmt(s.collateral_pct, 0)}% · الطلب عند ${fmt(s.margin_call)} (140%) · الإجباري عند ${fmt(s.forced)} (130%)`)}</div>`
+    + (r.trail_stop ? `<div class="muted tiny">${L(`Trailing stop ${fmt(r.trail_stop)} (5% above the lowest close)`, `وقف متحرك ${fmt(r.trail_stop)} (5% فوق أدنى إغلاق)`)}</div>` : "") + run;
 }
 $("#pRefresh").addEventListener("click", () => { loadPortfolio(); loadJournal(); });
 /* 3.0: a code is checked against the EGX list before it is saved, and the same stock bought twice becomes one
@@ -1529,7 +1540,7 @@ $("#pForm").addEventListener("submit", (e) => {
     const had = (settings.sample ? [] : settings.portfolio || []).find((h) => h.symbol === symbol);
     if (had && (had.side || "long") !== side) return toast(L(`${symbol} is already in your portfolio as ${had.side === "short" ? "a short" : "owned"}`, `${symbol} موجود في محفظتك بالفعل`));
     // 4.0: the first real holding replaces the sample, so the two never merge
-    await save({ portfolio: mergeHoldings([...(settings.sample ? [] : settings.portfolio || []), { symbol, qty, price, ...(side === "short" ? { side } : {}) }]), sample: false });
+    await save({ portfolio: mergeHoldings([...(settings.sample ? [] : settings.portfolio || []), { symbol, qty, price, ...(side === "short" ? { side, date: new Date().toISOString().slice(0, 10) } : {}) }]), sample: false });
     if (had) toast(L(`${symbol} is already in your portfolio: the quantities were added and the average price updated`,
                      `${symbol} موجود في محفظتك بالفعل: تمت إضافة الكمية وتحديث متوسط سعر الشراء`));
     form.reset(); loadPortfolio();
@@ -1631,8 +1642,28 @@ $("#cForm").addEventListener("submit", async (e) => {
       + line("P/E", (r) => mark(r, "pe", true)) + line("P/B", (r) => mark(r, "pb", true)) + line("ROE", (r) => mark(r, "roe"))
       + line(L("Div. yield", "عائد التوزيع"), (r) => mark(r, "dividend_yield")) + line(L("Debt/Eq.", "الدين/الملكية"), (r) => mark(r, "debt_to_equity", true))
       + line(L("View", "الرأي"), (r) => verdictChip(r.verdict));
+    drawCompare(ok.map((r) => r.symbol));
   });
 });
+/* 4.0: the compared stocks on one chart, each as % change over 6 months */
+let cmpChart = null;
+async function drawCompare(syms) {
+  const box = $("#cChart"), LC = window.LightweightCharts;
+  if (cmpChart) { cmpChart.remove(); cmpChart = null; }
+  $("#cLegend").innerHTML = ""; box.classList.add("hidden");
+  if (!LC || syms.length < 2) return;
+  const r = await api("compare_lines", syms);
+  if (!r || r.error) return;
+  box.classList.remove("hidden");
+  cmpChart = LC.createChart(box, { ...chartOpts(), rightPriceScale: { borderColor: css("--line") }, localization: { priceFormatter: (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%` } });
+  const cols = [css("--accent"), css("--ma9"), css("--ma18"), css("--ma5")];
+  Object.entries(r.lines).forEach(([s, pts], i) => {
+    cmpChart.addLineSeries({ color: cols[i], lineWidth: 2, priceLineVisible: false, title: s }).setData(pts);
+    const last = pts.length ? pts[pts.length - 1].value : 0;
+    $("#cLegend").insertAdjacentHTML("beforeend", `<span><i style="background:${cols[i]}"></i>${esc(s)} <b>${last > 0 ? "+" : ""}${fmt(last, 1)}%</b></span>`);
+  });
+  cmpChart.timeScale().fitContent();
+}
 $("#cTable").addEventListener("click", (e) => { const a = e.target.closest("[data-go-sym]"); if (a) { e.preventDefault(); analyse(a.dataset.goSym); } });
 
 /* ---------- 3.0: automatic price updates ----------
@@ -2134,3 +2165,33 @@ document.addEventListener("click", async (e) => {
   await save({ paper: settings.paper.filter((_, k) => k !== i), paper_done: [...(settings.paper_done || []), { symbol: t.symbol, pct }].slice(-200) });
   toast(L(`Practice trade closed: ${t.symbol} ${pctTxt}`, `أُغلقت الصفقة التجريبية: ${t.symbol} ${pctTxt}`)); loadPaper();
 }, true);
+
+/* ================= 4.0 stage 7 ================= */
+/* feedback on WhatsApp to the developer's username (never a phone number): WhatsApp has no official link that opens a
+   chat by username yet, so this opens WhatsApp's own send screen with the message filled in; the user picks @BeedoOmda.
+   shortcut: switch to the official username link when WhatsApp publishes one */
+$("#waFeedback").addEventListener("click", () => {
+  const v = ($("#verTag").textContent || "").trim();
+  const text = L(`To @BeedoOmda, feedback on Mo'ashir Trade ${v} (English):\n`, `إلى @BeedoOmda، ملاحظات على مؤشر تريد ${v} (عربي):\n`);
+  api("open_url", `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`);
+  toast(L("In WhatsApp, search for @BeedoOmda and send", "في واتساب ابحث عن @BeedoOmda ثم أرسل"));
+});
+
+/* news language: All, Arabic or English (a headline with Arabic letters counts as Arabic) */
+let newsLangSel = "";
+function newsLangApply() {
+  $$("#newsList .news-item").forEach((a) => {
+    const ar = /[\u0600-\u06FF]/.test(a.querySelector(".news-title").textContent);
+    a.classList.toggle("hidden", newsLangSel === "ar" ? !ar : newsLangSel === "en" ? ar : false);
+  });
+}
+$("#newsLang").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-nlang]"); if (!b) return;
+  $$("#newsLang button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+  newsLangSel = b.dataset.nlang; newsLangApply();
+});
+
+/* the running cost of a short: the user's broker's yearly borrow fee and margin interest */
+$("#shortCosts").addEventListener("change", () => {
+  save({ short_fee: Number($("#sFee").value) || 0, short_interest: Number($("#sInt").value) || 0 }).then(loadPortfolio);
+});

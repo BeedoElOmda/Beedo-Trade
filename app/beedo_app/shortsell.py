@@ -78,9 +78,49 @@ def position(entry, qty, price):
             "status": "forced" if price >= forced else "call" if price >= call else "near" if price >= call * 0.97 else "ok"}
 
 
+TRAIL_PCT, SQUEEZE_PCT, LIMIT_NEAR_PCT = 5.0, 5.0, 8.0  # 4.0: trailing stop distance, a sharp jump, near the daily limit
+
+
+def trail(h, close):
+    """4.0: trailing stop for an open short: it follows the lowest close since the short was opened, TRAIL_PCT above it."""
+    low = min(h.get("low") or h["price"], close)
+    return low, round(low * (1 + (h.get("trail_pct") or TRAIL_PCT) / 100), 2)
+
+
+def watch(h, row):
+    """4.0: warnings for an open short from today's move: a sharp jump (squeeze) or close to the exchange's daily limit."""
+    chg, sym = row.get("chg"), h["symbol"]
+    if chg is None or chg < SQUEEZE_PCT:
+        return []
+    if chg >= LIMIT_NEAR_PCT:
+        return [{"symbol": sym, "kind": "short", "text": f"Short {sym} is up {chg:+.1f}% today, close to the exchange's daily limit: check your stop and margin"}]
+    return [{"symbol": sym, "kind": "short", "text": f"Short {sym} jumped {chg:+.1f}% today: a possible short squeeze, check your stop"}]
+
+
+def running_cost(h, price, today, fee_pct=0.0, interest_pct=0.0):
+    """4.0: what an open short has cost so far: the lending fee on the shares' value plus interest on the margin,
+    both yearly rates the user enters, and the break-even buy-back price after those costs."""
+    try:
+        days = max(0, (today - dt.date.fromisoformat(h["date"])).days)
+    except (KeyError, TypeError, ValueError):
+        days = 0
+    cost = h["qty"] * price * fee_pct / 100 * days / 365 + h["qty"] * h["price"] * MARGIN * interest_pct / 100 * days / 365
+    return {"days": days, "cost": round(cost, 2), "break_even": round(h["price"] - cost / h["qty"], 2) if h["qty"] else None}
+
+
+def hedge(long_value):
+    """4.0: shorting about the same value of the EGX30 ETF offsets a market-wide fall in the stocks you own."""
+    return {"value": round(long_value), "margin": round(long_value * MARGIN)}
+
+
 def selftest():
     p = position(100, 10, 100)
     assert p["collateral_pct"] == 150.0 and p["margin_call"] == 107.14 and p["forced"] == 115.38 and p["status"] == "ok"
     assert position(100, 10, 108)["status"] == "call" and position(100, 10, 116)["status"] == "forced"
     assert position(100, 10, 105)["status"] == "near" and position(100, 10, 90)["pl"] == 100
     assert len(BUILTIN["symbols"]) == 80 == len(set(BUILTIN["symbols"]))
+    assert trail({"price": 100}, 90) == (90, 94.5) and trail({"price": 100, "low": 80}, 90) == (80, 84.0)
+    assert watch({"symbol": "X"}, {"chg": 2}) == [] and "squeeze" in watch({"symbol": "X"}, {"chg": 6})[0]["text"]
+    assert "daily limit" in watch({"symbol": "X"}, {"chg": 9})[0]["text"]
+    c = running_cost({"qty": 10, "price": 100, "date": "2026-01-01"}, 100, dt.date(2027, 1, 1), fee_pct=3.65, interest_pct=0)
+    assert c == {"days": 365, "cost": 36.5, "break_even": 96.35}

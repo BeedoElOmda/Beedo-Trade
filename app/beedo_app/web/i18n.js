@@ -664,3 +664,12 @@ Object.assign(AR, {
   "Pretend money: try the signals without risk": "أموال افتراضية: جرّب الإشارات بلا مخاطرة",
   "Entry": "الدخول", "Stop": "وقف الخسارة", "Target": "الهدف", "Status": "الحالة",
 });
+
+/* 4.0 stage 7 */
+Object.assign(AR, {
+  "Feedback": "ملاحظاتك", "Send feedback on WhatsApp": "أرسل ملاحظاتك على واتساب",
+  "Ideas, problems or questions: send them on WhatsApp to the developer,": "أفكار أو مشاكل أو أسئلة: أرسلها على واتساب إلى المطوّر،",
+  "All": "الكل", "Arabic": "العربية", "English": "الإنجليزية", "News language": "لغة الأخبار",
+  "Borrow fee for shorts, % a year": "رسوم اقتراض الأسهم للمكشوف، % سنويًا", "Margin interest, % a year": "فائدة الهامش، % سنويًا",
+  "The stocks on one chart, as % change over 6 months": "الأسهم على رسم واحد، كنسبة تغير خلال 6 أشهر",
+});

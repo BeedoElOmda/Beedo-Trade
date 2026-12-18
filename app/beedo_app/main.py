@@ -612,6 +612,22 @@ class Api:
         except Exception as e:
             return {"error": str(e)}
 
+    def compare_lines(self, symbols, days=183):
+        """4.0: 2 to 4 stocks on one chart: each one's closes as % change from the first common day of the period."""
+        syms = [str(x).upper() for x in symbols or []][:4]
+        missing = [x for x in syms if x not in self._daily]
+        if missing:
+            self.scan(missing)
+        series = {x: self._daily.get(x) or [] for x in syms}
+        cut = (dt.date.today() - dt.timedelta(days=int(days))).isoformat()
+        common = set.intersection(*[{b["d"] for b in bs if b["d"] >= cut} for bs in series.values()]) if all(series.values()) else set()
+        if not common:
+            return {"error": "No common trading days for these stocks."}
+        start = min(common)
+        return {"start": start, "lines": {x: [{"time": b["d"], "value": round((b["c"] / base - 1) * 100, 2)}
+                                              for b in bs if b["d"] >= start]
+                                          for x, bs in series.items() for base in [next(b["c"] for b in bs if b["d"] == start)]}}
+
     def track_record(self, symbol, days=20):
         """4.0: how often each signal on this stock moved the right way `days` trading days later, over the last year."""
         try:
@@ -681,6 +697,8 @@ class Api:
             return {"hits": cal, "checked": len(rows), "closed": True}
         hits = (engine.alerts(rows, s["alerts"], s["signals"]) + self._short_alerts(s["portfolio"], rows) + cal
                 + engine.plan_hits(s["portfolio"], rows) + engine.plan_hits(paper, rows, practice=True))
+        if (s.get("level") or "rookie") != "rookie":
+            hits += self._short_watch(s, rows)
         prefs = s.get("alert_prefs")
         if daily and prefs and prefs.get("summary"):  # 4.0: one summary notification after the close
             summ = engine.daily_summary(s["watchlist"], rows)
@@ -688,13 +706,59 @@ class Api:
                 hits.append(summ)
         if WIDGET:  # 3.2: the phone's Home screen widget shows the watchlist signals of this check
             try:
-                WIDGET(engine.widget_lines(s["watchlist"], rows))
+                try:  # 4.0: EGX30 for the small 1x1 widget
+                    mh = fundamentals.market_health()
+                    idx = (mh.get("egx30"), mh.get("egx30_change"))
+                except Exception:
+                    idx = None
+                WIDGET(engine.widget_lines(s["watchlist"], rows, idx))
             except Exception:
                 traceback.print_exc()
         self.save_settings({"signals": {k: r["rung"] for k, r in rows.items()}})
         if NOTIFY:
             self._notify_new(engine.notify_filter(hits, prefs, dt.datetime.now(CAIRO).hour))
         return {"hits": hits, "checked": len(rows)}
+
+    def _short_watch(self, s, rows):
+        """4.0: trailing stops and sharp jumps on open shorts, dividends due while short, new Sell signals on short-list
+        stocks you watch, and changes to the exchange's short-selling list."""
+        out, port, today = [], s["portfolio"], dt.datetime.now(CAIRO).date()
+        months = {today.isoformat()[:7], (today.replace(day=1) + dt.timedelta(days=32)).isoformat()[:7]}
+        moved = False
+        for h in port:
+            r = rows.get(h["symbol"])
+            if h.get("side") != "short" or not r:
+                continue
+            low, stop = shortsell.trail(h, r["close"])
+            if low != h.get("low"):
+                h["low"], moved = low, True
+            if r["close"] >= stop:
+                out.append({"symbol": h["symbol"], "kind": "stop", "text": f"Short {h['symbol']} at {r['close']} reached its trailing stop {stop}: consider buying back"})
+            out += shortsell.watch(h, r)
+            exp = ((self._dividend(h["symbol"]) or {}).get("expected") or {}).get("month")
+            if exp in months:
+                out.append({"symbol": h["symbol"], "kind": "short", "text": f"Short {h['symbol']}: a dividend is usually paid around {exp}; while short you pay it to the lender"})
+        try:
+            syms = set(shortsell.load()["symbols"])
+        except Exception:
+            syms = set()
+        known, save = s.get("short_known"), {}
+        if syms and known is not None and set(known) != syms:
+            add, rem = sorted(syms - set(known)), sorted(set(known) - syms)
+            out.append({"symbol": "", "kind": "short", "text": "The EGX short-selling list changed." + (f" Added: {', '.join(add)}." if add else "")
+                        + (f" Removed: {', '.join(rem)}." if rem else "")})
+        if syms and (known is None or set(known) != syms):
+            save["short_known"] = sorted(syms)
+        shorted = {h["symbol"] for h in port if h.get("side") == "short"}
+        for sym, r in rows.items():
+            old = s["signals"].get(sym)
+            if sym in syms and sym not in shorted and r["rung"] <= -2 and old is not None and old > -2:
+                out.append({"symbol": sym, "kind": "signal", "text": f"{sym}: {engine.RUNGS[r['rung']]} on a stock that can be sold short"})
+        if moved:
+            save["portfolio"] = port
+        if save:
+            self.save_settings(save)
+        return out
 
     @staticmethod
     def _short_alerts(holdings, rows):
@@ -814,7 +878,14 @@ class Api:
             y = dy.get(r["symbol"])
             if y and r.get("value") and not r.get("short"):
                 r["div_year"] = round(r["value"] * y / 100)
+            if r.get("short") and r.get("close"):  # 4.0: trailing stop and what the short has cost so far
+                r["trail_stop"] = shortsell.trail(h, r["close"])[1]
+                r["running"] = shortsell.running_cost(h, r["close"], dt.datetime.now(CAIRO).date(),
+                                                      float(s.get("short_fee") or 0), float(s.get("short_interest") or 0))
         p["div_year"] = sum(r.get("div_year", 0) for r in p.get("rows", []))
+        longs = sum(r.get("value") or 0 for r in p.get("rows", []) if not r.get("short") and r["symbol"] not in metals.METALS)
+        if not practice and longs:
+            p["hedge"] = shortsell.hedge(longs)
         return p
 
     # ---------- export, updates ----------

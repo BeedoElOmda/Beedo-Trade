@@ -48,3 +48,12 @@ def test_target_and_stop_hits_and_daily_summary():
     s = engine.daily_summary(["COMI", "ETEL", "XXXX"], rows)
     assert "1 buy and 1 sell" in s["text"] and "ETEL -3.0%" in s["text"]
     assert engine.daily_summary(["XXXX"], rows) is None
+
+
+def test_holdings_keep_their_date_stop_and_target(tmp_path):
+    from beedo_app import store
+    db = store.Store(tmp_path / "m.db")
+    db.set_holdings([{"symbol": "comi", "qty": 10, "price": 100, "side": "short", "date": "2026-12-01", "low": 95.5},
+                     {"symbol": "ETEL", "qty": 5, "price": 40, "stop": 36, "target": 48, "junk": 1}])
+    assert db.holdings() == [{"symbol": "COMI", "qty": 10, "price": 100, "side": "short", "date": "2026-12-01", "low": 95.5},
+                             {"symbol": "ETEL", "qty": 5, "price": 40, "stop": 36, "target": 48}]

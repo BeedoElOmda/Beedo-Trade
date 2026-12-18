@@ -620,3 +620,12 @@ body.chart-full .chart-card .rsi-head, body.chart-full .chart-card #rsiChart, bo
 /* 4.0 stage 6 */
 .filters label.check { flex-direction: row; align-items: center; gap: 8px; flex: 1 1 100%; font-size: 14px; color: var(--text); font-weight: 400; min-height: 40px; }
 .settings-row label.check input { width: 20px; height: 20px; min-width: 0; margin: 0; flex: none; }
+
+/* 4.0 stage 7 */
+.gauge { position: relative; height: 8px; border-radius: 4px; background: var(--line); margin: 6px 0 2px; overflow: hidden; max-width: 220px; }
+.gauge span { display: block; height: 100%; border-radius: 4px; }
+.gauge i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--muted); }
+.cmp-chart { height: 260px; margin: 8px 0 12px; }
+.cmp-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; margin-top: 8px; }
+.cmp-legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-inline-end: 6px; vertical-align: middle; }
+#newsLang { margin-top: 8px; }

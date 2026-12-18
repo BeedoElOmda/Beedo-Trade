@@ -714,9 +714,11 @@ def journal(trades):
             "win_rate": round(len(wins) / len(closed) * 100) if closed else None, "avg_gain_pct": avg([r["pl_pct"] for r in wins]),
             "avg_loss_pct": avg([r["pl_pct"] for r in losses]), "total_pl": round(sum(r["pl"] for r in closed), 2), "signals": signals}
 
-def widget_lines(watchlist, rows):
-    """3.2: the phone widget's text: one watchlist stock a line, CODE|signal|day change|rung (strongest buys first)."""
+def widget_lines(watchlist, rows, index=None):
+    """3.2: the phone widget's text: one watchlist stock a line, CODE|signal|day change|rung|close (strongest buys first;
+    4.0 added the close). 4.0: index = (EGX30 value, change %) puts a first line #EGX30|value|change for the 1x1 widget."""
     got = [rows[s] for s in watchlist if s in rows and not rows[s].get("error")]
     got.sort(key=lambda r: -r["rung"])
     chg = lambda c: "" if c is None else f"{c:+.1f}%"
-    return "\n".join(f"{r['symbol']}|{RUNGS[r['rung']]}|{chg(r.get('chg'))}|{r['rung']}" for r in got)
+    head = [f"#EGX30|{index[0]:,.0f}|{chg(index[1])}"] if index and index[0] else []
+    return "\n".join(head + [f"{r['symbol']}|{RUNGS[r['rung']]}|{chg(r.get('chg'))}|{r['rung']}|{r['close']:g}" for r in got])
