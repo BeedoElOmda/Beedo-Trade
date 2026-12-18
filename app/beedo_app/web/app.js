@@ -54,7 +54,7 @@ function sharBadge(sym) {
 /* 3.2: stocks that can be sold short on the EGX get a "Short" badge (hidden at the Rookie level) */
 let SHORTS = new Set(), shortInfo = null;
 const rookie = () => (settings.level || "rookie") === "rookie";
-const applyLevel = () => document.body.classList.toggle("no-short", rookie());
+const applyLevel = () => { document.body.classList.toggle("no-short", rookie()); document.body.classList.toggle("rookie", rookie()); };
 function shortBadge(sym) {
   if (!SHORTS.has(sym) || rookie()) return "";
   return ` <span class="halal short-badge" title="${esc(L("Can be sold short on the EGX (covered short selling)", "يمكن بيعه على المكشوف في البورصة المصرية"))}">${L("Short", "مكشوف")}</span>`;
@@ -242,7 +242,7 @@ function drawActions(d) {
 function closeIntro() { $("#intro").classList.add("hidden"); try { localStorage.setItem("introSeen", "1"); } catch { /* storage off */ } }
 try { if (!localStorage.getItem("introSeen")) $("#intro").classList.remove("hidden"); } catch { /* storage off */ }
 $("#introOk").addEventListener("click", closeIntro);
-$("#introProfile").addEventListener("click", () => { closeIntro(); go("portfolio"); setTimeout(() => $("#rulesCard").scrollIntoView({ behavior: "smooth" }), 50); });
+$("#introProfile").addEventListener("click", () => { closeIntro(); riskWizard(); });
 $("#personal").addEventListener("click", (e) => {
   const a = e.target.closest("[data-go-page]");
   if (!a) return;
@@ -709,7 +709,7 @@ function homeSteps(rookie) {
   const steps = [
     [!!settings.budget, L("Set your budget", "حدّد ميزانيتك"), "portfolio", "#budgetCard",
       L("Keep 3 to 12 months of spending aside before you invest, so you never have to sell at a bad time.", "احتفظ بمصروف 3 إلى 12 شهرًا جانبًا قبل أن تستثمر، حتى لا تضطر للبيع في وقت سيئ.")],
-    [!!settings.profile, L("Answer the risk questions", "أجب عن أسئلة المخاطرة"), "portfolio", "#rulesCard",
+    [!!settings.profile, L("Answer the risk questions", "أجب عن أسئلة المخاطرة"), "wizard", "",
       L("Six questions set how much you risk per trade and how many stocks you hold.", "ستة أسئلة تحدد ما تخاطر به في كل صفقة وعدد الأسهم التي تملكها.")],
     [(settings.watchlist || []).length > 0, L("Build a watchlist", "أنشئ قائمة متابعة"), "watchlist", "",
       L("Follow a few companies you understand. Start with strong ones, and Sharia-compliant ones if that matters to you.", "تابع شركات قليلة تفهمها. ابدأ بالقوية منها، والمتوافقة مع الشريعة إن كان ذلك يهمك.")],
@@ -754,11 +754,12 @@ const homeApi = (name, ...args) => (homeCache[name] = homeCache[name] || api(nam
 async function homePortfolio() {
   const title = L("Portfolio", "المحفظة");
   if (!(settings.portfolio || []).length) return homeCard(title,
-    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>`, false, goBtn("portfolio", L("Add what you own", "أضف ما تملكه")));
+    `<p class="muted">${L("Nothing added yet. Add what you own, or try sample holdings to see how profit, loss and signals look.", "لم تُضف شيئًا بعد. أضف ما تملكه، أو جرّب أسهمًا تجريبية لترى شكل الربح والخسارة والإشارات.")}</p>` +
+    `<div class="btn-row">${goBtn("portfolio", L("Add what you own", "أضف ما تملكه"))}${goBtn("sample", L("Try sample data", "جرّب بيانات تجريبية"))}</div>`);
   const p = await homeApi("portfolio");
   if (!p || p.error) return homeCard(title, `<p class="why">${esc(p ? p.error : L("Couldn't load the portfolio", "تعذّر تحميل المحفظة"))}</p>`);
   const sells = p.rows.filter((r) => r.rung < 0).map((r) => r.symbol);
-  return homeCard(title, `<div class="home-sum"><div><span class="k">${L("Value", "القيمة")}</span><b>${fmt(p.value, 0)} EGP</b></div>`
+  return homeCard(title, sampleNote() + `<div class="home-sum"><div><span class="k">${L("Value", "القيمة")}</span><b>${fmt(p.value, 0)} EGP</b></div>`
     + `<div><span class="k">${L("Profit / loss", "الربح / الخسارة")}</span><b>${fmt(p.pl, 0)} EGP ${signed(p.pl_pct)}</b></div></div>`
     + homeTable(p.rows.filter((r) => !r.error), { head: L("P/L", "ربح/خسارة"), cell: (r) => signed(r.pl_pct) })
     + (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : ""), false, goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
@@ -782,7 +783,8 @@ async function homeWatchRows(list) {
 async function homeWatchlist() {
   const title = L("Watchlist", "قائمة المتابعة"), list = settings.watchlist || [];
   if (!list.length) return homeCard(title,
-    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>`, false, goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة")));
+    `<p class="muted">${L("Nothing added yet. Add a stock to follow its signal every day.", "لم تُضف شيئًا بعد. أضف سهمًا لتتابع إشارته كل يوم.")}</p>` +
+    `<div class="btn-row">${goBtn("watchlist", L("Add a stock", "أضف سهمًا"))}${goBtn("sample", L("Try sample data", "جرّب بيانات تجريبية"))}</div>`);
   const rows = await homeWatchRows(list);
   const sig = settings.signals || {}, rungOf = (s) => { const r = rows.find((x) => x.symbol === s); return r ? r.rung : sig[s]; };
   const buys = list.filter((s) => rungOf(s) >= 2), sells = list.filter((s) => rungOf(s) <= -2);
@@ -806,10 +808,13 @@ async function homeToday() {
   const tone = ok ? { Healthy: "r2", Mixed: "r0", Weak: "rm3" }[h.label] : "";
   const health = tile(L("Market health", "صحة السوق"), ok ? `<span class="badge ${tone}">${esc(h.label)}</span>` : "–",
     ok ? L(`${h.above_sma50_pct}% above the 50-day average`, `${h.above_sma50_pct}% فوق متوسط 50 يومًا`) : L("Not available", "غير متاح"), null);
-  const n = (settings.alerts || []).length, next = c && !c.error && c.events.length ? c.events[0] : null;
-  const alerts = tile(L("Alerts", "التنبيهات"), L(`${n} set`, `${n} مُفعّل`),
-    next ? L(`Next: ${esc(next.en)} in ${next.days_left} days`, `القادم: ${esc(next.ar)} بعد ${next.days_left} يوم`) : L("Price and score alerts", "تنبيهات السعر والنقاط"), n ? "watchlist" : "calendar");
-  return port + egx + health + alerts;
+  // 4.0: the signals in your watchlist right now (First or Confirm), one tap to the list
+  const list = settings.watchlist || [], rows = list.length ? await homeWatchRows(list).catch(() => []) : [];
+  const nb = rows.filter((r) => r.rung >= 2).length, ns = rows.filter((r) => r.rung <= -2).length;
+  const sigs = !list.length ? tile(L("Signals", "الإشارات"), "–", L("Add stocks to your watchlist", "أضف أسهمًا لقائمة المتابعة"), "watchlist")
+    : tile(L("Signals", "الإشارات"), `<span class="pos">▲ ${nb}</span> <span class="neg">▼ ${ns}</span>`,
+      L(`buy · sell in your ${rows.length} stocks`, `شراء · بيع في أسهمك الـ${rows.length}`), "watchlist");
+  return port + egx + health + sigs;
 }
 
 async function homeCalendar() {
@@ -829,6 +834,13 @@ function homeLearn() {
     `<button class="ghost small" id="homeGuide">${L("Open the user guide", "افتح دليل المستخدم")}</button>`);
 }
 
+// 4.0: until the risk questions are answered, a card on Home opens the step-by-step wizard
+function homeProfile() {
+  return `<div class="card home-card profile-card"><div class="card-head"><h3>${L("Your risk profile", "مستوى المخاطرة الخاص بك")}</h3></div>` +
+    `<p>${L("6 quick questions, about a minute. The signals, stops and how much to buy then fit you.", "6 أسئلة سريعة في دقيقة تقريبًا. بعدها تناسبك الإشارات ووقف الخسارة والكمية التي تشتريها.")}</p>` +
+    `<button class="primary" data-home-go="wizard">${L("Start", "ابدأ")}</button></div>`;
+}
+
 function homeTools() {
   return homeCard(L("Shortcuts", "اختصارات"), `<div class="btn-row">${goBtn("screener", L("Screener", "فرز الأسهم"))}${goBtn("portfolio", L("Example plan", "خطة مثال"), ' data-anchor="#buildCard"')}` +
     `${goBtn("watchlist", L("Check watchlist", "افحص قائمة المتابعة"))}${goBtn("news", L("News", "الأخبار"))}</div>`);
@@ -841,8 +853,8 @@ async function renderHome() {
   $("#levelSel").value = level;
   $("#levelWhat").textContent = AR_UI() ? LEVELS[level].ar : LEVELS[level].en;
   const make = { steps: () => homeSteps(level === "rookie"), budget: homeBudget, portfolio: homePortfolio, market: homeMarket,
-    watchlist: homeWatchlist, calendar: homeCalendar, learn: homeLearn, tools: homeTools };
-  const pair = ["portfolio", "watchlist"], rest = LEVELS[level].cards.filter((c) => !pair.includes(c));
+    watchlist: homeWatchlist, calendar: homeCalendar, learn: homeLearn, tools: homeTools, profile: homeProfile };
+  const pair = ["portfolio", "watchlist"], rest = [...(settings.profile ? [] : ["profile"]), ...LEVELS[level].cards.filter((c) => !pair.includes(c))];
   $("#todayStrip").innerHTML = [0, 1, 2, 3].map(() => `<div class="today-tile skeleton"></div>`).join("");
   $("#homePair").innerHTML = pair.map(() => `<div class="card skeleton h160"></div>`).join("");
   $("#homeGrid").innerHTML = rest.map(() => `<div class="card skeleton h160"></div>`).join("");
@@ -857,6 +869,9 @@ $("#levelSel").addEventListener("change", (e) => {
 });
 document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-home-go]");
+  if (g && g.dataset.homeGo === "wizard") { e.preventDefault(); riskWizard(); return; }
+  if (g && g.dataset.homeGo === "sample") { e.preventDefault(); loadSample(); return; }
+  if (g && g.dataset.homeGo === "unsample") { e.preventDefault(); clearSample(); return; }
   if (g) {
     e.preventDefault(); go(g.dataset.homeGo);
     if (g.dataset.anchor) setTimeout(() => { const el = $(g.dataset.anchor); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
@@ -944,7 +959,10 @@ document.addEventListener("click", (e) => {
   if (h.get("a")) analyse(h.get("a")).then(() => { if (h.has("weekly")) $('#tf [data-tf="w"]').click(); if (h.has("bt")) $("#btBtn").click(); if (h.has("tm")) $("#tmBtn").click(); });
   else if (h.get("p")) { go(h.get("p")); if (h.has("scan")) $("#scanBtn").click(); if (h.has("run")) $("#runScreener").click(); }
   else go("home");
-  applyLevel(); loadSectors(); loadSharia(); loadShorts();
+  applyLevel(); loadSectors(); loadSharia(); loadShorts(); stampBar();
+  // 4.0: the welcome tour on a brand-new install only (people updating from 3.x already saw the 3.0 intro)
+  let fresh = false; try { fresh = !localStorage.getItem("introSeen"); } catch { /* storage off */ }
+  if (fresh && !settings.tour_done && !h.has("noalerts")) startTour();
   $("#symbol").focus();
 })();
 
@@ -1323,12 +1341,18 @@ $("#rulesQuiz").addEventListener("submit", async (e) => {
   e.preventDefault();
   const a = QUESTIONS.map((_, i) => +(($(`input[name=q${i}]:checked`) || {}).value || 0));
   if (a.includes(0)) return toast("Answer all six questions.");
+  await saveProfile(a);
+});
+// shared by the Portfolio form and the 4.0 step-by-step wizard
+async function saveProfile(a) {
   const r = await api("save_profile", a);
-  if (!r || r.error) return toast(r ? r.error : "Couldn't save");
+  if (!r || r.error) { toast(r ? r.error : "Couldn't save"); return null; }
   settings.profile = { answers: a, score: r.score, label: r.label, willingness: r.willingness, ability: r.ability, capped: r.capped, income: r.income, date: r.date };
   settings.rules = r.rules; settings.risk_pct = r.rules.risk_pct; $("#risk").value = r.rules.risk_pct;
   drawRules(); toast(`Your profile: ${r.label}`); refreshPersonal();
-});
+  if ($("#page-home").classList.contains("active")) renderHome();
+  return r;
+}
 // the open analysis follows the new profile or rules straight away
 async function refreshPersonal() {
   if (!current) return;
@@ -1405,9 +1429,11 @@ async function loadPortfolio() {
   const body = $("#pTable tbody"), btn = $("#pRefresh"), seq = ++pSeq;
   const merged = mergeHoldings(settings.portfolio);
   if (merged.length !== (settings.portfolio || []).length) await save({ portfolio: merged });  // duplicates saved by older versions
+  $("#pSample").innerHTML = (settings.portfolio || []).length ? sampleNote() : "";
   if (!(settings.portfolio || []).length) {
     $("#pTotals").innerHTML = "";
-    body.innerHTML = `<tr><td colspan="10" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="10" class="muted center">${L("Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.", "أضف ما تملكه بالأعلى. استخدم GOLD أو SILVER مع الكمية بالجرام للمعادن.")}` +
+      `<div class="btn-row center-row"><button class="ghost small" data-home-go="sample">${L("Try sample data", "جرّب بيانات تجريبية")}</button></div></td></tr>`;
     return;
   }
   btn.disabled = true; body.innerHTML = `<tr><td colspan="10" class="muted center">Loading prices…</td></tr>`;
@@ -1476,9 +1502,10 @@ $("#pForm").addEventListener("submit", (e) => {
     if (c.unchecked) toast(L(`Couldn't check ${symbol} online, so it was added as typed. If it shows no prices, remove it with ✕.`,
                              `تعذّر التحقق من ${symbol} عبر الإنترنت، فتمت إضافته كما كُتب. إن لم تظهر له أسعار فاحذفه بزر ✕.`));
     if (side === "short" && !SHORTS.has(symbol)) return toast(L(`${symbol} is not on the EGX short-selling list`, `${symbol} ليس ضمن قائمة البيع على المكشوف`));
-    const had = (settings.portfolio || []).find((h) => h.symbol === symbol);
+    const had = (settings.sample ? [] : settings.portfolio || []).find((h) => h.symbol === symbol);
     if (had && (had.side || "long") !== side) return toast(L(`${symbol} is already in your portfolio as ${had.side === "short" ? "a short" : "owned"}`, `${symbol} موجود في محفظتك بالفعل`));
-    await save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price, ...(side === "short" ? { side } : {}) }]) });
+    // 4.0: the first real holding replaces the sample, so the two never merge
+    await save({ portfolio: mergeHoldings([...(settings.sample ? [] : settings.portfolio || []), { symbol, qty, price, ...(side === "short" ? { side } : {}) }]), sample: false });
     if (had) toast(L(`${symbol} is already in your portfolio: the quantities were added and the average price updated`,
                      `${symbol} موجود في محفظتك بالفعل: تمت إضافة الكمية وتحديث متوسط سعر الشراء`));
     form.reset(); loadPortfolio();
@@ -1610,6 +1637,7 @@ function mktPill(t) {
   if (!t) t = new Intl.DateTimeFormat(AR_UI() ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(autoAt));
   el.className = `mkt-pill ${open ? "open" : "closed"}`;
   el.innerHTML = `<i aria-hidden="true"></i>${open ? L(`EGX open · updated ${t}`, `البورصة مفتوحة · تحديث ${t}`) : L("EGX closed", "البورصة مغلقة")}`;
+  stampBar();
 }
 async function autoRefresh(force = false, pull = false) {  // pull = the user pulled the page down: update now, open or not
   if ((!pull && settings.auto_update === false) || autoBusy || document.hidden) return autoStamp();
@@ -1655,3 +1683,116 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) auto
   });
 })();
 $("#autoUpdate").addEventListener("change", (e) => { save({ auto_update: e.target.checked }); settings.auto_update = e.target.checked; autoStamp(); });
+
+/* ================= 4.0: step-by-step dialogs (welcome tour, risk questions), sample data, the "updated" bar ================= */
+let stepRun = null;
+function openSteps(title, steps, done) {
+  stepRun = { title, steps, done, i: 0 };
+  $("#modal").classList.remove("hidden"); drawStep();
+}
+function drawStep() {
+  const { steps, i, title } = stepRun, s = steps[i];
+  $("#modalTitle").textContent = title;
+  $("#modalBar").style.width = `${Math.round(((i + 1) / steps.length) * 100)}%`;
+  $("#modalCount").textContent = L(`Step ${i + 1} of ${steps.length}`, `الخطوة ${i + 1} من ${steps.length}`);
+  $("#modalStep").innerHTML = s.html();
+  $("#modalBack").classList.toggle("invisible", i === 0);
+  $("#modalNext").textContent = s.next || (i === steps.length - 1 ? L("Finish", "إنهاء") : L("Next", "التالي"));
+  if (s.after) s.after();
+  ($("#modalStep input:checked") || $("#modalStep input") || $("#modalNext")).focus();
+}
+function closeSteps() { const c = stepRun && stepRun.onClose; $("#modal").classList.add("hidden"); stepRun = null; if (c) c(); }
+$("#modalBack").addEventListener("click", () => { if (stepRun && stepRun.i > 0) { stepRun.i--; drawStep(); } });
+$("#modalNext").addEventListener("click", async () => {
+  if (!stepRun) return;
+  const s = stepRun.steps[stepRun.i];
+  if (s.valid && !s.valid()) return;
+  if (s.save) await s.save();
+  if (!stepRun) return;
+  if (stepRun.i < stepRun.steps.length - 1) { stepRun.i++; drawStep(); }
+  else { const d = stepRun.done; stepRun.onClose = null; closeSteps(); if (d) d(); }
+});
+$("#modalClose").addEventListener("click", closeSteps);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && stepRun) closeSteps(); });
+
+/* the six risk questions, one per screen; picking an answer moves on */
+function riskWizard() {
+  const ans = [...((settings.profile && settings.profile.answers) || [0, 0, 0, 0, 0, 0])];
+  openSteps(L("Your risk profile", "مستوى المخاطرة الخاص بك"), QUESTIONS.map(([q, opts], i) => ({
+    html: () => `<fieldset class="wiz-q"><legend>${esc(q)}</legend>${opts.map((o, j) =>
+      `<label class="opt big"><input type="radio" name="wq" value="${j + 1}" ${ans[i] === j + 1 ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</fieldset>`,
+    after: () => $$("#modalStep input").forEach((x) => x.addEventListener("change", () => { ans[i] = +x.value; setTimeout(() => $("#modalNext").click(), 180); })),
+    valid: () => { const c = $("#modalStep input:checked"); if (!c) { toast(L("Pick one answer.", "اختر إجابة واحدة.")); return false; } ans[i] = +c.value; return true; },
+    next: i === QUESTIONS.length - 1 ? L("See my profile", "اعرض ملفي") : null,
+  })), () => saveProfile(ans));
+}
+
+/* the welcome tour: first launch only (and from Settings): signal, Rookie or Pro, alerts, first stocks, then the risk questions */
+const TOUR_STOCKS = ["COMI", "ETEL", "TMGH", "SWDY", "EAST", "EGAL", "ABUK", "HRHO", "FWRY", "ORAS"];
+function startTour() {
+  let mode = settings.level === "professional" ? "pro" : "rookie";
+  const al = { summary: true, signals: false, prices: false, ...(settings.alert_prefs || {}) };
+  let picks = [...(settings.watchlist || [])];
+  const finish = () => { closeIntro(); save({ tour_done: true }); };
+  openSteps(L("Welcome to Mo'ashir Trade", "مرحبًا بك في مؤشر تريد"), [
+    { html: () => `<p>${L("Mo'ashir Trade reads each EGX chart the same way every time and gives one signal, with the entry, stop and target.", "يقرأ مؤشر تريد رسم كل سهم في البورصة المصرية بالطريقة نفسها في كل مرة ويعطي إشارة واحدة مع سعر الدخول ووقف الخسارة والهدف.")}</p>` +
+        `<div class="ladder legend" id="tourLadder"></div>` +
+        `<p class="muted tiny">${L("Alarm = an early sign. First = the first clear signal. Confirm = several indicators agree. None is an order, and it is not investment advice.", "إنذار = علامة مبكرة. أولى = أول إشارة واضحة. مؤكدة = عدة مؤشرات تتفق. لا شيء منها أمر شراء أو بيع، وليست نصيحة استثمارية.")}</p>`,
+      after: () => ladder($("#tourLadder"), 99) },
+    { html: () => `<p>${L("How much should the app show you?", "ما مقدار ما يعرضه لك التطبيق؟")}</p>` +
+        `<label class="opt big"><input type="radio" name="tmode" value="rookie" ${mode === "rookie" ? "checked" : ""}><span><b>${L("Rookie", "مبتدئ")}</b><br><span class="muted tiny">${L("Step-by-step help; short selling and the advanced screener tools stay hidden.", "مساعدة خطوة بخطوة؛ ويبقى البيع على المكشوف وأدوات الفرز المتقدمة مخفية.")}</span></span></label>` +
+        `<label class="opt big"><input type="radio" name="tmode" value="pro" ${mode === "pro" ? "checked" : ""}><span><b>${L("Pro", "محترف")}</b><br><span class="muted tiny">${L("Everything, including short selling, compare and industry health.", "كل شيء، بما فيه البيع على المكشوف والمقارنة وصحة القطاعات.")}</span></span></label>` +
+        `<p class="muted tiny">${L("You can change this any time on Home.", "يمكنك تغيير ذلك في أي وقت من الرئيسية.")}</p>`,
+      save: () => { mode = ($("#modalStep input:checked") || {}).value || mode; const lv = mode === "pro" ? "professional" : "rookie";
+        settings.level = lv; applyLevel(); return save({ level: lv }); } },
+    { html: () => `<p>${L("Which alerts would you like? Fewer is calmer: you can add more later.", "ما التنبيهات التي تريدها؟ الأقل أهدأ، ويمكنك إضافة المزيد لاحقًا.")}</p>` +
+        [["summary", L("A daily summary after the market closes", "ملخص يومي بعد إغلاق السوق")],
+         ["signals", L("When a stock in my watchlist gets a new signal", "عند ظهور إشارة جديدة لسهم في قائمة المتابعة")],
+         ["prices", L("When a price I set is reached", "عند الوصول إلى سعر حدّدته")]].map(([k, t]) =>
+          `<label class="opt big"><input type="checkbox" data-al="${k}" ${al[k] ? "checked" : ""}><span>${t}</span></label>`).join(""),
+      save: () => { $$("#modalStep [data-al]").forEach((x) => { al[x.dataset.al] = x.checked; }); settings.alert_prefs = al; return save({ alert_prefs: al }); } },
+    { html: () => `<p>${L("Pick a few stocks to follow. Tap to add or remove.", "اختر بعض الأسهم لتتابعها. اضغط للإضافة أو الإزالة.")}</p><div class="chips">` +
+        [...new Set([...TOUR_STOCKS, ...picks])].map((s) => `<button class="chip pick ${picks.includes(s) ? "on" : ""}" data-pick="${esc(s)}" aria-pressed="${picks.includes(s)}">${esc(s)}</button>`).join("") + `</div>`,
+      after: () => $$("#modalStep [data-pick]").forEach((b) => b.addEventListener("click", () => {
+        const s = b.dataset.pick; picks = picks.includes(s) ? picks.filter((x) => x !== s) : [...picks, s];
+        b.classList.toggle("on"); b.setAttribute("aria-pressed", String(picks.includes(s))); })),
+      valid: () => picks.length > 0 || (toast(L("Pick at least one stock.", "اختر سهمًا واحدًا على الأقل.")), false),
+      save: async () => { await save({ watchlist: picks }); drawChips(); finish(); } },
+    { html: () => `<p><b>${L("You're set.", "كل شيء جاهز.")}</b> ${L("One more thing: 6 quick questions make the advice fit you, such as how much to risk on each trade.", "شيء أخير: 6 أسئلة سريعة تجعل النصيحة مناسبة لك، مثل مقدار ما تخاطر به في كل صفقة.")}</p>` +
+        `<button class="ghost" id="tourLater">${L("Later", "لاحقًا")}</button>`,
+      after: () => $("#tourLater").addEventListener("click", () => { closeSteps(); renderHome(); }),
+      next: L("Answer the 6 questions", "أجب عن الأسئلة الستة") },
+  ], () => riskWizard());
+  stepRun.onClose = () => { finish(); renderHome(); };
+}
+$("#tourAgain").addEventListener("click", startTour);
+$("#wizAgain").addEventListener("click", riskWizard);
+
+/* sample data: three example holdings bought a little below today's price, clearly marked, removed with one tap */
+const SAMPLE = ["COMI", "ETEL", "SWDY"];
+const sampleNote = () => (settings.sample ? `<p class="sample-note">${L("Sample data: these holdings are examples, not yours.", "بيانات تجريبية: هذه الأسهم أمثلة وليست ملكك.")} <a href="#" data-home-go="unsample">${L("Clear sample", "امسح البيانات التجريبية")}</a></p>` : "");
+async function loadSample() {
+  toast(L("Loading sample data…", "جارٍ تحميل البيانات التجريبية…"));
+  const rows = ((await api("scan", SAMPLE)) || []).filter((r) => !r.error && r.close);
+  if (!rows.length) return toast(L("Sample data needs an internet connection.", "تحتاج البيانات التجريبية إلى اتصال بالإنترنت."));
+  const hold = rows.map((r) => ({ symbol: r.symbol, qty: 100, price: Math.round(r.close * 0.95 * 100) / 100 }));
+  await save({ portfolio: mergeHoldings([...(settings.portfolio || []), ...hold]), sample: true,
+    ...(!(settings.watchlist || []).length ? { watchlist: [...SAMPLE] } : {}) });
+  drawChips(); renderHome(); if ($("#page-portfolio").classList.contains("active")) loadPortfolio();
+}
+async function clearSample() {
+  await save({ portfolio: (settings.portfolio || []).filter((h) => !SAMPLE.includes(h.symbol)), sample: false });
+  renderHome(); if ($("#page-portfolio").classList.contains("active")) loadPortfolio();
+}
+
+/* every screen: how fresh the prices are, and a note when the device is offline */
+function stampBar() {
+  const el = $("#stampBar"); if (!el) return;
+  const t = new Intl.DateTimeFormat(AR_UI() ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" }).format(new Date(autoAt || Date.now()));
+  el.className = `stamp-bar ${navigator.onLine ? "" : "off"}`;
+  el.textContent = !navigator.onLine ? L("Offline: showing the last saved data", "غير متصل: تُعرض آخر بيانات محفوظة")
+    : egxOpen() ? L(`Prices updated ${t} · up to 15 minutes delayed`, `آخر تحديث ${t} · متأخرة حتى 15 دقيقة`)
+    : L("EGX closed · prices are from the last close", "البورصة مغلقة · الأسعار من آخر إغلاق");
+}
+["online", "offline"].forEach((ev) => window.addEventListener(ev, stampBar));
+setInterval(stampBar, 60 * 1000);

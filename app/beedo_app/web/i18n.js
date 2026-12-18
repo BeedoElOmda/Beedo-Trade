@@ -630,3 +630,9 @@ Object.assign(AR, {
   "Every signal": "كل الإشارات", "Quick searches": "بحث سريع", "Sort by": "ترتيب حسب", "Score": "النقاط", "Company quality": "جودة الشركة",
   "This year": "منذ بداية العام", "Dividend yield": "عائد التوزيع", "P/E, lowest first": "مكرر الربحية، الأقل أولًا", "Code": "الرمز",
 });
+
+/* 4.0: dialogs and Settings buttons */
+Object.assign(AR, {
+  "Back": "رجوع", "Close": "إغلاق", "Show the welcome tour again": "اعرض جولة الترحيب مرة أخرى", "Answer the risk questions again": "أجب عن أسئلة المخاطرة مرة أخرى",
+  "Your profile:": "ملفك:",
+});

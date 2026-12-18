@@ -554,3 +554,29 @@ td.num, .num, .price, .badge { font-variant-numeric: tabular-nums; }
   .more-btn { display: grid; place-items: center; position: absolute; inset-inline-end: 0; top: -4px; width: 40px; height: 40px; min-height: 40px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; }
 }
+
+/* 4.0: step-by-step dialog (welcome tour, risk questions), sample note, the "updated" bar, Rookie hides the extra Screener tools */
+.modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .55); }
+.modal-body { width: min(520px, 100%); max-height: 92dvh; overflow: auto; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.modal-head { display: flex; align-items: center; gap: 8px; } .modal-head h3 { margin: 0; flex: 1; font-size: 17px; }
+.icon-btn { border: 0; background: none; color: var(--muted); cursor: pointer; width: 40px; height: 40px; border-radius: 999px; }
+.icon-btn:hover { background: var(--panel-2); color: var(--text); }
+.progress { height: 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+.progress span { display: block; height: 100%; width: 0; background: var(--btn); transition: width .25s; }
+#modalCount { margin: 0; }
+.modal-btns { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.invisible { visibility: hidden; }
+.wiz-q { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; } .wiz-q legend { font-weight: 600; margin-bottom: 8px; }
+.opt.big { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; margin: 0 0 8px; }
+.opt.big:has(input:checked) { border-color: var(--btn); background: color-mix(in srgb, var(--btn) 12%, var(--panel)); }
+.opt.big input { margin-top: 3px; }
+.chip.pick { cursor: pointer; min-height: 40px; } .chip.pick.on { background: color-mix(in srgb, var(--btn) 22%, var(--panel)); border-color: var(--btn); }
+.chip.pick.on::before { content: "✓ "; }
+.sample-note { background: color-mix(in srgb, var(--gold) 14%, var(--panel)); border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 10px; padding: 8px 12px; font-size: 12px; margin: 0 0 8px; }
+.profile-card { border-color: var(--btn); }
+.stamp-bar { font-size: 12px; color: var(--muted); text-align: end; margin: -8px 0 8px; max-width: 1480px; margin-inline: auto; }
+.stamp-bar.off { color: var(--rm1); font-weight: 600; }
+body.rookie #compareCard, body.rookie #industryCard { display: none; }
+@media (max-width: 760px) { .stamp-bar { text-align: start; margin: 0 0 8px; } .modal { padding: 8px; align-items: end; } .modal-body { border-radius: 16px 16px 12px 12px; } }

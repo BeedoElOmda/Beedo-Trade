@@ -52,6 +52,7 @@
   </div>
 
   <main>
+    <div class="stamp-bar" id="stampBar" aria-live="polite"></div>
     <!-- ================= HOME (3.0): dashboard by level ================= -->
     <section class="page active" id="page-home">
       <header class="page-head">
@@ -279,6 +280,7 @@
         <label>Average buy price (EGP)<input id="pPrice" type="number" min="0" step="any"></label>
         <button class="primary" type="submit">Add holding</button>
       </form>
+      <div id="pSample"></div>
       <div class="stats" id="pTotals"></div>
       <div class="card table-wrap" style="margin-top:16px">
         <table class="table" id="pTable">
@@ -443,7 +445,7 @@
         </form>
         <div class="table-wrap"><table class="table" id="cTable"><tbody></tbody></table></div>
       </div>
-      <div class="card table-wrap" style="margin-top:16px">
+      <div class="card table-wrap" style="margin-top:16px" id="industryCard">
         <div class="card-head"><h3>Industry health</h3><button class="ghost small" data-export="#iTable" data-name="Moashir-Trade-industries">Export to Excel</button></div>
         <p class="muted tiny">Healthy: at least 60% of the industry's stocks are above both their 50-day and 200-day averages. Weak: 40% or fewer above both. Industries with fewer than 3 stocks get no label. TradingView, end of day.</p>
         <div class="heatmap" id="heatmap" aria-label="Industries coloured by today's average change"></div>
@@ -507,6 +509,7 @@
               <label>Up and down colours<select id="colSel"><option value="std">Green and red</option><option value="cb">Blue and orange (easier to tell apart)</option></select></label>
               <label>Digits<select id="digSel"><option value="en">Western (123)</option><option value="ar">Arabic (١٢٣)</option></select></label>
             </div>
+            <div class="links"><button class="ghost small" id="tourAgain">Show the welcome tour again</button><button class="ghost small" id="wizAgain">Answer the risk questions again</button></div>
           </div>
           <div class="card span3">
             <h3>What's new in 3.2</h3>
@@ -587,6 +590,15 @@
       </div>
     </section>
   </main>
+</div>
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-body">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
+    <div class="progress" aria-hidden="true"><span id="modalBar"></span></div>
+    <p class="muted tiny" id="modalCount"></p>
+    <div id="modalStep"></div>
+    <div class="modal-btns"><button class="ghost" id="modalBack">Back</button><button class="primary" id="modalNext">Next</button></div>
+  </div>
 </div>
 <div id="toast" class="toast hidden" role="status"></div>
 <script src="vendor/lightweight-charts.standalone.production.js"></script>
