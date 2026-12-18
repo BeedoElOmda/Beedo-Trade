@@ -14,7 +14,8 @@ function dt(s) {
   if (m[4]) out += ` ${m[4]}:${m[5]}`;
   return out + t.slice(m[0].length);
 }
-const fmt = (n, d = 2) => (n == null || isNaN(n) ? "–" : Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
+// 4.0: Western or Arabic digits, chosen in Settings (the "-" sign and the "." stay so numbers still read left to right)
+const fmt = (n, d = 2) => (n == null || isNaN(n) ? "–" : Number(n).toLocaleString(settings.digits === "ar" ? "ar-EG" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RUNGS = { 3: "Confirm Buy", 2: "First Buy", 1: "Alarm Buy", 0: "Hold", "-1": "Alarm Sell", "-2": "First Sell", "-3": "Confirm Sell" };
 const rcls = (r) => (r >= 0 ? `r${r}` : `rm${-r}`);
 const SUGGEST = [["GOLD", "Gold, EGP per gram (24k)"], ["SILVER", "Silver, EGP per gram"], ["COMI", "Commercial International Bank"], ["TMGH", "Talaat Moustafa Group"], ["SWDY", "Elsewedy Electric"],
@@ -80,7 +81,7 @@ const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList
 /* ---------- navigation ---------- */
 function go(page) {
   $$(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  $$(".sheet-item").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
+  $$(".sheet-item:not(.set-item)").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
   const inMore = !!$(`.nav-item.more-only[data-page="${page}"]`);
   $("#navMore").classList.toggle("active", inMore);
   closeMore();
@@ -93,7 +94,10 @@ function go(page) {
   if (page === "home") renderHome();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
-$$(".nav-item[data-page], .sheet-item").forEach((b) => b.addEventListener("click", () => go(b.dataset.page)));
+$$(".nav-item[data-page], .sheet-item").forEach((b) => b.addEventListener("click", () => {
+  go(b.dataset.page);
+  if (b.dataset.anchor) setTimeout(() => { const el = $(b.dataset.anchor); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 60);
+}));
 /* phone: five tabs, the other pages in a sheet opened by More */
 function closeMore() { const m = $("#moreSheet"); if (m && !m.classList.contains("hidden")) { m.classList.add("hidden"); $("#navMore").setAttribute("aria-expanded", "false"); } }
 $("#navMore").addEventListener("click", () => {
@@ -127,7 +131,20 @@ $("#privacyBtn").addEventListener("click", () => api("privacy", true));
   days.push(today); localStorage.setItem("daysUsed", JSON.stringify(days.slice(-10)));
   if (days.length >= 5) setTimeout(() => api("ask_rating").then((r) => { if (r && r.ok) localStorage.setItem("rateAsked", today); }), 20000);
 })();
-$("#themeBtn").addEventListener("click", () => { const t = { dark: "light", light: "system", system: "dark" }[themeMode]; save({ theme: t }); applyTheme(t); });
+$("#themeBtn").addEventListener("click", () => { const t = { dark: "light", light: "system", system: "dark" }[themeMode]; save({ theme: t }); applyTheme(t); $("#themeSel").value = t; });
+/* 4.0: the Settings card (About, or More → Settings on the phone): theme, language, text size, up/down colours, digits */
+function applyLook() {
+  const de = document.documentElement;
+  de.classList.toggle("txt-l", settings.text === "l"); de.classList.toggle("txt-xl", settings.text === "xl");
+  document.body.classList.toggle("cb", settings.colors === "cb");
+  $("#themeSel").value = themeMode; $("#langSel").value = settings.lang === "ar" ? "ar" : "en";
+  $("#txtSel").value = settings.text || "m"; $("#colSel").value = settings.colors || "std"; $("#digSel").value = settings.digits || "en";
+}
+$("#themeSel").addEventListener("change", (e) => { save({ theme: e.target.value }); applyTheme(e.target.value); });
+$("#langSel").addEventListener("change", async (e) => { await api("save_settings", { lang: e.target.value }); location.reload(); });
+$("#txtSel").addEventListener("change", (e) => { settings.text = e.target.value; save({ text: settings.text }); applyLook(); if (charts) charts.fit(); });
+$("#colSel").addEventListener("change", (e) => { settings.colors = e.target.value; save({ colors: settings.colors }); applyLook(); if (charts) charts.restyle(); });
+$("#digSel").addEventListener("change", async (e) => { await api("save_settings", { digits: e.target.value }); location.reload(); });
 // System: follow the computer or phone. The "change" event isn't always delivered (some web views, a switch made while
 // the app was in the background), so check again whenever the window comes back into view or gets focus.
 const followSystem = () => { if (themeMode === "system" && document.documentElement.dataset.theme !== (sysDark.matches ? "dark" : "light")) applyTheme("system"); };
@@ -881,7 +898,7 @@ document.addEventListener("click", (e) => {
   const h = new URLSearchParams(location.hash.slice(1));
   if ((h.get("lang") || settings.lang) === "ar") { settings.lang = "ar"; startArabic(); }
   $("#langBtn").textContent = settings.lang === "ar" ? "English" : "العربية";
-  applyTheme(h.get("theme") || settings.theme); drawChips(); drawAlerts(); fillRunSettings(); drawRules();
+  applyTheme(h.get("theme") || settings.theme); applyLook(); drawChips(); drawAlerts(); fillRunSettings(); drawRules();
   checkUpdate(false);
   $("#autoUpdate").checked = settings.auto_update !== false; autoStamp();
   if (!h.has("noalerts")) setInterval(autoRefresh, 60 * 1000);

@@ -558,7 +558,7 @@ const AR_RULES = [
   [/^(\d+)% of (\d+) stocks above their 50-day average \((\d+)% above 200-day\)$/, (m) => `${m[1]}% من ${m[2]} سهمًا أعلى من متوسط 50 يومًا (${m[3]}% أعلى من متوسط 200 يوم)`],
   [/^(\d+) up · (\d+) down today$/, (m) => `${m[1]} صاعد · ${m[2]} هابط اليوم`],
   // 2.2.1: prices at most 15 minutes old
-  [/^Last close: (\S+) · (.+)$/, (m) => `آخر إغلاق: ${m[1]} · ${m[2]}`],
+  [/^Last close: (.+?) · (.+)$/, (m) => `آخر إغلاق: \u2066${m[1]}\u2069 · ${m[2]}`],  // 4.0: the date is kept left-to-right
   [/^Today so far \(up to 15 minutes delayed\) · (.+)$/, (m) => `اليوم حتى الآن (متأخر حتى 15 دقيقة) · ${m[1]}`],
   // 2.1
   [/^\(score ([+-]?\d+)\)$/, (m) => `(النقاط ${m[1]})`],
@@ -601,3 +601,25 @@ function startArabic() {
     else m.addedNodes.forEach(trNode);
   })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
 }
+
+/* 4.0: About (what the app does, why Mo'ashir Trade) and the Settings card */
+Object.assign(AR, {
+  "What the app does": "ماذا يفعل التطبيق", "Why Mo'ashir Trade": "لماذا مؤشر تريد", "Settings": "الإعدادات",
+  "Analyze:": "التحليل:", "one clear signal for any EGX stock, with the entry, stop and target, and why.": "إشارة واضحة لأي سهم في البورصة المصرية، مع سعر الدخول ووقف الخسارة والهدف، وسبب الإشارة.",
+  "Watchlist and alerts:": "قائمة المتابعة والتنبيهات:", "your stocks in one list, with notifications when a price or signal changes.": "أسهمك في قائمة واحدة، مع إشعار عند تغيّر السعر أو الإشارة.",
+  "Screener:": "فرز الأسهم:", "find stocks by signal, company quality, sector, Sharia and short selling.": "ابحث عن الأسهم حسب الإشارة وجودة الشركة والقطاع والتوافق مع الشريعة والبيع على المكشوف.",
+  "Portfolio:": "المحفظة:", "your holdings, profit and loss, budget, trade journal and practice trades.": "ما تملكه، والربح والخسارة، والميزانية، وسجل الصفقات، وصفقات التدريب.",
+  "Short selling:": "البيع على المكشوف:", "the EGX short list, margin call and forced buy-back prices, and the cost of a short.": "قائمة البورصة للبيع على المكشوف، وسعر طلب تغطية الهامش وسعر إعادة الشراء الإجباري، وتكلفة المركز.",
+  "Market context:": "صورة السوق:", "gold and silver, CBE and US Fed rate decisions, dividends and news on your stocks.": "الذهب والفضة، وقرارات الفائدة للبنك المركزي المصري والفيدرالي الأمريكي، والتوزيعات، وأخبار أسهمك.",
+  "Free, with no trial or paywall:": "مجاني بلا فترة تجربة أو اشتراك:", "every feature works for everyone.": "كل المزايا متاحة للجميع.",
+  "One method, shown in full:": "منهج واحد معروض بالكامل:", "every indicator and its points are on screen, so you can check the signal yourself.": "كل مؤشر ونقاطه أمامك على الشاشة، لتتحقق من الإشارة بنفسك.",
+  "Made for you:": "مصمم لك:", "advice follows your level and risk profile, and differs for a cash holder and a shareholder.": "النصيحة تتبع مستواك وملف المخاطرة لديك، وتختلف بين من يملك سيولة ومن يملك السهم.",
+  "Built for the EGX:": "مصمم للبورصة المصرية:", "Arabic and English, Sharia badges, the EGX short-selling rules and Egypt's rate calendar.": "عربي وإنجليزي، وشارات التوافق مع الشريعة، وقواعد البيع على المكشوف في البورصة، وتقويم الفائدة في مصر.",
+  "Test before you trade:": "اختبر قبل أن تتداول:", "back-test a signal, replay a trade with the Time machine, or practise with pretend money.": "اختبر الإشارة على الماضي، أو أعد تشغيل صفقة بآلة الزمن، أو تدرّب بأموال افتراضية.",
+  "Private:": "خصوصية:", "no account and no sign-in; your data stays on your own device.": "بلا حساب ولا تسجيل دخول؛ بياناتك تبقى على جهازك.",
+  "Everywhere:": "في كل مكان:", "Windows, Mac and Android, plus a Claude skill and connector.": "ويندوز وماك وأندرويد، إضافة إلى مهارة وموصل في Claude.",
+  "Theme": "المظهر", "Language": "اللغة", "Text size": "حجم الخط", "Up and down colours": "ألوان الصعود والهبوط", "Digits": "الأرقام",
+  "Follow the device": "مثل الجهاز", "Dark": "داكن", "Light": "فاتح", "Normal": "عادي", "Large": "كبير", "Extra large": "كبير جدًا",
+  "Green and red": "أخضر وأحمر", "Blue and orange (easier to tell apart)": "أزرق وبرتقالي (أسهل في التمييز)",
+  "Western (123)": "غربية (123)", "Arabic (١٢٣)": "عربية (١٢٣)",
+});

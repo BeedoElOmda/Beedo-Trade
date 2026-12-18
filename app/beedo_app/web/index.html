@@ -47,6 +47,7 @@
       <button class="sheet-item" data-page="calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Calendar</button>
       <button class="sheet-item" data-page="news"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></svg>News</button>
       <button class="sheet-item" data-page="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>About</button>
+      <button class="sheet-item set-item" data-page="about" data-anchor="#setCard"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
     </div>
   </div>
 
@@ -466,6 +467,39 @@
         <p>Mo'ashir Trade applies technical analysis to Egyptian Exchange stocks, the same way every time: technical and fundamental analysis (11 chart indicators, MACD and the company's fundamentals), one signal, and separate advice for a cash holder and a shareholder.</p>
         <div class="links"><button class="ghost small" data-url="https://beedoelomda.github.io/">Website</button></div>
         <div class="grid">
+          <div class="card span3" id="aboutWhat">
+            <h3>What the app does</h3>
+            <ul class="plain">
+              <li><b>Analyze:</b> one clear signal for any EGX stock, with the entry, stop and target, and why.</li>
+              <li><b>Watchlist and alerts:</b> your stocks in one list, with notifications when a price or signal changes.</li>
+              <li><b>Screener:</b> find stocks by signal, company quality, sector, Sharia and short selling.</li>
+              <li><b>Portfolio:</b> your holdings, profit and loss, budget, trade journal and practice trades.</li>
+              <li><b>Short selling:</b> the EGX short list, margin call and forced buy-back prices, and the cost of a short.</li>
+              <li><b>Market context:</b> gold and silver, CBE and US Fed rate decisions, dividends and news on your stocks.</li>
+            </ul>
+          </div>
+          <div class="card span3" id="aboutWhy">
+            <h3>Why Mo'ashir Trade</h3>
+            <ul class="plain">
+              <li><b>Free, with no trial or paywall:</b> every feature works for everyone.</li>
+              <li><b>One method, shown in full:</b> every indicator and its points are on screen, so you can check the signal yourself.</li>
+              <li><b>Made for you:</b> advice follows your level and risk profile, and differs for a cash holder and a shareholder.</li>
+              <li><b>Built for the EGX:</b> Arabic and English, Sharia badges, the EGX short-selling rules and Egypt's rate calendar.</li>
+              <li><b>Test before you trade:</b> back-test a signal, replay a trade with the Time machine, or practise with pretend money.</li>
+              <li><b>Private:</b> no account and no sign-in; your data stays on your own device.</li>
+              <li><b>Everywhere:</b> Windows, Mac and Android, plus a Claude skill and connector.</li>
+            </ul>
+          </div>
+          <div class="card span3" id="setCard">
+            <h3>Settings</h3>
+            <div class="filters settings-row">
+              <label>Theme<select id="themeSel"><option value="system">Follow the device</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+              <label>Language<select id="langSel"><option value="en">English</option><option value="ar">العربية</option></select></label>
+              <label>Text size<select id="txtSel"><option value="m">Normal</option><option value="l">Large</option><option value="xl">Extra large</option></select></label>
+              <label>Up and down colours<select id="colSel"><option value="std">Green and red</option><option value="cb">Blue and orange (easier to tell apart)</option></select></label>
+              <label>Digits<select id="digSel"><option value="en">Western (123)</option><option value="ar">Arabic (١٢٣)</option></select></label>
+            </div>
+          </div>
           <div class="card span3">
             <h3>What's new in 3.2</h3>
             <ul class="plain">
