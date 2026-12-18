@@ -623,3 +623,10 @@ Object.assign(AR, {
   "Green and red": "أخضر وأحمر", "Blue and orange (easier to tell apart)": "أزرق وبرتقالي (أسهل في التمييز)",
   "Western (123)": "غربية (123)", "Arabic (١٢٣)": "عربية (١٢٣)",
 });
+
+/* 4.0: Screener presets and sort */
+Object.assign(AR, {
+  "Best buys": "أفضل فرص الشراء", "All buys": "كل إشارات الشراء", "Sharia buys": "شراء متوافق مع الشريعة", "Short ideas": "أفكار للبيع على المكشوف",
+  "Every signal": "كل الإشارات", "Quick searches": "بحث سريع", "Sort by": "ترتيب حسب", "Score": "النقاط", "Company quality": "جودة الشركة",
+  "This year": "منذ بداية العام", "Dividend yield": "عائد التوزيع", "P/E, lowest first": "مكرر الربحية، الأقل أولًا", "Code": "الرمز",
+});

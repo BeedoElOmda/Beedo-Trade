@@ -567,6 +567,9 @@ function drawChips() {
   $("#quick").innerHTML = settings.watchlist.map((s) => `<button class="chip" data-go="${esc(s)}">${esc(s)}</button>`).join("");
 }
 document.addEventListener("click", (e) => {
+  // 4.0 phone list cards: ▾ opens the row's numbers instead of going to Analyze
+  const more = e.target.closest("[data-more]");
+  if (more) { const tr = more.closest("tr"), open = tr.classList.toggle("open"); more.setAttribute("aria-expanded", String(open)); more.textContent = open ? "▴" : "▾"; return; }
   const del = e.target.closest("[data-del]"), gotoBtn = e.target.closest("[data-go]"), link = e.target.closest("[data-url]");
   if (del) { save({ watchlist: settings.watchlist.filter((s) => s !== del.dataset.del) }); drawChips(); }
   if (gotoBtn) analyse(gotoBtn.dataset.go);
@@ -599,12 +602,12 @@ const ratio = (v) => (v == null ? "–" : fmt(v, 2));
 function resultRow(r) {
   if (r.error) return `<tr><td><b>${esc(r.symbol)}</b></td><td colspan="14" class="why">${esc(r.error)}</td></tr>`;
   return `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0" title="${esc(r.verdict ? r.verdict.text : "")}">
-    <td><b>${esc(r.symbol)}</b>${halal(r.symbol)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
+    <td><b class="code">${esc(r.symbol)}</b>${halal(r.symbol)}<button class="more-btn" data-more aria-expanded="false" aria-label="${L("Show details", "عرض التفاصيل")}">▾</button><div class="muted tiny ellipsis">${esc(r.name)}</div></td>
     <td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td><td>${badge(r.rung)}</td><td class="num">${r.score == null ? "–" : (r.score > 0 ? "+" : "") + r.score}</td>
     <td>${qbadge(r.quality, r.quality_level, r.quality_score)}</td>
-    <td class="num">${ratio(r.pe)}</td><td class="num">${ratio(r.pb)}</td><td class="num">${pct(r.roe)}</td><td class="num">${pct(r.net_margin)}</td>
-    <td class="num">${ratio(r.debt_to_equity)}</td><td class="num">${signed(r.eps_growth)}</td><td class="num">${pct(r.dividend_yield)}</td>
-    <td class="num">${big(r.market_cap)}</td><td class="num">${signed(r.perf_ytd)}</td><td>${verdictChip(r.verdict)}</td></tr>`;
+    <td class="num" data-label="P/E">${ratio(r.pe)}</td><td class="num" data-label="P/B">${ratio(r.pb)}</td><td class="num" data-label="ROE">${pct(r.roe)}</td><td class="num" data-label="${L("Net margin", "هامش صافي")}">${pct(r.net_margin)}</td>
+    <td class="num" data-label="${L("Debt/Eq.", "الدين/الملكية")}">${ratio(r.debt_to_equity)}</td><td class="num" data-label="${L("EPS growth", "نمو الربحية")}">${signed(r.eps_growth)}</td><td class="num" data-label="${L("Div. yield", "عائد التوزيع")}">${pct(r.dividend_yield)}</td>
+    <td class="num" data-label="${L("Mkt cap", "القيمة السوقية")}">${big(r.market_cap)}</td><td class="num" data-label="${L("This year", "منذ بداية العام")}">${signed(r.perf_ytd)}</td><td>${verdictChip(r.verdict)}</td></tr>`;
 }
 // Tables keep their rows so a header click can re-sort them; missing values always sort last
 const tableRows = {};
@@ -628,20 +631,55 @@ $$("th[data-sort]").forEach((th) => th.addEventListener("click", () => {
 async function loadSectors() {
   const s = await api("sectors");
   if (Array.isArray(s)) $("#fSector").innerHTML = `<option value="">All sectors</option>` + s.map((x) => `<option>${esc(x)}</option>`).join("");
+  restoreScreener();
 }
+/* 4.0: quick presets, the last filters remembered, a result count, a sort menu for phones, clearer empty and loading states */
+const PRESETS = { best: [2, 2, false, false], buys: [1, 1, false, false], sharia: [1, 1, true, false], short: [1, -3, false, true], all: [1, -3, false, false] };
+$("#sPresets").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-preset]"); if (!b) return;
+  const [q, s, sh, sht] = PRESETS[b.dataset.preset];
+  $("#fQuality").value = q; $("#fSignal").value = s; $("#fSharia").checked = sh; $("#fShort").checked = sht; $("#fSector").value = "";
+  $$("#sPresets .chip").forEach((c) => c.classList.toggle("on", c === b));
+  $("#runScreener").click();
+});
+function restoreScreener() {
+  const f = settings.screener; if (!f) return;
+  $("#fQuality").value = f.q; $("#fSignal").value = f.s; $("#fSector").value = f.sec || ""; $("#fSharia").checked = !!f.sh; $("#fShort").checked = !!f.sht;
+}
+function sortScreener() {
+  const key = $("#sSort").value, rows = tableRows["#sTable"]; if (!rows || !rows.length) return;
+  const asc = key === "pe" || key === "symbol";
+  fillTable("#sTable", [...rows].sort((a, b) => {
+    const x = a[key], y = b[key];
+    if (x == null || y == null) return (x == null) - (y == null);
+    return (typeof x === "string" ? x.localeCompare(y) : x - y) * (asc ? 1 : -1);
+  }));
+}
+$("#sSort").addEventListener("change", sortScreener);
+$("#sTable").addEventListener("click", (e) => {
+  const w = e.target.closest("[data-widen]"); if (!w) return;
+  if (w.dataset.widen === "q") $("#fQuality").value = 1; else $("#fSignal").value = 1;
+  $("#runScreener").click();
+});
 $("#runScreener").addEventListener("click", async () => {
   const btn = $("#runScreener"), body = $("#sTable tbody");
-  btn.disabled = true; btn.textContent = "Screening…";
-  body.innerHTML = `<tr><td colspan="14" class="muted center">Rating every EGX company, then checking the best ones with technical and fundamental analysis…</td></tr>`;
-  $("#sSummary").textContent = "";
+  btn.disabled = true; btn.textContent = L("Screening…", "جارٍ الفرز…");
+  body.innerHTML = `<tr><td colspan="15" class="muted center">${L("Rating every EGX company, then checking the best ones. This takes about 20 to 40 seconds.", "تقييم كل شركات البورصة ثم فحص أفضلها. يستغرق ذلك من 20 إلى 40 ثانية تقريبًا.")}</td></tr>` +
+    `<tr class="skel-row"><td colspan="15"><div class="skeleton h40"></div></td></tr>`.repeat(4);
+  $("#sSummary").textContent = ""; $("#sCount").textContent = "";
+  const f = { q: Number($("#fQuality").value), s: Number($("#fSignal").value), sec: $("#fSector").value, sh: $("#fSharia").checked, sht: !rookie() && $("#fShort").checked };
+  save({ screener: f });
   try {
-    const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value, $("#fSharia").checked, !rookie() && $("#fShort").checked);
-    if (r.error) { body.innerHTML = `<tr><td colspan="14" class="why">${esc(r.error)}</td></tr>`; return; }
+    const r = await api("screener", f.q, f.s, f.sec, f.sh, f.sht);
+    if (r.error) { body.innerHTML = `<tr><td colspan="15" class="why">${esc(r.error)}</td></tr>`; return; }
+    $("#sCount").textContent = L(`${r.results.length} ${r.results.length === 1 ? "match" : "matches"}`, `${r.results.length} نتيجة`);
     $("#sSummary").textContent = `Rated ${r.rated} companies · ${r.passed_quality} met the quality filter · checked the top ${r.checked} with technical and fundamental analysis` +
       (r.skipped_no_prices ? ` · ${r.skipped_no_prices} skipped (no price history)` : "") + ` · ${r.results.length} match. Click a column header to sort.`;
-    fillTable("#sTable", r.results);
-    if (!r.results.length) body.innerHTML = `<tr><td colspan="14" class="muted center">No company matches right now. Try "Strong or Fair" or "Any buy, including Alarm Buy".</td></tr>`;
-  } finally { btn.disabled = false; btn.textContent = "Run screener"; }
+    fillTable("#sTable", r.results); sortScreener();
+    if (!r.results.length) body.innerHTML = `<tr><td colspan="15" class="muted center">${L("No company matches right now.", "لا توجد شركة مطابقة الآن.")}<div class="btn-row center-row">` +
+      (f.q === 2 ? `<button class="ghost small" data-widen="q">${L("Include Fair companies", "أضف الشركات المتوسطة")}</button>` : "") +
+      (f.s === 2 ? `<button class="ghost small" data-widen="s">${L("Include Alarm Buy", "أضف إنذار الشراء")}</button>` : "") + `</div></td></tr>`;
+  } finally { btn.disabled = false; btn.textContent = L("Run screener", "شغّل الفرز"); }
 });
 $("#sTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 $("#homePair").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });

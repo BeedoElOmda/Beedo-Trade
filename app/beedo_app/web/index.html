@@ -406,6 +406,13 @@
     <section class="page" id="page-screener">
       <h1>Screener</h1>
       <p class="muted">Find strong companies that technical and fundamental analysis say are in a buy zone, across the whole Egyptian Exchange.</p>
+      <div class="preset-row" id="sPresets" role="group" aria-label="Quick searches">
+        <button class="chip" data-preset="best">Best buys</button>
+        <button class="chip" data-preset="buys">All buys</button>
+        <button class="chip" data-preset="sharia">Sharia buys</button>
+        <button class="chip short-only" data-preset="short">Short ideas</button>
+        <button class="chip" data-preset="all">Every signal</button>
+      </div>
       <div class="card filters">
         <label>Company quality
           <select id="fQuality"><option value="2">Strong only</option><option value="1">Strong or Fair</option></select></label>
@@ -418,7 +425,8 @@
         <button id="runScreener" class="primary">Run screener</button>
         <button class="ghost" data-export="#sTable" data-name="Moashir-Trade-screener">Export to Excel</button>
       </div>
-      <p class="muted tiny" id="sSummary"></p>
+      <div class="result-bar"><b id="sCount" class="num"></b><p class="muted tiny" id="sSummary"></p>
+        <label class="phone-sort">Sort by<select id="sSort"><option value="score">Score</option><option value="quality_score">Company quality</option><option value="perf_ytd">This year</option><option value="dividend_yield">Dividend yield</option><option value="pe">P/E, lowest first</option><option value="symbol">Code</option></select></label></div>
       <p class="muted tiny" id="shariaSrc"></p>
       <div class="card table-wrap">
         <table class="table" id="sTable">
