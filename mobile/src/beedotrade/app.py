@@ -27,6 +27,7 @@ def _engine(app, ctx):
         main.PICK_FILE = lambda: _pick_file(app, ctx)  # 3.1: Import CSV, Save to Excel and Save as PDF on the phone
         main.SAVE_FILE = lambda name, data: _save_file(app, ctx, name, data)
         main.PRINT = lambda: _on_ui(lambda: _print(app))
+        main.SHARE = lambda name, data, text: _share_image(app, ctx, name, data, text)  # 4.0: share a chart picture
         from java import jclass  # 3.2: ad-consent "Privacy choices" and Play's rating box (mobile/android/*.java)
         ads, review = jclass("io.github.beedoelomda.beedotrade.AdBanner"), jclass("io.github.beedoelomda.beedotrade.Review")
         main.PRIVACY = (lambda: ads.privacyNeeded(app._impl.native), lambda: ads.showPrivacy(app._impl.native))
@@ -109,7 +110,7 @@ def _save_file(app, ctx, name, data):
     Intent = jclass("android.content.Intent")
     i = Intent(Intent.ACTION_CREATE_DOCUMENT)
     i.addCategory(Intent.CATEGORY_OPENABLE)
-    i.setType("application/json" if name.endswith(".json") else "text/csv")  # 3.2: the settings backup is JSON
+    i.setType("application/json" if name.endswith(".json") else "image/png" if name.endswith(".png") else "text/csv")  # 3.2: backup JSON; 4.0: chart picture
     i.putExtra(Intent.EXTRA_TITLE, name)
     uri = _ask(app, i)
     if uri is None:
@@ -119,6 +120,35 @@ def _save_file(app, ctx, name, data):
         out.write(data)
     finally:
         out.close()
+    return name
+
+
+def _share_image(app, ctx, name, data, text):
+    """main.SHARE (4.0): puts the picture in Pictures/Moashir Trade (Android 10+, no permission needed) and opens the
+    share sheet. Older phones get the "save to" screen instead."""
+    from java import cast, jclass
+    if jclass("android.os.Build$VERSION").SDK_INT < 29:
+        return _save_file(app, ctx, name, data)
+    Intent, Media = jclass("android.content.Intent"), jclass("android.provider.MediaStore$Images$Media")
+    v = jclass("android.content.ContentValues")()
+    v.put("_display_name", name)
+    v.put("mime_type", "image/png")
+    v.put("relative_path", "Pictures/Moashir Trade")
+    res = ctx.getContentResolver()
+    uri = res.insert(Media.EXTERNAL_CONTENT_URI, v)
+    out = res.openOutputStream(uri)
+    try:
+        out.write(data)
+    finally:
+        out.close()
+    i = Intent(Intent.ACTION_SEND)
+    i.setType("image/png")
+    i.putExtra(Intent.EXTRA_STREAM, cast(jclass("android.os.Parcelable"), uri))  # pick putExtra's Parcelable overload
+    i.putExtra(Intent.EXTRA_TEXT, text)
+    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    chooser = Intent.createChooser(i, "Share")
+    chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    ctx.startActivity(chooser)
     return name
 
 

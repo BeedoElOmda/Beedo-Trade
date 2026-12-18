@@ -37,6 +37,7 @@ public class WatchWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
         int[] ids = m.getAppWidgetIds(new ComponentName(ctx, WatchWidget.class));
         if (ids.length > 0) new WatchWidget().onUpdate(ctx, m, ids);
+        IndexWidget.refresh(ctx);  // 4.0: the small EGX30 widget reads the same file
     }
 
     @Override
@@ -76,7 +77,7 @@ public class WatchWidget extends AppWidgetProvider {
         int shown = 0;
         for (String line : lines) {
             String[] p = line.split("\\|", -1);
-            if (p.length < 4 || p[0].isEmpty()) continue;
+            if (p.length < 4 || p[0].isEmpty() || p[0].startsWith("#")) continue;  // 4.0: #EGX30 is for IndexWidget
             int rung = 0;
             try { rung = Integer.parseInt(p[3].trim()); } catch (NumberFormatException ignored) { }
             b.append("\n");
@@ -88,9 +89,10 @@ public class WatchWidget extends AppWidgetProvider {
             b.append(p[1]);  // the signal in words, so it never rides on colour alone
             int c = rung >= 2 ? 0xFF4ADE80 : rung <= -2 ? 0xFFF87171 : rung != 0 ? 0xFFFBBF24 : 0xFFD1D5DB;
             b.setSpan(new ForegroundColorSpan(c), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if (p.length > 4 && !p[4].isEmpty()) b.append("  ").append(p[4]);  // 4.0: the price
             if (!p[2].isEmpty()) {
                 s = b.length();
-                b.append("  ").append(p[2]);
+                b.append("  ").append(p[2].startsWith("-") ? "\u25BC " : "\u25B2 ").append(p[2]);  // 4.0: ▲ / ▼ arrow
                 b.setSpan(new RelativeSizeSpan(0.85f), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 b.setSpan(new ForegroundColorSpan(0xFFAEB4BD), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }

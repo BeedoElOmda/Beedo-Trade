@@ -53,7 +53,7 @@ jobs:
           cat "$C"
           # Daily alert check and notifications: the Java job, and the permission to show notifications (Android 13+)
           J=build/beedotrade/android/gradle/app/src/main/java/io/github/beedoelomda/beedotrade
-          mkdir -p "$J" && cp android/*.java "$J/"  # AlertWorker, AdBanner, Review and WatchWidget (3.2)
+          mkdir -p "$J" && cp android/*.java "$J/"  # AlertWorker, AdBanner, Review, WatchWidget (3.2) and IndexWidget (4.0)
           # 3.1: keep rules for R8 code shrinking (classes Python reaches by name)
           cat android/proguard-rules.pro >> build/beedotrade/android/gradle/app/proguard-rules.pro
           M=build/beedotrade/android/gradle/app/src/main/AndroidManifest.xml
@@ -71,6 +71,20 @@ jobs:
             '  android:initialLayout="@android:layout/simple_list_item_1" android:widgetCategory="home_screen" />' > "$X/watch_widget_info.xml"
           sed -i "s|</application>|    <receiver android:name=\".WatchWidget\" android:label=\"Watchlist signals\" android:exported=\"false\">\n            <intent-filter><action android:name=\"android.appwidget.action.APPWIDGET_UPDATE\" /></intent-filter>\n            <meta-data android:name=\"android.appwidget.provider\" android:resource=\"@xml/watch_widget_info\" />\n        </receiver>\n    </application>|" "$M"
           grep -n "WatchWidget" "$M"
+          # 4.0: the small 1x1 widget "EGX30" (android/IndexWidget.java) reads the same file
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' \
+            '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="40dp" android:minHeight="40dp"' \
+            '  android:targetCellWidth="1" android:targetCellHeight="1" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"' \
+            '  android:initialLayout="@android:layout/simple_list_item_1" android:widgetCategory="home_screen" />' > "$X/index_widget_info.xml"
+          sed -i "s|</application>|    <receiver android:name=\".IndexWidget\" android:label=\"EGX30\" android:exported=\"false\">\n            <intent-filter><action android:name=\"android.appwidget.action.APPWIDGET_UPDATE\" /></intent-filter>\n            <meta-data android:name=\"android.appwidget.provider\" android:resource=\"@xml/index_widget_info\" />\n        </receiver>\n    </application>|" "$M"
+          grep -n "IndexWidget" "$M"
+          # 4.0: Android Auto Backup: a new phone signed in to the same Google account gets the watchlists and portfolio back
+          if grep -q 'android:allowBackup=' "$M"; then sed -i 's|android:allowBackup="false"|android:allowBackup="true"|' "$M"; else sed -i 's|<application|<application android:allowBackup="true"|' "$M"; fi
+          grep -n "allowBackup" "$M"
+          # 4.0: Play's "no native debug symbols" warning: debugSymbolLevel (mobile/pyproject.toml) needs a known NDK
+          G=build/beedotrade/android/gradle/app/build.gradle
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"  # Briefcase has its own SDK, so point at the runner's NDK folder
+          if [ -d "$NDK" ]; then printf '\nandroid { ndkPath "%s" }\n' "$NDK" >> "$G"; echo "NDK $NDK"; fi
           case "$ADMOB_APP_ID" in ca-app-pub-3940256099942544*) echo "::warning title=Test ads::This build uses Google's test ad IDs. Set ADMOB_APP_ID and ADMOB_BANNER_ID to your own IDs before you upload to Google Play (mobile/play/ADS.md).";; esac
           briefcase build android --no-input
           briefcase package android -p debug-apk --no-input
@@ -85,6 +99,7 @@ jobs:
         run: |
           briefcase package android -p aab --no-input
           AAB=$(ls dist/*.aab | head -1)
+          if unzip -l "$AAB" | grep -q "debugsymbols"; then echo "::notice title=debug symbols::The bundle carries native debug symbols"; else echo "::warning title=debug symbols::No native debug symbols in the bundle (the Python libraries ship already stripped); Play's warning is harmless"; fi
           if [ "$HAS_PLAY_KEY" = "true" ]; then
             echo "$PLAY_UPLOAD_KEYSTORE" | base64 -d > upload.p12
           else

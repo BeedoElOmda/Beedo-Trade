@@ -558,7 +558,7 @@ const AR_RULES = [
   [/^(\d+)% of (\d+) stocks above their 50-day average \((\d+)% above 200-day\)$/, (m) => `${m[1]}% من ${m[2]} سهمًا أعلى من متوسط 50 يومًا (${m[3]}% أعلى من متوسط 200 يوم)`],
   [/^(\d+) up · (\d+) down today$/, (m) => `${m[1]} صاعد · ${m[2]} هابط اليوم`],
   // 2.2.1: prices at most 15 minutes old
-  [/^Last close: (\S+) · (.+)$/, (m) => `آخر إغلاق: ${m[1]} · ${m[2]}`],
+  [/^Last close: (.+?) · (.+)$/, (m) => `آخر إغلاق: \u2066${m[1]}\u2069 · ${m[2]}`],  // 4.0: the date is kept left-to-right
   [/^Today so far \(up to 15 minutes delayed\) · (.+)$/, (m) => `اليوم حتى الآن (متأخر حتى 15 دقيقة) · ${m[1]}`],
   // 2.1
   [/^\(score ([+-]?\d+)\)$/, (m) => `(النقاط ${m[1]})`],
@@ -601,3 +601,108 @@ function startArabic() {
     else m.addedNodes.forEach(trNode);
   })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] });
 }
+
+/* 4.0: About (what the app does, why Mo'ashir Trade) and the Settings card */
+Object.assign(AR, {
+  "What the app does": "ماذا يفعل التطبيق", "Why Mo'ashir Trade": "لماذا مؤشر تريد", "Settings": "الإعدادات",
+  "Analyze:": "التحليل:", "one clear signal for any EGX stock, with the entry, stop and target, and why.": "إشارة واضحة لأي سهم في البورصة المصرية، مع سعر الدخول ووقف الخسارة والهدف، وسبب الإشارة.",
+  "Watchlist and alerts:": "قائمة المتابعة والتنبيهات:", "your stocks in one list, with notifications when a price or signal changes.": "أسهمك في قائمة واحدة، مع إشعار عند تغيّر السعر أو الإشارة.",
+  "Screener:": "فرز الأسهم:", "find stocks by signal, company quality, sector, Sharia and short selling.": "ابحث عن الأسهم حسب الإشارة وجودة الشركة والقطاع والتوافق مع الشريعة والبيع على المكشوف.",
+  "Portfolio:": "المحفظة:", "your holdings, profit and loss, budget, trade journal and practice trades.": "ما تملكه، والربح والخسارة، والميزانية، وسجل الصفقات، وصفقات التدريب.",
+  "Short selling:": "البيع على المكشوف:", "the EGX short list, margin call and forced buy-back prices, and the cost of a short.": "قائمة البورصة للبيع على المكشوف، وسعر طلب تغطية الهامش وسعر إعادة الشراء الإجباري، وتكلفة المركز.",
+  "Market context:": "صورة السوق:", "gold and silver, CBE and US Fed rate decisions, dividends and news on your stocks.": "الذهب والفضة، وقرارات الفائدة للبنك المركزي المصري والفيدرالي الأمريكي، والتوزيعات، وأخبار أسهمك.",
+  "Free, with no trial or paywall:": "مجاني بلا فترة تجربة أو اشتراك:", "every feature works for everyone.": "كل المزايا متاحة للجميع.",
+  "One method, shown in full:": "منهج واحد معروض بالكامل:", "every indicator and its points are on screen, so you can check the signal yourself.": "كل مؤشر ونقاطه أمامك على الشاشة، لتتحقق من الإشارة بنفسك.",
+  "Made for you:": "مصمم لك:", "advice follows your level and risk profile, and differs for a cash holder and a shareholder.": "النصيحة تتبع مستواك وملف المخاطرة لديك، وتختلف بين من يملك سيولة ومن يملك السهم.",
+  "Built for the EGX:": "مصمم للبورصة المصرية:", "Arabic and English, Sharia badges, the EGX short-selling rules and Egypt's rate calendar.": "عربي وإنجليزي، وشارات التوافق مع الشريعة، وقواعد البيع على المكشوف في البورصة، وتقويم الفائدة في مصر.",
+  "Test before you trade:": "اختبر قبل أن تتداول:", "back-test a signal, replay a trade with the Time machine, or practise with pretend money.": "اختبر الإشارة على الماضي، أو أعد تشغيل صفقة بآلة الزمن، أو تدرّب بأموال افتراضية.",
+  "Private:": "خصوصية:", "no account and no sign-in; your data stays on your own device.": "بلا حساب ولا تسجيل دخول؛ بياناتك تبقى على جهازك.",
+  "Everywhere:": "في كل مكان:", "Windows, Mac and Android, plus a Claude skill and connector.": "ويندوز وماك وأندرويد، إضافة إلى مهارة وموصل في Claude.",
+  "Theme": "المظهر", "Language": "اللغة", "Text size": "حجم الخط", "Up and down colours": "ألوان الصعود والهبوط", "Digits": "الأرقام",
+  "Follow the device": "مثل الجهاز", "Dark": "داكن", "Light": "فاتح", "Normal": "عادي", "Large": "كبير", "Extra large": "كبير جدًا",
+  "Green and red": "أخضر وأحمر", "Blue and orange (easier to tell apart)": "أزرق وبرتقالي (أسهل في التمييز)",
+  "Western (123)": "غربية (123)", "Arabic (١٢٣)": "عربية (١٢٣)",
+});
+
+/* 4.0: Screener presets and sort */
+Object.assign(AR, {
+  "Best buys": "أفضل فرص الشراء", "All buys": "كل إشارات الشراء", "Sharia buys": "شراء متوافق مع الشريعة", "Short ideas": "أفكار للبيع على المكشوف",
+  "Every signal": "كل الإشارات", "Quick searches": "بحث سريع", "Sort by": "ترتيب حسب", "Score": "النقاط", "Company quality": "جودة الشركة",
+  "This year": "منذ بداية العام", "Dividend yield": "عائد التوزيع", "P/E, lowest first": "مكرر الربحية، الأقل أولًا", "Code": "الرمز",
+});
+
+/* 4.0: dialogs and Settings buttons */
+Object.assign(AR, {
+  "Back": "رجوع", "Close": "إغلاق", "Show the welcome tour again": "اعرض جولة الترحيب مرة أخرى", "Answer the risk questions again": "أجب عن أسئلة المخاطرة مرة أخرى",
+  "Your profile:": "ملفك:",
+});
+
+/* 4.0 stage 4: watchlists */
+Object.assign(AR, {
+  "List": "القائمة", "New list": "قائمة جديدة", "Rename": "إعادة تسمية", "Delete list": "احذف القائمة", "By signal": "حسب الإشارة",
+  "By today's change": "حسب تغير اليوم", "By score": "حسب النقاط", "Buy signals only": "إشارات الشراء فقط",
+  "On a phone: swipe a row left to remove it, right to set an alert.": "على الهاتف: اسحب الصف لليسار لإزالته، ولليمين لضبط تنبيه.",
+  "Code or name, e.g. COMI": "الرمز أو الاسم، مثل COMI أو التجاري الدولي", "Add a code or name": "أضف رمزًا أو اسمًا",
+});
+
+/* 4.0 stage 5: Analyze */
+Object.assign(AR, {
+  "Plan this trade": "خطط لهذه الصفقة", "Share": "مشاركة", "Live price on EGX": "السعر الحي على موقع البورصة", "Full screen": "ملء الشاشة",
+  "Technical details": "التفاصيل الفنية", "Add to my portfolio": "أضف إلى محفظتي", "Add to practice portfolio": "أضف إلى المحفظة التجريبية",
+  "Signal track record": "سجل أداء الإشارات", "Show track record": "اعرض سجل الأداء", "What the signal means": "معنى الإشارة",
+  "Over about the last year of this stock: each time the signal changed, did the price move its way 20 trading days later? Past results do not predict future results.":
+    "خلال العام الأخير تقريبًا لهذا السهم: في كل مرة تغيرت فيها الإشارة، هل تحرك السعر في اتجاهها بعد 20 يوم تداول؟ النتائج السابقة لا تتنبأ بالمستقبل.",
+});
+
+/* 4.0 stage 6: alerts and portfolio */
+Object.assign(AR, {
+  "Notifications": "الإشعارات", "A short summary after the close": "ملخص قصير بعد الإغلاق", "When a signal changes": "عند تغير الإشارة",
+  "My price and score alerts": "تنبيهات السعر والنقاط التي أضفتها", "Quiet hours": "ساعات الهدوء", "None": "لا يوجد",
+  "10 pm to 8 am": "من 10 مساءً إلى 8 صباحًا", "8 pm to 9 am": "من 8 مساءً إلى 9 صباحًا", "All day (pause notifications)": "طوال اليوم (إيقاف الإشعارات مؤقتًا)",
+  "Targets, stops, short-selling warnings and your calendar reminders always notify, except in quiet hours.": "الأهداف ووقف الخسارة وتحذيرات البيع على المكشوف وتذكيرات التقويم تصل دائمًا، إلا في ساعات الهدوء.",
+  "Use support and resistance": "استخدم الدعم والمقاومة", "Practice portfolio": "المحفظة التجريبية",
+  "Pretend money: try the signals without risk": "أموال افتراضية: جرّب الإشارات بلا مخاطرة",
+  "Entry": "الدخول", "Stop": "وقف الخسارة", "Target": "الهدف", "Status": "الحالة",
+});
+
+/* 4.0 stage 7 */
+Object.assign(AR, {
+  "Feedback": "ملاحظاتك", "Send feedback on WhatsApp": "أرسل ملاحظاتك على واتساب",
+  "Ideas, problems or questions: send them on WhatsApp to the developer,": "أفكار أو مشاكل أو أسئلة: أرسلها على واتساب إلى المطوّر،",
+  "All": "الكل", "Arabic": "العربية", "English": "الإنجليزية", "News language": "لغة الأخبار",
+  "Borrow fee for shorts, % a year": "رسوم اقتراض الأسهم للمكشوف، % سنويًا", "Margin interest, % a year": "فائدة الهامش، % سنويًا",
+  "The stocks on one chart, as % change over 6 months": "الأسهم على رسم واحد، كنسبة تغير خلال 6 أشهر",
+});
+
+/* 4.0: What's new */
+Object.assign(AR, {
+  "What's new in 4.0": "الجديد في 4.0", "Added in 3.2": "أضيف في 3.2",
+  "Easier to start:": "بداية أسهل:", "a short welcome tour, Rookie or Pro, risk questions one at a time, and sample data to try the app.": "جولة ترحيب قصيرة، ومستوى مبتدئ أو محترف، وأسئلة المخاطر سؤالًا سؤالًا، وبيانات تجريبية لتجربة التطبيق.",
+  "Find stocks by name:": "ابحث عن الأسهم بالاسم:", "type a code or a company name, in Arabic or English, with your recent searches.": "اكتب الرمز أو اسم الشركة بالعربية أو الإنجليزية، مع آخر ما بحثت عنه.",
+  "Several watchlists:": "عدة قوائم متابعة:", "make, rename and sort lists; swipe a row to remove it or set an alert.": "أنشئ القوائم وأعد تسميتها ورتبها؛ واسحب الصف لحذفه أو لضبط تنبيه.",
+  "Clearer signals:": "إشارات أوضح:", "a plain-words reason for each signal, a (?) guide, tap a term to learn it, and each signal's track record on the stock.": "سبب بكلمات بسيطة لكل إشارة، ودليل (؟)، واضغط على أي مصطلح لتتعلمه، وسجل أداء كل إشارة على السهم.",
+  "Plan this trade:": "خطط لهذه الصفقة:", "add the plan to your portfolio or to a new practice portfolio with pretend money.": "أضف الخطة إلى محفظتك أو إلى محفظة تجريبية جديدة بأموال افتراضية.",
+  "Share a picture": "شارك صورة", "of the chart, signal and plan, open the stock's live page on the EGX website, and view the chart full screen.": "للرسم والإشارة والخطة، وافتح صفحة السهم الحية على موقع البورصة، واعرض الرسم بملء الشاشة.",
+  "Alerts your way:": "تنبيهات كما تريد:", "choose what notifies you, set quiet hours, get a daily summary, and alerts at support, resistance, targets and stops.": "اختر ما يصلك من إشعارات، وحدد ساعات الهدوء، واحصل على ملخص يومي، وتنبيهات عند الدعم والمقاومة والأهداف ووقف الخسارة.",
+  "More for short sellers:": "المزيد للبيع على المكشوف:", "a collateral gauge, a trailing stop, squeeze and daily-limit warnings, the running cost and break-even, and a hedge amount.": "مقياس للضمان، ووقف خسارة متحرك، وتحذيرات من القفزات المفاجئة وحد اليوم، والتكلفة الجارية وسعر التعادل، ومبلغ التحوط.",
+  "Also:": "وأيضًا:", "compare stocks on one chart, dividends a year per holding, a news language filter, feedback on WhatsApp, and a small EGX30 widget.": "قارن الأسهم على رسم واحد، والتوزيعات السنوية لكل سهم تملكه، وفلتر لغة الأخبار، وملاحظاتك على واتساب، وأداة صغيرة لمؤشر EGX30.",
+  "Since 3.0: your Home dashboard, budget and how to invest, technical and company analysis together, chart patterns, short selling, the trade journal, compare stocks, the sector heatmap, backup files and the Home screen widget.":
+    "منذ 3.0: لوحتك الرئيسية، والميزانية وطريقة الاستثمار، والتحليل الفني وتحليل الشركة معًا، والنماذج السعرية، والبيع على المكشوف، وسجل الصفقات، ومقارنة الأسهم، وخريطة القطاعات، وملفات النسخ الاحتياطي، وأداة الشاشة الرئيسية.",
+});
+
+/* 4.0: Settings page, Screener tabs, Calendar filter, About */
+Object.assign(AR, {
+  "Find stocks": "ابحث عن أسهم", "Industries": "القطاعات", "CBE": "البنك المركزي المصري", "Egypt debt": "ديون مصر",
+  "Look and language": "المظهر واللغة", "Prices": "الأسعار", "Backup and other devices": "النسخ الاحتياطي والأجهزة الأخرى", "Start again": "البدء من جديد",
+  "Or copy a settings code": "أو انسخ رمز الإعدادات", "Data sources": "مصادر البيانات", "How the score works": "كيف تُحسب النقاط",
+  "A backup file holds everything, including your trade journal. Load it on any PC or phone to restore it.": "ملف النسخة الاحتياطية يحفظ كل شيء، ومنه سجل صفقاتك. حمّله على أي كمبيوتر أو هاتف لاستعادته.",
+  "Prices are 15 minutes delayed during trading hours. Open for the details of each source.": "الأسعار متأخرة 15 دقيقة أثناء التداول. افتح لترى تفاصيل كل مصدر.",
+  "Alarm = an early sign: watch closely. First = the first clear signal: the method starts small (or starts reducing). Confirm = several indicators agree: the method's strongest signal. None of these is an order: size every trade with your own rules.":
+    "التنبيه = إشارة مبكرة: راقب عن قرب. الأولي = أول إشارة واضحة: تبدأ الطريقة بكمية صغيرة (أو تبدأ التخفيف). التأكيد = عدة مؤشرات متفقة: أقوى إشارة في الطريقة. لا شيء من ذلك أمر تداول: حدّد حجم كل صفقة بقواعدك.",
+  "The signal is the score of the ticked indicators: each adds its rung (Confirm +3, First +2, Alarm +1, Hold 0, minus for sells); 9 or more = Confirm, 5 = First, 2 = Alarm.":
+    "الإشارة هي مجموع نقاط المؤشرات المحددة: كل مؤشر يضيف درجته (تأكيد +3، أولي +2، تنبيه +1، انتظار 0، وبالسالب للبيع)؛ 9 فأكثر = تأكيد، 5 = أولي، 2 = تنبيه.",
+  "Technical and fundamental analysis for Egyptian Exchange stocks, the same way every time: 11 chart indicators, MACD and the company's fundamentals, one signal, and separate advice for a cash holder and a shareholder.":
+    "تحليل فني وأساسي لأسهم البورصة المصرية بالطريقة نفسها في كل مرة: 11 مؤشرًا على الرسم و MACD وأساسيات الشركة، وإشارة واحدة، ونصيحة منفصلة لمن معه نقد ولمن يملك السهم.",
+  "A new Settings page and tidier pages:": "صفحة إعدادات جديدة وصفحات أكثر ترتيبًا:",
+  "all settings in one place, Screener tools in tabs, and the Calendar by CBE, US Fed or Egypt debt.": "كل الإعدادات في مكان واحد، وأدوات الفلتر في تبويبات، والتقويم حسب البنك المركزي المصري أو الفيدرالي الأمريكي أو ديون مصر.",
+});

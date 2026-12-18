@@ -34,8 +34,12 @@ def merge(items):
             o["price"] = round((o["qty"] * o["price"] + qty * price) / total, 2)
             o["qty"] = total
         else:
-            out[sym] = {"symbol": sym, "qty": qty, "price": price, **({"side": "short"} if side == "short" else {})}
+            out[sym] = {"symbol": sym, "qty": qty, "price": price, **({"side": "short"} if side == "short" else {}),
+                        **{k: h[k] for k in EXTRA if h.get(k) is not None}}
     return list(out.values())
+
+
+EXTRA = ("date", "low", "stop", "target", "trail_pct")  # 4.0: kept per holding (short date, trailing low, plan levels)
 
 
 class Store:
@@ -53,19 +57,22 @@ class Store:
         c.execute("CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         if "side" not in [r[1] for r in c.execute("PRAGMA table_info(holdings)")]:  # 3.2: databases from 3.0 and 3.1
             c.execute("ALTER TABLE holdings ADD COLUMN side TEXT NOT NULL DEFAULT 'long'")
+        if "extra" not in [r[1] for r in c.execute("PRAGMA table_info(holdings)")]:  # 4.0: databases from 3.x
+            c.execute("ALTER TABLE holdings ADD COLUMN extra TEXT NOT NULL DEFAULT '{}'")
         return c
 
     def holdings(self):
         with _lock, closing(self._db()) as c:
-            return [{"symbol": s, "qty": q, "price": p, **({"side": "short"} if d == "short" else {})}
-                    for s, q, p, d in c.execute("SELECT symbol, qty, price, side FROM holdings ORDER BY pos")]
+            return [{"symbol": s, "qty": q, "price": p, **({"side": "short"} if d == "short" else {}), **json.loads(x or "{}")}
+                    for s, q, p, d, x in c.execute("SELECT symbol, qty, price, side, extra FROM holdings ORDER BY pos")]
 
     def set_holdings(self, items):
         rows = merge(items)
         with _lock, closing(self._db()) as c, c:  # the inner "c" commits, or rolls back on error
             c.execute("DELETE FROM holdings")
-            c.executemany("INSERT INTO holdings (symbol, qty, price, pos, side) VALUES (?, ?, ?, ?, ?)",
-                          [(h["symbol"], h["qty"], h["price"], i, h.get("side", "long")) for i, h in enumerate(rows)])
+            c.executemany("INSERT INTO holdings (symbol, qty, price, pos, side, extra) VALUES (?, ?, ?, ?, ?, ?)",
+                          [(h["symbol"], h["qty"], h["price"], i, h.get("side", "long"), json.dumps({k: h[k] for k in EXTRA if k in h}))
+                           for i, h in enumerate(rows)])
         return rows
 
     def values(self):

@@ -66,5 +66,7 @@ def test_journal_stats():
     assert j["avg_gain_pct"] == 12.5 and j["avg_loss_pct"] == -10 and j["signals"][0]["signal"] == "First Sell"
 
 def test_widget_lines():
-    rows = {"COMI": {"symbol": "COMI", "rung": 0, "chg": 3.1}, "ETEL": {"symbol": "ETEL", "rung": 3, "chg": None}, "X": {"error": "no data"}}
-    assert engine.widget_lines(["COMI", "ETEL", "X", "NONE"], rows) == "ETEL|" + engine.RUNGS[3] + "||3\nCOMI|" + engine.RUNGS[0] + "|+3.1%|0"
+    rows = {"COMI": {"symbol": "COMI", "rung": 0, "chg": 3.1, "close": 126.5}, "ETEL": {"symbol": "ETEL", "rung": 3, "chg": None, "close": 40}, "X": {"error": "no data"}}
+    assert engine.widget_lines(["COMI", "ETEL", "X", "NONE"], rows) == "ETEL|" + engine.RUNGS[3] + "||3|40\nCOMI|" + engine.RUNGS[0] + "|+3.1%|0|126.5"
+    # 4.0: the EGX30 line for the 1x1 widget comes first
+    assert engine.widget_lines(["COMI"], rows, (50029.4, 2.06)).split("\n")[0] == "#EGX30|50,029|+2.1%"
