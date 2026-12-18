@@ -3,7 +3,7 @@
 Both guides (`make_guide.js` for English, `make_guide_ar.js` for Arabic) look in this folder for these PNG files.
 A missing file shows as a dashed box with its name, so a guide still builds without them.
 
-Take them from the installed 3.0 app, the window about 1280 x 800. English shots with the app in English, Arabic shots with the app in Arabic.
+Take them with `take_shots.py` (it also makes the Google Play phone shots in mobile/play/store): start the app in developer mode with a test profile (watchlist, portfolio, risk profile), then `uv run --no-project --with playwright python packaging/guide/take_shots.py guide` (or `play`, or `all`). Window 1280 x 680 at 1.5x, dark theme.
 
 | English | Arabic | What it shows |
 |---|---|---|
@@ -20,6 +20,6 @@ Take them from the installed 3.0 app, the window about 1280 x 800. English shots
 
 Then rebuild both guides (from this folder):
 
-    node make_guide.js shots "Moashir-Trade User Guide.docx" 3.0.0
-    node make_guide_ar.js shots "Moashir-Trade User Guide (Arabic).docx" 3.0.0
+    node make_guide.js shots "Moashir-Trade User Guide.docx" 4.0.0
+    node make_guide_ar.js shots "Moashir-Trade User Guide (Arabic).docx" 4.0.0
     soffice --headless --convert-to pdf "Moashir-Trade User Guide.docx" "Moashir-Trade User Guide (Arabic).docx"
