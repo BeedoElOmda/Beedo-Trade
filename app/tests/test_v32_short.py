@@ -54,3 +54,13 @@ def test_short_alerts():
     hits = main.Api._short_alerts([{"symbol": "COMI", "qty": 1, "price": 100, "side": "short"},
                                    {"symbol": "ETEL", "qty": 1, "price": 40}], rows)
     assert len(hits) == 1 and hits[0]["kind"] == "short" and "margin-call" in hits[0]["text"]
+
+
+def test_journal_stats():
+    from beedo_app import engine
+    j = engine.journal([{"symbol": "COMI", "qty": 10, "entry": 100, "exit": 110, "signal": "Confirm Buy"},
+                        {"symbol": "ETEL", "qty": 10, "entry": 50, "exit": 45, "signal": "Alarm Buy"},
+                        {"symbol": "TMGH", "qty": 5, "entry": 60, "exit": 51, "side": "short", "signal": "First Sell"},
+                        {"symbol": "SWDY", "qty": 1, "entry": 70}, {"symbol": "BAD"}])
+    assert j["closed"] == 3 and j["open"] == 1 and j["win_rate"] == 67 and j["total_pl"] == 100 - 50 + 45
+    assert j["avg_gain_pct"] == 12.5 and j["avg_loss_pct"] == -10 and j["signals"][0]["signal"] == "First Sell"

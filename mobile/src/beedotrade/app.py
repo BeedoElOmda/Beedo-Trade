@@ -108,7 +108,7 @@ def _save_file(app, ctx, name, data):
     Intent = jclass("android.content.Intent")
     i = Intent(Intent.ACTION_CREATE_DOCUMENT)
     i.addCategory(Intent.CATEGORY_OPENABLE)
-    i.setType("text/csv")
+    i.setType("application/json" if name.endswith(".json") else "text/csv")  # 3.2: the settings backup is JSON
     i.putExtra(Intent.EXTRA_TITLE, name)
     uri = _ask(app, i)
     if uri is None:

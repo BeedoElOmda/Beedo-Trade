@@ -700,6 +700,46 @@ class Api:
         if new:
             self.save_settings({"notified": {"day": today, "texts": sent + [h["text"] for h in new]}})
 
+    def journal(self):
+        """3.2: the trade journal with its results (win rate, average gain and loss, results by entry signal)."""
+        return engine.journal(self.get_settings().get("journal") or [])
+
+    def backup_save(self, text):
+        """3.2: saves the settings backup (JSON text made by the page) as a file the user picks."""
+        name, data = "Moashir-Trade-backup.json", str(text).encode("utf-8")
+        if not self._window and SAVE_FILE:  # phone: Android's "save to" screen
+            try:
+                where = SAVE_FILE(name, data)
+            except Exception as e:
+                return {"error": f"Could not save the file: {e}"}
+            return {"ok": True, "path": where} if where else {"cancelled": True}
+        if not self._window:
+            return {"error": "Not available in developer mode."}
+        path = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename=name, file_types=("Backup files (*.json)",))
+        if not path:
+            return {"cancelled": True}
+        path = path if isinstance(path, str) else path[0]
+        try:
+            Path(path).write_bytes(data)
+        except OSError as e:
+            return {"error": f"Could not save the file: {e}"}
+        return {"ok": True, "path": path}
+
+    def backup_load(self):
+        """3.2: reads a backup file the user picks and returns its text (the page checks it and applies it)."""
+        if not self._window and PICK_FILE:
+            picked = PICK_FILE()
+            return {"text": picked[1][:2_000_000].decode("utf-8", "replace")} if picked else {"cancelled": True}
+        if not self._window:
+            return {"error": "Not available in developer mode."}
+        paths = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("Backup files (*.json)", "All files (*.*)"))
+        if not paths:
+            return {"cancelled": True}
+        try:
+            return {"text": Path(paths[0]).read_text(encoding="utf-8")[:2_000_000]}
+        except (OSError, UnicodeDecodeError) as e:
+            return {"error": f"Could not read the file: {e}"}
+
     def portfolio(self):
         hold = self.get_settings()["portfolio"]
         return engine.portfolio(hold, self._rows([h["symbol"] for h in hold]))

@@ -627,3 +627,31 @@ def portfolio(holdings, rows):
             "pl_pct": round((value_t / cost_t - 1) * 100, 2) if cost_t else None,
             "day_pl": round(day_t, 2) if day_known else None,
             "day_pct": round(day_t / (value_t - day_t) * 100, 2) if day_known and value_t - day_t else None}
+
+
+def journal(trades):
+    """3.2 trade journal: each trade's result and the totals for the closed ones: win rate, average gain and loss,
+    and how each entry signal worked. trades: [{symbol, side, qty, entry, exit, signal, reason, opened, closed}]."""
+    rows, closed = [], []
+    for i, t in enumerate(trades or []):
+        try:
+            entry, qty = float(t["entry"]), float(t.get("qty") or 0)
+            exit_ = float(t["exit"]) if t.get("exit") not in (None, "") else None
+        except (KeyError, TypeError, ValueError):
+            continue
+        sign = -1 if t.get("side") == "short" else 1  # a short gains when the price falls
+        pct = round((exit_ / entry - 1) * 100 * sign, 2) if exit_ and entry else None
+        row = {**t, "i": i, "pl_pct": pct, "pl": round((exit_ - entry) * qty * sign, 2) if pct is not None else None}
+        rows.append(row)
+        if pct is not None:
+            closed.append(row)
+    wins, losses = [r for r in closed if r["pl_pct"] > 0], [r for r in closed if r["pl_pct"] <= 0]
+    avg = lambda xs: round(sum(xs) / len(xs), 2) if xs else None
+    by = {}
+    for r in closed:
+        by.setdefault(r.get("signal") or "No signal noted", []).append(r["pl_pct"])
+    signals = sorted(({"signal": k, "trades": len(v), "win_rate": round(sum(1 for x in v if x > 0) / len(v) * 100), "avg_pct": avg(v)}
+                      for k, v in by.items()), key=lambda s: (-(s["avg_pct"] or 0), -s["trades"]))
+    return {"rows": rows, "closed": len(closed), "open": len(rows) - len(closed),
+            "win_rate": round(len(wins) / len(closed) * 100) if closed else None, "avg_gain_pct": avg([r["pl_pct"] for r in wins]),
+            "avg_loss_pct": avg([r["pl_pct"] for r in losses]), "total_pl": round(sum(r["pl"] for r in closed), 2), "signals": signals}

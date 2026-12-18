@@ -89,7 +89,7 @@ function go(page) {
   if (page === "metals" && !metalsLoaded) { loadMetals(); loadGoldFunds(); }
   if (page === "calendar" && !calLoaded) loadCalendar();
   if (page === "news") loadNews();
-  if (page === "portfolio") { loadPortfolio(); fillBudget(); }
+  if (page === "portfolio") { loadPortfolio(); fillBudget(); loadJournal(); }
   if (page === "home") renderHome();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
@@ -487,6 +487,12 @@ async function loadHealth() {
 }
 function drawIndustries(rows) {
   const tone = { Healthy: "r2", Mixed: "r0", Weak: "rm3" };
+  // 3.2 heatmap: green for up, red for down, stronger for bigger moves (3% or more = full colour)
+  $("#heatmap").innerHTML = [...rows].sort((a, b) => (b.avg_change ?? 0) - (a.avg_change ?? 0)).map((r) => {
+    const c = r.avg_change ?? 0, k = Math.min(Math.abs(c) / 3, 1) * 55 + 8;
+    return `<div class="heat" style="background:color-mix(in srgb, var(${c >= 0 ? "--r2" : "--rm3"}) ${k.toFixed(0)}%, var(--panel))" title="${esc(r.sector)}: ${r.advancers} up, ${r.decliners} down">
+      <b>${esc(r.industry)}</b>${signed(c)} · ${r.stocks}</div>`;
+  }).join("");
   $("#iTable tbody").innerHTML = rows.map((r) => `<tr>
       <td><b>${esc(r.industry)}</b><div class="muted tiny">${esc(r.sector)}</div></td>
       <td class="num">${r.stocks}</td><td class="num">${r.above_sma50_pct ?? "–"}%</td><td class="num">${r.above_sma200_pct ?? "–"}%</td>
@@ -1377,7 +1383,7 @@ function shortAction(r) {
     : L("Hold the short; buy back at your stop or at the target.", "احتفظ بالمركز؛ أعد الشراء عند وقف الخسارة أو الهدف.");
   return esc(sig + near) + `<div class="muted tiny">${L(`Collateral ${fmt(s.collateral_pct, 0)}% · call at ${fmt(s.margin_call)}`, `الضمان ${fmt(s.collateral_pct, 0)}% · الطلب عند ${fmt(s.margin_call)}`)}</div>`;
 }
-$("#pRefresh").addEventListener("click", loadPortfolio);
+$("#pRefresh").addEventListener("click", () => { loadPortfolio(); loadJournal(); });
 /* 3.0: a code is checked against the EGX list before it is saved, and the same stock bought twice becomes one
    holding with the quantities added and the average price recalculated (no duplicate rows) */
 function mergeHoldings(list) {
@@ -1426,7 +1432,7 @@ $("#pForm").addEventListener("submit", (e) => {
 $("#pTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 
 /* ---------- 2.1: the same settings on every device ---------- */
-const SHARED = { watchlist: Array.isArray, alerts: Array.isArray, portfolio: Array.isArray, ma: Array.isArray, steps_off: Array.isArray,
+const SHARED = { watchlist: Array.isArray, alerts: Array.isArray, portfolio: Array.isArray, ma: Array.isArray, steps_off: Array.isArray, journal: Array.isArray,
   cash: (v) => typeof v === "number", risk_pct: (v) => typeof v === "number",
   level: (v) => typeof v === "string", budget: (v) => !!v && typeof v === "object" && !Array.isArray(v) };
 $("#setCopy").addEventListener("click", async () => {
@@ -1435,9 +1441,7 @@ $("#setCopy").addEventListener("click", async () => {
   t.select();
   try { await navigator.clipboard.writeText(t.value); toast("Code copied"); } catch { toast("Code ready: copy it from the box"); }
 });
-$("#setApply").addEventListener("click", async () => {
-  let p;
-  try { p = JSON.parse(decodeURIComponent(escape(atob($("#setCode").value.trim())))); } catch { return toast("That code isn't valid"); }
+async function applyShared(p) {
   p = Object.fromEntries(Object.entries(p || {}).filter(([k, v]) => SHARED[k] && SHARED[k](v)));
   if (!Object.keys(p).length) return toast("That code isn't valid");
   try {
@@ -1445,7 +1449,85 @@ $("#setApply").addEventListener("click", async () => {
     if (r && r.error) return toast(r.error);
   } catch (e) { return toast(String(e)); }
   toast("Settings applied"); setTimeout(() => location.reload(), 800);
+}
+$("#setApply").addEventListener("click", () => {
+  let p;
+  try { p = JSON.parse(decodeURIComponent(escape(atob($("#setCode").value.trim())))); } catch { return toast("That code isn't valid"); }
+  return applyShared(p);
 });
+/* 3.2: the same settings, plus the trade journal, as a backup file */
+$("#bakSave").addEventListener("click", async () => {
+  const s = await api("get_settings");
+  const r = await api("backup_save", JSON.stringify({ app: "Moashir-Trade", saved: new Date().toISOString(), ...Object.fromEntries(Object.keys(SHARED).map((k) => [k, s[k]])) }, null, 1));
+  if (r && r.error) toast(r.error); else if (r && r.ok) toast(L("Backup saved", "تم حفظ النسخة الاحتياطية"));
+});
+$("#bakLoad").addEventListener("click", async () => {
+  const r = await api("backup_load");
+  if (!r || r.cancelled) return;
+  if (r.error) return toast(r.error);
+  let p;
+  try { p = JSON.parse(r.text); } catch { return toast(L("That file isn't a Mo'ashir Trade backup", "هذا الملف ليس نسخة احتياطية من مؤشر تريد")); }
+  if (!p || p.app !== "Moashir-Trade") return toast(L("That file isn't a Mo'ashir Trade backup", "هذا الملف ليس نسخة احتياطية من مؤشر تريد"));
+  return applyShared(p);
+});
+
+/* ---------- 3.2: trade journal (Portfolio page) ---------- */
+async function loadJournal() {
+  const j = await api("journal"), stat = (k, v, s = "") => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  if (!j || j.error) return;
+  $("#jStats").innerHTML = j.closed ? stat(L("Win rate", "نسبة الربح"), `${j.win_rate}%`, L(`${j.closed} closed trades`, `${j.closed} صفقة مغلقة`))
+    + stat(L("Average gain", "متوسط الربح"), j.avg_gain_pct == null ? "–" : signed(j.avg_gain_pct)) + stat(L("Average loss", "متوسط الخسارة"), j.avg_loss_pct == null ? "–" : signed(j.avg_loss_pct))
+    + stat(L("Total result", "النتيجة الإجمالية"), `<span class="${j.total_pl >= 0 ? "pos" : "neg"}">${fmt(j.total_pl, 0)} EGP</span>`, L(`${j.open} still open`, `${j.open} ما زالت مفتوحة`)) : "";
+  const del = (r) => `<button class="x" data-trade-del="${r.i}" aria-label="${esc(L(`Remove ${r.symbol}`, `حذف ${r.symbol}`))}">✕</button>`;
+  $("#jTable tbody").innerHTML = j.rows.slice().reverse().map((r) => `<tr><td><b>${esc(r.symbol)}</b>${r.side === "short" ? ` <span class="halal short-badge">${L("Short", "مكشوف")}</span>` : ""}${del(r)}</td>
+    <td>${esc(dt(r.opened || ""))}</td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.entry)}</td>
+    <td class="num">${r.exit ? fmt(r.exit) : `<button class="ghost small" data-trade-close="${r.i}">${L("Close", "إغلاق")}</button>`}</td>
+    <td class="num">${r.pl_pct == null ? "–" : `${signed(r.pl_pct)}<div class="muted tiny">${fmt(r.pl, 0)} EGP</div>`}</td>
+    <td>${esc(r.signal || "–")}</td><td class="why">${esc(r.reason || "")}</td></tr>`).join("") || `<tr><td colspan="8" class="muted center">${L("No trades yet.", "لا توجد صفقات بعد.")}</td></tr>`;
+  $("#jSignals").innerHTML = j.signals.length ? `<p class="muted tiny">${L("By the signal at entry (best first):", "حسب الإشارة عند الدخول (الأفضل أولًا):")} `
+    + j.signals.map((s) => `<b>${esc(s.signal)}</b> ${s.win_rate}% ${L("wins", "رابحة")}, ${L("avg", "متوسط")} ${signed(s.avg_pct)} (${s.trades})`).join(" · ") + `</p>` : "";
+}
+$("#jForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const symbol = code($("#jSym")), qty = Number($("#jQty").value), entry = Number($("#jEntry").value), exit = Number($("#jExit").value) || null;
+  if (!symbol || !(qty > 0) || !(entry > 0)) return toast(L("Enter the code, the quantity and the entry price", "أدخل الرمز والكمية وسعر الدخول"));
+  const t = { symbol, qty, entry, exit, signal: $("#jSignal").value, reason: $("#jReason").value.trim(), opened: new Date().toISOString().slice(0, 10),
+    ...(exit ? { closed: new Date().toISOString().slice(0, 10) } : {}), ...(!rookie() && $("#jSide").value === "short" ? { side: "short" } : {}) };
+  await save({ journal: [...(settings.journal || []), t] });
+  e.target.reset(); loadJournal();
+});
+$("#jTable").addEventListener("click", async (e) => {
+  const d = e.target.closest("[data-trade-del]"), c = e.target.closest("[data-trade-close]"), ok = e.target.closest("[data-trade-ok]"), list = [...(settings.journal || [])];
+  if (d) { list.splice(Number(d.dataset.tradeDel), 1); await save({ journal: list }); loadJournal(); }
+  // the exit price is typed in the row itself: phone web views may not show a prompt() box
+  if (c) c.parentElement.innerHTML = `<input type="number" min="0" step="any" class="jx" aria-label="${esc(L("Exit price", "سعر الخروج"))}" style="width:80px"> <button class="ghost small" data-trade-ok="${c.dataset.tradeClose}">OK</button>`;
+  if (ok) {
+    const px = Number(ok.parentElement.querySelector(".jx").value), i = Number(ok.dataset.tradeOk);
+    if (!(px > 0)) return toast(L("Enter the exit price", "أدخل سعر الخروج"));
+    list[i] = { ...list[i], exit: px, closed: new Date().toISOString().slice(0, 10) }; await save({ journal: list }); loadJournal();
+  }
+});
+
+/* ---------- 3.2: compare 2 to 4 stocks (Screener page) ---------- */
+$("#cForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const syms = [...new Set($("#cSyms").value.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean))].slice(0, 4);
+  if (syms.length < 2) return toast(L("Enter two to four codes", "أدخل من رمزين إلى أربعة رموز"));
+  const btn = e.target.querySelector("button");
+  await busy(btn, L("Comparing…", "جارٍ المقارنة…"), async () => {
+    const rows = await api("scan", syms), ok = rows.filter((r) => !r.error);
+    const line = (k, f) => `<tr><th>${k}</th>${rows.map((r) => `<td class="num">${r.error ? "–" : f(r)}</td>`).join("")}</tr>`;
+    const best = (k, lo) => { const v = ok.map((r) => r[k]).filter((x) => x != null); return v.length ? (lo ? Math.min(...v) : Math.max(...v)) : null; };
+    const mark = (r, k, lo) => r[k] == null ? "–" : `<span class="${r[k] === best(k, lo) && ok.length > 1 ? "pos" : ""}">${fmt(r[k], k === "pe" ? 1 : 2)}</span>`;
+    $("#cTable tbody").innerHTML = `<tr><th></th>${rows.map((r) => `<th class="num"><a href="#" data-go-sym="${esc(r.symbol)}">${esc(r.symbol)}</a>${halal(r.symbol)}${r.error ? `<div class="why tiny">${esc(r.error)}</div>` : ""}</th>`).join("")}</tr>`
+      + line(L("Close", "الإغلاق"), (r) => fmt(r.close)) + line(L("Today", "اليوم"), (r) => signed(r.chg)) + line(L("Signal", "الإشارة"), (r) => badge(r.rung))
+      + line(L("Score", "النقاط"), (r) => r.score == null ? "–" : r.score) + line(L("Company", "الشركة"), (r) => esc(r.quality || "–"))
+      + line("P/E", (r) => mark(r, "pe", true)) + line("P/B", (r) => mark(r, "pb", true)) + line("ROE", (r) => mark(r, "roe"))
+      + line(L("Div. yield", "عائد التوزيع"), (r) => mark(r, "dividend_yield")) + line(L("Debt/Eq.", "الدين/الملكية"), (r) => mark(r, "debt_to_equity", true))
+      + line(L("View", "الرأي"), (r) => verdictChip(r.verdict));
+  });
+});
+$("#cTable").addEventListener("click", (e) => { const a = e.target.closest("[data-go-sym]"); if (a) { e.preventDefault(); analyse(a.dataset.goSym); } });
 
 /* ---------- 3.0: automatic price updates ----------
    Every 15 minutes while the EGX trades (Sunday to Thursday, 10:00 to 15:00 Cairo time, as TradingView's prices are
