@@ -1,5 +1,24 @@
 # Mo'ashir Trade release notes
 
+## 4.0.0
+
+Text for the GitHub release v4.0.0 (Windows and Mac). The Google Play notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).
+
+**Mo'ashir Trade 4.0: easier to start, clearer signals, alerts your way.**
+
+- **Easier to start:** a short welcome tour (what a signal is, Rookie or Pro, which alerts you want, your first stocks), the risk questions one at a time, and sample data to try everything before you add your own. A bar shows how fresh the prices are, or that you are offline.
+- **Find stocks by name:** type a code or a company name, in Arabic or English, with your recent searches.
+- **Several watchlists:** make, rename and delete lists, sort by signal, change, score or buy signals; on the phone, swipe a row to remove it (with Undo) or to set an alert. Alerts cover every list.
+- **Clearer signals:** a plain-words reason (which indicators point up or down), a (?) guide to the signal ladder, tap a term such as RSI or support to learn it, the technical numbers folded away, and each signal's track record on that stock over the last year.
+- **Plan this trade:** from the trade plan, add the trade to your portfolio, or to a new practice portfolio with pretend money that tracks its stop and target.
+- **Share and look closer:** share a picture of the chart, signal and plan (with a QR code to the app), open the stock's live page on the EGX website, read the price under your finger on the chart, and view the chart full screen.
+- **Alerts your way:** choose what notifies you, set quiet hours, get a short summary after the close, and set alerts at support and resistance. Targets and stops reached become alerts.
+- **More for short sellers:** a collateral gauge, a trailing stop, warnings for sharp jumps and the daily limit, dividends due while short, the running cost and break-even (your broker's rates), list changes, and how much EGX30 ETF to short to hedge what you own.
+- **Also:** compare stocks on one chart, estimated dividends a year per holding, a news language filter (All, Arabic, English), feedback on WhatsApp, and on the phone a price and arrow in the watchlist widget plus a small EGX30 widget.
+
+Since 3.0, Mo'ashir Trade has also added: the Home dashboard for your level, budget and how to invest, technical and company analysis together, chart patterns found for you, short selling, the trade journal, compare stocks, the sector heatmap, backup files and the Home screen widget.
+
+Not investment advice. Mo'ashir Trade never places orders.
 ## 3.2.0
 
 Text for the GitHub release v3.2.0 (Windows and Mac). The Google Play notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).

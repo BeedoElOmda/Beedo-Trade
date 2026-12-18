@@ -232,6 +232,12 @@ Testers who installed an older GitHub `.apk` must **uninstall it first**: the Pl
 
 Publish the release on GitHub as usual. The build makes a new `-play.aab` signed with your key and with a higher version code, as an artifact of that Actions run (not on the release). Download it, then in Play Console create a new release on the same track and upload it.
 
+**4.0.0** (version code 4000000). Release notes, each under 500 characters:
+- en-US: `4.0: easier to start (welcome tour, Rookie or Pro, sample data), find stocks by Arabic or English name, several watchlists, a plain-words reason for each signal and its track record, Plan this trade with a practice portfolio, share a chart picture, quiet hours and a daily summary, more tools for short sellers, compare stocks on one chart, dividends per holding, WhatsApp feedback and a 1x1 EGX30 widget.`
+- ar: `4.0: بداية أسهل (جولة ترحيب، مبتدئ أو محترف، بيانات تجريبية)، البحث عن الأسهم بالاسم عربي أو إنجليزي، عدة قوائم متابعة، سبب بسيط لكل إشارة وسجل أدائها، خطط لهذه الصفقة مع محفظة تجريبية، مشاركة صورة الرسم، ساعات هدوء وملخص يومي، أدوات أكثر للبيع على المكشوف، مقارنة الأسهم على رسم واحد، التوزيعات لكل سهم، ملاحظاتك على واتساب، وأداة EGX30 صغيرة.`
+
+4.0 adds a second Home screen widget (EGX30, 1x1), turns on Android Auto Backup, and points the build at an NDK for native debug symbols (the build log says whether they made it into the bundle).
+
 **3.2.0** (version code 3020000). Release notes, each under 500 characters:
 - en-US: `3.2: short selling on the EGX: a Short badge on the 80 stocks you can sell short, a Screener filter, an "If you short" plan with margin-call prices, and shorts in your Portfolio with alerts. New: trade journal with your win rate, compare 2 to 4 stocks, sector heatmap, backup file, and a Watchlist signals widget for your Home screen. The user guide opens in your language.`
 - ar: `3.2: البيع على المكشوف في البورصة المصرية: علامة على الأسهم الثمانين المسموح بها، وفلتر في الفلتر، وخطة "لو بعت على المكشوف" بأسعار طلب الهامش، ومراكز المكشوف في محفظتك مع التنبيهات. جديد: سجل الصفقات ونسبة نجاحك، مقارنة من 2 إلى 4 أسهم، خريطة القطاعات، ملف نسخة احتياطية، وأداة إشارات قائمة المتابعة على الشاشة الرئيسية. دليل الاستخدام يفتح بلغتك.`

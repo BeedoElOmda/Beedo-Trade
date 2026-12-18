@@ -673,3 +673,19 @@ Object.assign(AR, {
   "Borrow fee for shorts, % a year": "رسوم اقتراض الأسهم للمكشوف، % سنويًا", "Margin interest, % a year": "فائدة الهامش، % سنويًا",
   "The stocks on one chart, as % change over 6 months": "الأسهم على رسم واحد، كنسبة تغير خلال 6 أشهر",
 });
+
+/* 4.0: What's new */
+Object.assign(AR, {
+  "What's new in 4.0": "الجديد في 4.0", "Added in 3.2": "أضيف في 3.2",
+  "Easier to start:": "بداية أسهل:", "a short welcome tour, Rookie or Pro, risk questions one at a time, and sample data to try the app.": "جولة ترحيب قصيرة، ومستوى مبتدئ أو محترف، وأسئلة المخاطر سؤالًا سؤالًا، وبيانات تجريبية لتجربة التطبيق.",
+  "Find stocks by name:": "ابحث عن الأسهم بالاسم:", "type a code or a company name, in Arabic or English, with your recent searches.": "اكتب الرمز أو اسم الشركة بالعربية أو الإنجليزية، مع آخر ما بحثت عنه.",
+  "Several watchlists:": "عدة قوائم متابعة:", "make, rename and sort lists; swipe a row to remove it or set an alert.": "أنشئ القوائم وأعد تسميتها ورتبها؛ واسحب الصف لحذفه أو لضبط تنبيه.",
+  "Clearer signals:": "إشارات أوضح:", "a plain-words reason for each signal, a (?) guide, tap a term to learn it, and each signal's track record on the stock.": "سبب بكلمات بسيطة لكل إشارة، ودليل (؟)، واضغط على أي مصطلح لتتعلمه، وسجل أداء كل إشارة على السهم.",
+  "Plan this trade:": "خطط لهذه الصفقة:", "add the plan to your portfolio or to a new practice portfolio with pretend money.": "أضف الخطة إلى محفظتك أو إلى محفظة تجريبية جديدة بأموال افتراضية.",
+  "Share a picture": "شارك صورة", "of the chart, signal and plan, open the stock's live page on the EGX website, and view the chart full screen.": "للرسم والإشارة والخطة، وافتح صفحة السهم الحية على موقع البورصة، واعرض الرسم بملء الشاشة.",
+  "Alerts your way:": "تنبيهات كما تريد:", "choose what notifies you, set quiet hours, get a daily summary, and alerts at support, resistance, targets and stops.": "اختر ما يصلك من إشعارات، وحدد ساعات الهدوء، واحصل على ملخص يومي، وتنبيهات عند الدعم والمقاومة والأهداف ووقف الخسارة.",
+  "More for short sellers:": "المزيد للبيع على المكشوف:", "a collateral gauge, a trailing stop, squeeze and daily-limit warnings, the running cost and break-even, and a hedge amount.": "مقياس للضمان، ووقف خسارة متحرك، وتحذيرات من القفزات المفاجئة وحد اليوم، والتكلفة الجارية وسعر التعادل، ومبلغ التحوط.",
+  "Also:": "وأيضًا:", "compare stocks on one chart, dividends a year per holding, a news language filter, feedback on WhatsApp, and a small EGX30 widget.": "قارن الأسهم على رسم واحد، والتوزيعات السنوية لكل سهم تملكه، وفلتر لغة الأخبار، وملاحظاتك على واتساب، وأداة صغيرة لمؤشر EGX30.",
+  "Since 3.0: your Home dashboard, budget and how to invest, technical and company analysis together, chart patterns, short selling, the trade journal, compare stocks, the sector heatmap, backup files and the Home screen widget.":
+    "منذ 3.0: لوحتك الرئيسية، والميزانية وطريقة الاستثمار، والتحليل الفني وتحليل الشركة معًا، والنماذج السعرية، والبيع على المكشوف، وسجل الصفقات، ومقارنة الأسهم، وخريطة القطاعات، وملفات النسخ الاحتياطي، وأداة الشاشة الرئيسية.",
+});
