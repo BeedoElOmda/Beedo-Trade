@@ -17,6 +17,16 @@ def notifier(ctx):
     return notify
 
 
+def widget(ctx):
+    """main.WIDGET (3.2): writes the Home screen widget's lines into files/ and redraws it (WatchWidget.java)."""
+    from java import jclass
+
+    def write(text):
+        (Path(ctx.getFilesDir().getPath()) / "beedo_widget.txt").write_text(text, encoding="utf-8")
+        jclass("io.github.beedoelomda.beedotrade.WatchWidget").refresh(ctx)
+    return write
+
+
 def run(ctx):
     """The daily check after the close. Settings live where the app keeps them (Toga's paths.data = files/data)."""
     os.environ.setdefault("APPDATA", str(Path(ctx.getFilesDir().getPath()) / "data"))
@@ -24,6 +34,7 @@ def run(ctx):
         sys.path.insert(0, str(HERE / "engine"))
     from beedo_app import main
     main.NOTIFY = notifier(ctx)
+    main.WIDGET = widget(ctx)
     if os.environ.get("BEEDO_TEST_NOTIFY"):  # emulator test: prove a notification can be shown
         main.NOTIFY({"symbol": "TEST", "text": "Notifications work. Your alerts will appear here."})
     elif time.gmtime(time.time() + 2 * 3600).tm_wday in (4, 5):  # Friday and Saturday in Cairo: the EGX is closed

@@ -1,5 +1,5 @@
 """Beedo-Trade desktop app: a native window (Edge WebView2 on Windows, WebKit on macOS) around the course engine."""
-import csv, datetime as dt, io, json, os, re, sqlite3, subprocess, sys, threading, time, urllib.request, webbrowser
+import csv, datetime as dt, io, json, os, re, sqlite3, subprocess, sys, threading, time, traceback, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -47,6 +47,7 @@ PRINT = None      # () -> opens Android's print screen, where "Save as PDF" is a
 # 3.2, phone only: Google's ad-consent form again (EEA/UK/Swiss users) and Play's in-app rating box
 PRIVACY = None    # (needed: () -> bool, show: () -> None)
 RATE = None       # () -> asks Google Play to show its "Rate this app" box
+WIDGET = None     # (text) -> the phone writes the Home screen widget's lines (CODE|signal|change|rung) and redraws it
 ANDROID = hasattr(sys, "getandroidapilevel") or "ANDROID_ROOT" in os.environ
 PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.beedoelomda.beedotrade"
 RULE_RANGES = {"risk_pct": (0.25, 5), "max_stock_pct": (5, 50), "max_stocks": (1, 15), "cash_pct": (0, 90),
@@ -657,6 +658,11 @@ class Api:
                 self._notify_new(cal)
             return {"hits": cal, "checked": len(rows), "closed": True}
         hits = engine.alerts(rows, s["alerts"], s["signals"]) + self._short_alerts(s["portfolio"], rows) + cal
+        if WIDGET:  # 3.2: the phone's Home screen widget shows the watchlist signals of this check
+            try:
+                WIDGET(engine.widget_lines(s["watchlist"], rows))
+            except Exception:
+                traceback.print_exc()
         self.save_settings({"signals": {k: r["rung"] for k, r in rows.items()}})
         if NOTIFY:
             self._notify_new(hits)

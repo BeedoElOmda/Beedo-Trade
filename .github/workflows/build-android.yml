@@ -53,7 +53,7 @@ jobs:
           cat "$C"
           # Daily alert check and notifications: the Java job, and the permission to show notifications (Android 13+)
           J=build/beedotrade/android/gradle/app/src/main/java/io/github/beedoelomda/beedotrade
-          mkdir -p "$J" && cp android/*.java "$J/"  # AlertWorker, AdBanner, Review (3.2)
+          mkdir -p "$J" && cp android/*.java "$J/"  # AlertWorker, AdBanner, Review and WatchWidget (3.2)
           # 3.1: keep rules for R8 code shrinking (classes Python reaches by name)
           cat android/proguard-rules.pro >> build/beedotrade/android/gradle/app/proguard-rules.pro
           M=build/beedotrade/android/gradle/app/src/main/AndroidManifest.xml
@@ -62,6 +62,15 @@ jobs:
           # The small ad banner (android/AdBanner.java): the AdMob app ID and banner unit
           sed -i "s|</application>|    <meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$ADMOB_APP_ID\" />\n        <meta-data android:name=\"io.github.beedoelomda.beedotrade.AD_UNIT_ID\" android:value=\"$ADMOB_BANNER_ID\" />\n    </application>|" "$M"
           grep -n "APPLICATION_ID\|AD_UNIT_ID" "$M"
+          # 3.2: the Home screen widget "Watchlist signals" (android/WatchWidget.java): its info file and its receiver
+          X=build/beedotrade/android/gradle/app/src/main/res/xml
+          mkdir -p "$X"
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' \
+            '<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="180dp" android:minHeight="110dp"' \
+            '  android:targetCellWidth="3" android:targetCellHeight="2" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0"' \
+            '  android:initialLayout="@android:layout/simple_list_item_1" android:widgetCategory="home_screen" />' > "$X/watch_widget_info.xml"
+          sed -i "s|</application>|    <receiver android:name=\".WatchWidget\" android:label=\"Watchlist signals\" android:exported=\"false\">\n            <intent-filter><action android:name=\"android.appwidget.action.APPWIDGET_UPDATE\" /></intent-filter>\n            <meta-data android:name=\"android.appwidget.provider\" android:resource=\"@xml/watch_widget_info\" />\n        </receiver>\n    </application>|" "$M"
+          grep -n "WatchWidget" "$M"
           case "$ADMOB_APP_ID" in ca-app-pub-3940256099942544*) echo "::warning title=Test ads::This build uses Google's test ad IDs. Set ADMOB_APP_ID and ADMOB_BANNER_ID to your own IDs before you upload to Google Play (mobile/play/ADS.md).";; esac
           briefcase build android --no-input
           briefcase package android -p debug-apk --no-input

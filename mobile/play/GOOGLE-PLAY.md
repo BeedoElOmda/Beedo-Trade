@@ -232,6 +232,11 @@ Testers who installed an older GitHub `.apk` must **uninstall it first**: the Pl
 
 Publish the release on GitHub as usual. The build makes a new `-play.aab` signed with your key and with a higher version code, as an artifact of that Actions run (not on the release). Download it, then in Play Console create a new release on the same track and upload it.
 
+**3.2.0** (version code 3020000). Release notes, each under 500 characters:
+- en-US: `3.2: short selling on the EGX: a Short badge on the 80 stocks you can sell short, a Screener filter, an "If you short" plan with margin-call prices, and shorts in your Portfolio with alerts. New: trade journal with your win rate, compare 2 to 4 stocks, sector heatmap, backup file, and a Watchlist signals widget for your Home screen. The user guide opens in your language.`
+- ar: `3.2: البيع على المكشوف في البورصة المصرية: علامة على الأسهم الثمانين المسموح بها، وفلتر في الفلتر، وخطة "لو بعت على المكشوف" بأسعار طلب الهامش، ومراكز المكشوف في محفظتك مع التنبيهات. جديد: سجل الصفقات ونسبة نجاحك، مقارنة من 2 إلى 4 أسهم، خريطة القطاعات، ملف نسخة احتياطية، وأداة إشارات قائمة المتابعة على الشاشة الرئيسية. دليل الاستخدام يفتح بلغتك.`
+
+3.2 adds native debug symbols to the bundle (Play's "no debug symbols" warning) and the Play In-App Review library.
 **3.1.0** (version code 3010000). Release notes, each under 500 characters:
 - en-US: `3.1: chart patterns (head and shoulders, double and triple tops and bottoms, triangles) found for you in steps 10 and 11. Import CSV, Save to Excel and Save as PDF now work on the phone. Pull the page down to refresh prices. A link to the new website on the About page. A smaller, faster app.`
 - ar: `3.1: النماذج الفنية (الرأس والكتفين، القمم والقيعان المزدوجة والثلاثية، والمثلثات) تُكتشف لك في الخطوتين 10 و11. استيراد CSV والحفظ إلى Excel والحفظ PDF تعمل الآن على الهاتف. اسحب الصفحة لأسفل لتحديث الأسعار. رابط الموقع الجديد في صفحة حول. تطبيق أصغر وأسرع.`

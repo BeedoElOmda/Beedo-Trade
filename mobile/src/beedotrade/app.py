@@ -20,6 +20,7 @@ def _engine(app, ctx):
         try:
             from beedotrade import alerts
             main.NOTIFY = alerts.notifier(ctx)  # the app's 15-minute alert check also shows phone notifications
+            main.WIDGET = alerts.widget(ctx)  # 3.2: and fills the Home screen widget
         except Exception:
             traceback.print_exc()
         main.OPEN_URL = lambda url: _open_url(ctx, url)

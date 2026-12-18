@@ -655,3 +655,10 @@ def journal(trades):
     return {"rows": rows, "closed": len(closed), "open": len(rows) - len(closed),
             "win_rate": round(len(wins) / len(closed) * 100) if closed else None, "avg_gain_pct": avg([r["pl_pct"] for r in wins]),
             "avg_loss_pct": avg([r["pl_pct"] for r in losses]), "total_pl": round(sum(r["pl"] for r in closed), 2), "signals": signals}
+
+def widget_lines(watchlist, rows):
+    """3.2: the phone widget's text: one watchlist stock a line, CODE|signal|day change|rung (strongest buys first)."""
+    got = [rows[s] for s in watchlist if s in rows and not rows[s].get("error")]
+    got.sort(key=lambda r: -r["rung"])
+    chg = lambda c: "" if c is None else f"{c:+.1f}%"
+    return "\n".join(f"{r['symbol']}|{RUNGS[r['rung']]}|{chg(r.get('chg'))}|{r['rung']}" for r in got)

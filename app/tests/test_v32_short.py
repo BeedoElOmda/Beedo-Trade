@@ -64,3 +64,7 @@ def test_journal_stats():
                         {"symbol": "SWDY", "qty": 1, "entry": 70}, {"symbol": "BAD"}])
     assert j["closed"] == 3 and j["open"] == 1 and j["win_rate"] == 67 and j["total_pl"] == 100 - 50 + 45
     assert j["avg_gain_pct"] == 12.5 and j["avg_loss_pct"] == -10 and j["signals"][0]["signal"] == "First Sell"
+
+def test_widget_lines():
+    rows = {"COMI": {"symbol": "COMI", "rung": 0, "chg": 3.1}, "ETEL": {"symbol": "ETEL", "rung": 3, "chg": None}, "X": {"error": "no data"}}
+    assert engine.widget_lines(["COMI", "ETEL", "X", "NONE"], rows) == "ETEL|" + engine.RUNGS[3] + "||3\nCOMI|" + engine.RUNGS[0] + "|+3.1%|0"
