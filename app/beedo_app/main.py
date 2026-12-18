@@ -47,6 +47,7 @@ PRINT = None      # () -> opens Android's print screen, where "Save as PDF" is a
 # 3.2, phone only: Google's ad-consent form again (EEA/UK/Swiss users) and Play's in-app rating box
 PRIVACY = None    # (needed: () -> bool, show: () -> None)
 RATE = None       # () -> asks Google Play to show its "Rate this app" box
+SHARE = None      # 4.0, phone: (file name, png bytes, text) -> Android's share sheet with the picture
 WIDGET = None     # (text) -> the phone writes the Home screen widget's lines (CODE|signal|change|rung) and redraws it
 ANDROID = hasattr(sys, "getandroidapilevel") or "ANDROID_ROOT" in os.environ
 PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.beedoelomda.beedotrade"
@@ -408,7 +409,7 @@ class Api:
     def stock_names(self):
         """4.0: every EGX code with its English name, for the search box (Arabic names for the main stocks ship in app.js)."""
         try:
-            return sorted([r["symbol"], r.get("name") or ""] for r in fundamentals.market() if r.get("symbol"))
+            return sorted([r["symbol"], r.get("name") or "", r.get("isin") or ""] for r in fundamentals.market() if r.get("symbol"))
         except Exception as e:
             return {"error": str(e)}
 
@@ -611,6 +612,14 @@ class Api:
         except Exception as e:
             return {"error": str(e)}
 
+    def track_record(self, symbol, days=20):
+        """4.0: how often each signal on this stock moved the right way `days` trading days later, over the last year."""
+        try:
+            days = int(days) if int(days) in (5, 10, 20, 40) else 20
+            return engine.track_record(self._history(symbol, "2y"), lambda b: analyze.report(b, symbol, ""), days)
+        except Exception as e:
+            return {"error": str(e)}
+
     def backtest(self, symbol, years=2, buy_at=2, sell_at=-2, fee_pct=0):
         """years 1, 2 or 5; buy_at 3 (Confirm), 2 (First or Confirm) or 1 (any buy); sell_at the same below zero; fee per buy and sell, %."""
         try:
@@ -741,6 +750,31 @@ class Api:
             Path(path).write_bytes(data)
         except OSError as e:
             return {"error": f"Could not save the file: {e}"}
+        return {"ok": True, "path": path}
+
+    def share_image(self, data_url, name="Moashir-Trade.png", text=""):
+        """4.0: the chart picture made by the page. Phone: Android's share sheet (WhatsApp, Telegram, ...); computer: save it."""
+        import base64
+        try:
+            data = base64.b64decode(str(data_url).split(",", 1)[-1], validate=True)
+        except ValueError:
+            return {"error": "Could not make the picture."}
+        name = re.sub(r"[^\w.-]", "", str(name)) or "Moashir-Trade.png"
+        if not self._window and SHARE:
+            try:
+                return {"ok": True, "path": SHARE(name, data, str(text)[:500])}
+            except Exception as e:
+                return {"error": f"Could not share the picture: {e}"}
+        if not self._window:
+            return {"error": "Not available in developer mode."}
+        path = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename=name, file_types=("PNG pictures (*.png)",))
+        if not path:
+            return {"cancelled": True}
+        path = path if isinstance(path, str) else path[0]
+        try:
+            Path(path).write_bytes(data)
+        except OSError as e:
+            return {"error": f"Could not save the picture: {e}"}
         return {"ok": True, "path": path}
 
     def backup_load(self):

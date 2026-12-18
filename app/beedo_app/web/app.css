@@ -596,3 +596,23 @@ body.rookie #compareCard, body.rookie #industryCard { display: none; }
 .toast-btn { margin-inline-start: 12px; background: none; border: 0; color: var(--accent); font-weight: 700; cursor: pointer; padding: 4px 8px; }
 .phone-only { display: none; }
 @media (max-width: 760px) { .phone-only { display: block; } .toast { bottom: 84px; } }
+
+/* 4.0 stage 5: Analyze */
+.help-btn { width: 32px; height: 32px; border: 1px solid var(--line); font-weight: 700; flex: none; }
+.explain { font-size: 14px; margin: 4px 0 8px; }
+.tech-more { margin-top: 8px; } .tech-more summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 8px 0; min-height: 32px; }
+.hero-btns { margin-top: 12px; flex-wrap: wrap; }
+.term { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: help; text-decoration: underline dotted; text-underline-offset: 3px; }
+.readout { font-size: 12px; color: var(--muted); min-height: 18px; margin: 4px 0; font-variant-numeric: tabular-nums; }
+@keyframes flashUp { from { background: color-mix(in srgb, var(--up) 35%, transparent); } to { background: transparent; } }
+@keyframes flashDown { from { background: color-mix(in srgb, var(--down) 35%, transparent); } to { background: transparent; } }
+.flash-up { animation: flashUp 1.2s ease-out; border-radius: 6px; } .flash-down { animation: flashDown 1.2s ease-out; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .flash-up, .flash-down { animation: none; } }
+body.chart-full .chart-card { position: fixed; inset: 0; z-index: 70; margin: 0; border-radius: 0; overflow: auto; background: var(--panel); }
+body.chart-full .chart-card #priceChart { height: calc(100dvh - 120px); }
+body.chart-full .chart-card .rsi-head, body.chart-full .chart-card #rsiChart, body.chart-full .chart-card #macdChart, body.chart-full .chart-card .ma-form { display: none; }
+.card.fold > :first-child h3, .card.fold > h3:first-child { cursor: pointer; }
+.card.fold > :first-child h3::after { content: " ▴"; color: var(--muted); font-size: 12px; }
+.card.fold.folded > :first-child h3::after { content: " ▾"; }
+.card.fold.folded > :not(:first-child) { display: none; }
+.card.fold.folded > .card-head .muted, .card.fold.folded > .card-head button { display: none; }

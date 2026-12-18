@@ -644,3 +644,12 @@ Object.assign(AR, {
   "On a phone: swipe a row left to remove it, right to set an alert.": "على الهاتف: اسحب الصف لليسار لإزالته، ولليمين لضبط تنبيه.",
   "Code or name, e.g. COMI": "الرمز أو الاسم، مثل COMI أو التجاري الدولي", "Add a code or name": "أضف رمزًا أو اسمًا",
 });
+
+/* 4.0 stage 5: Analyze */
+Object.assign(AR, {
+  "Plan this trade": "خطط لهذه الصفقة", "Share": "مشاركة", "Live price on EGX": "السعر الحي على موقع البورصة", "Full screen": "ملء الشاشة",
+  "Technical details": "التفاصيل الفنية", "Add to my portfolio": "أضف إلى محفظتي", "Add to practice portfolio": "أضف إلى المحفظة التجريبية",
+  "Signal track record": "سجل أداء الإشارات", "Show track record": "اعرض سجل الأداء", "What the signal means": "معنى الإشارة",
+  "Over about the last year of this stock: each time the signal changed, did the price move its way 20 trading days later? Past results do not predict future results.":
+    "خلال العام الأخير تقريبًا لهذا السهم: في كل مرة تغيرت فيها الإشارة، هل تحرك السعر في اتجاهها بعد 20 يوم تداول؟ النتائج السابقة لا تتنبأ بالمستقبل.",
+});

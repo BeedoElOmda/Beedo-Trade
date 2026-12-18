@@ -9,7 +9,7 @@ import analyze  # noqa: E402,F401  (sets up root certificates for HTTPS)
 
 SCAN_URL = "https://scanner.tradingview.com/egypt/scan"
 COLS = {  # our key -> TradingView column
-    "symbol": "name", "name": "description", "sector": "sector", "industry": "industry", "close": "close",
+    "symbol": "name", "name": "description", "isin": "isin", "sector": "sector", "industry": "industry", "close": "close",
     "market_cap": "market_cap_basic", "pe": "price_earnings_ttm", "pb": "price_book_ratio",
     "roe": "return_on_equity", "net_margin": "net_margin", "debt_to_equity": "debt_to_equity",
     "eps_growth": "earnings_per_share_diluted_yoy_growth_ttm", "revenue_growth": "total_revenue_yoy_growth_ttm",

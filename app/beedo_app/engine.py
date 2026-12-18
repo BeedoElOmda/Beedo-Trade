@@ -399,6 +399,23 @@ def rungs(bars, report, start=None):
     return [(i, evaluate(report(bars[:i]))["signal"]["rung"]) for i in range(start or analyze.min_bars(), len(bars) + 1)]
 
 
+def track_record(bars, report, days=20, last=250):
+    """4.0: how each signal did on this stock over about the last year: every time the signal changed to a new
+    non-Hold rung, did the price move the signal's way `days` trading days later, and by how much on average."""
+    start = max(analyze.min_bars(), len(bars) - last - days)
+    if len(bars) <= start + days:
+        return {"error": "Not enough price history for a track record."}
+    out, prev = {}, None
+    for i, r in rungs(bars, report, start):  # the signal at the close of bars[i - 1]
+        if r != prev and r != 0 and i - 1 + days < len(bars):
+            move = (bars[i - 1 + days]["c"] / bars[i - 1]["c"] - 1) * 100
+            o = out.setdefault(r, [0, 0, 0.0])
+            o[0] += 1; o[1] += (move > 0) == (r > 0); o[2] += move
+        prev = r
+    return {"days": days, "rows": [{"rung": r, "times": n, "right_pct": round(ok * 100 / n), "avg_pct": round(s / n, 2)}
+                                   for r, (n, ok, s) in sorted(out.items(), reverse=True)]}
+
+
 BT_DEFAULTS = {"years": 2, "buy_at": 2, "sell_at": -2, "fee_pct": 0.2}  # the course: First or Confirm; 0.2% is an estimate of EGX commission and fees per side
 
 

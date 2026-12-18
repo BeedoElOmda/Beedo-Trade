@@ -125,19 +125,27 @@
             </div>
             <div class="signal-row">
               <div class="badge big" id="rBadge"></div>
+              <button class="icon-btn help-btn" id="sigHelp" aria-label="What the signal means">?</button>
               <p id="rWhy"></p>
             </div>
+            <p id="rExplain" class="explain"></p>
             <p id="rWeekly" class="muted tiny weekly-line"></p>
             <div class="ladder" id="ladder" aria-label="Signal ladder"></div>
             <div class="key-nums" id="keyNums" aria-label="Key numbers"></div>
-            <div class="stats mini" id="stats"></div>
+            <details class="tech-more"><summary>Technical details</summary><div class="stats mini" id="stats"></div></details>
             <div class="verdict" id="verdict"></div>
+            <div class="btn-row hero-btns">
+              <button class="primary" id="planBtn">Plan this trade</button>
+              <button class="ghost" id="shareBtn">Share</button>
+              <button class="ghost" id="liveBtn">Live price on EGX</button>
+            </div>
           </div>
           <div class="card span2 chart-card">
             <div class="card-head">
               <h3>Chart</h3>
               <div class="segmented" id="tf" role="radiogroup" aria-label="Chart period"><button data-tf="d" role="radio" aria-checked="true">Daily</button><button data-tf="w" role="radio" aria-checked="false">Weekly</button></div>
               <div class="segmented" id="rng" role="radiogroup" aria-label="Chart range"><button data-days="7" role="radio" aria-checked="false">5D</button><button data-days="31" role="radio" aria-checked="false">1M</button><button data-days="92" role="radio" aria-checked="false">3M</button><button data-days="183" role="radio" aria-checked="true">6M</button><button data-days="366" role="radio" aria-checked="false">1Y</button><button data-days="732" role="radio" aria-checked="false">2Y</button></div>
+              <button class="ghost small" id="fullBtn" aria-pressed="false">Full screen</button>
               <div class="toggles" id="toggles">
                 <label><input type="checkbox" data-layer="ma5" checked><i class="sw ma5"></i><span class="ma-lbl">MA8</span></label>
                 <label><input type="checkbox" data-layer="ma9" checked><i class="sw ma9"></i><span class="ma-lbl">MA13</span></label>
@@ -146,6 +154,7 @@
                 <label><input type="checkbox" data-layer="swings" checked><i class="sw swg"></i>Swing points</label>
               </div>
             </div>
+            <div class="readout" id="readout" aria-live="off"></div>
             <div id="priceChart" class="chart"></div>
             <div class="rsi-head"><span>RSI 14</span><span class="muted tiny">30 / 50 / 70</span></div>
             <div id="rsiChart" class="chart rsi"></div>
@@ -201,6 +210,7 @@
                 <label>Max risk per trade (%)<input id="risk" type="number" min="0.1" max="20" step="0.5"></label>
               </form>
               <div id="plan" class="plan"></div>
+              <div class="btn-row"><button class="primary small" id="planReal">Add to my portfolio</button><button class="ghost small" id="planPaper">Add to practice portfolio</button></div>
             </div>
           </div>
         </div>
@@ -215,6 +225,9 @@
             <button type="button" id="btReset" class="ghost small">Reset to defaults</button>
           </form>
           <div id="btOut"></div>
+          <div class="card-head" style="margin-top:16px"><h3>Signal track record</h3><button id="trBtn" class="ghost small">Show track record</button></div>
+          <p class="muted tiny">Over about the last year of this stock: each time the signal changed, did the price move its way 20 trading days later? Past results do not predict future results.</p>
+          <div id="trOut"></div>
         </div>
         <div class="card" id="tmCard" style="margin-top:16px">
           <div class="card-head"><h3>Time machine</h3><button id="tmBtn" class="ghost small">Run time machine</button></div>
