@@ -61,19 +61,25 @@ def _get(url, timeout=8):
         return r.read()
 
 
-def load(fetch=None):
-    """The newest valid list: the online file when its review is at least as new as the built-in one. Kept 12 hours."""
+def load(fetch=None, kind="sharia"):
+    """The newest valid list: the online file when its review is at least as new as the built-in one. Kept 12 hours.
+    kind "short" (3.2) is the short-selling list in shortsell.py, loaded the same way."""
+    if kind == "short":
+        from beedo_app import shortsell
+        builtin, url = shortsell.BUILTIN, shortsell.URL
+    else:
+        builtin, url = BUILTIN, SHARIA_URL
     with _lock:
-        hit = _cache.get("sharia")
+        hit = _cache.get(kind)
         if hit and time.time() - hit[0] < 12 * 3600:
             return hit[1]
-    data = BUILTIN
+    data = builtin
     try:
-        online = json.loads((fetch or _get)(SHARIA_URL))
-        if _valid(online) and (online["effective"], online["updated"]) >= (BUILTIN["effective"], BUILTIN["updated"]):
+        online = json.loads((fetch or _get)(url))
+        if _valid(online) and (online["effective"], online["updated"]) >= (builtin["effective"], builtin["updated"]):
             data = online
     except Exception:  # offline, or the file is missing or broken: the built-in list still shows
         pass
     with _lock:
-        _cache["sharia"] = (time.time(), data)
+        _cache[kind] = (time.time(), data)
     return data

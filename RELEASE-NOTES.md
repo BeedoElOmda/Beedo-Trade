@@ -1,5 +1,20 @@
 # Mo'ashir Trade release notes
 
+## 3.2.0
+
+Text for the GitHub release v3.2.0 (Windows and Mac). The Google Play notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).
+
+**Mo'ashir Trade 3.2: short selling, a trade journal, and a Home screen widget.**
+
+- **Short selling (EGX, from 17 Dec 2026):** a Short badge on the 80 stocks that can be borrowed and sold short, and a Screener filter. On those stocks, What to do adds an "If you short" plan: where to sell, a stop above resistance, a target at support, the 50% margin you need, and the prices of the margin call (140% collateral) and the forced buy-back (130%), with a warning when a dividend is due. Add a short to your Portfolio to follow its profit and how close it is to the margin call, with alerts. Hidden at the Rookie level. A short's loss has no ceiling, and short selling is generally not Sharia-compliant.
+- **Trade journal:** write down each trade and why. The app shows your win rate, average gain and loss, and which entry signals worked best (Portfolio page).
+- **Compare stocks:** 2 to 4 stocks side by side: price, signal, score, company quality and the main ratios (Screener page).
+- **Sector heatmap:** every industry as a tile coloured by today's average move (Screener page).
+- **Backup file:** save your settings and trade journal as a file, and load it on any PC or phone (About page).
+- **Home:** "Add what you own" and "Open watchlist" sit on their card's title line.
+- **Phone:** a "Watchlist signals" widget for the Home screen; the user guide opens in the app's language; a Privacy choices button for users in Europe; Google Play's own rating box once, after a few days.
+
+Not investment advice. Mo'ashir Trade never places orders.
 ## 3.1.0
 
 Text for the GitHub release v3.1.0 (Windows and Mac). The Google Play notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).

@@ -163,6 +163,7 @@
             <div id="personal" class="personal"></div>
             <div class="action" data-role="cash"><div class="action-title">Cash holder</div><div id="aCash"></div></div>
             <div class="action" data-role="shareholder"><div class="action-title">Shareholder</div><div id="aShare"></div></div>
+            <div class="action short-only hidden" data-role="short" id="aShortBox"><div class="action-title">If you short</div><div id="aShort"></div></div>
           </div>
 
           <div class="card span3">
@@ -273,6 +274,7 @@
       <form id="pForm" class="card filters">
         <label>Code<input id="pSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
         <label>Quantity<input id="pQty" type="number" min="0" step="any"></label>
+        <label class="short-only">Type<select id="pSide"><option value="long">Owned</option><option value="short">Sold short</option></select></label>
         <label>Average buy price (EGP)<input id="pPrice" type="number" min="0" step="any"></label>
         <button class="primary" type="submit">Add holding</button>
       </form>
@@ -282,6 +284,28 @@
           <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Buy price</th><th class="num">Close</th><th class="num">Cost</th><th class="num">Value</th><th class="num">Profit / loss</th><th class="num">%</th><th>Signal</th><th>What to do</th></tr></thead>
           <tbody><tr><td colspan="10" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr></tbody>
         </table>
+      </div>
+      <div class="card" id="journalCard" style="margin-top:16px">
+        <div class="card-head"><h3>Trade journal</h3><button class="ghost small" data-export="#jTable" data-name="Moashir-Trade-journal">Export to Excel</button></div>
+        <p class="muted tiny">Write down each trade and why you made it. When you close it, add the exit price: the app then shows how often you win, your average gain and loss, and which signals worked best for you.</p>
+        <form id="jForm" class="filters">
+          <label>Code<input id="jSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+          <label class="short-only">Type<select id="jSide"><option value="long">Bought</option><option value="short">Sold short</option></select></label>
+          <label>Quantity<input id="jQty" type="number" min="0" step="any"></label>
+          <label>Entry price<input id="jEntry" type="number" min="0" step="any"></label>
+          <label>Exit price<input id="jExit" type="number" min="0" step="any" placeholder="still open"></label>
+          <label>Signal at entry<select id="jSignal"><option value="">Not noted</option><option>Confirm Buy</option><option>First Buy</option><option>Alarm Buy</option><option>Neutral</option><option>Alarm Sell</option><option>First Sell</option><option>Confirm Sell</option></select></label>
+          <label class="wide">Why<input id="jReason" maxlength="200" placeholder="e.g. bounced off support with volume"></label>
+          <button class="primary" type="submit">Add trade</button>
+        </form>
+        <div class="stats" id="jStats"></div>
+        <div class="table-wrap">
+          <table class="table" id="jTable">
+            <thead><tr><th>Stock</th><th>Opened</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Exit</th><th class="num">Result</th><th>Signal</th><th>Why</th></tr></thead>
+            <tbody><tr><td colspan="8" class="muted center">No trades yet.</td></tr></tbody>
+          </table>
+        </div>
+        <div id="jSignals"></div>
       </div>
       <div class="card" id="budgetCard" style="margin-top:16px">
         <div class="card-head"><h3>Budget and how to invest</h3></div>
@@ -389,6 +413,7 @@
         <label>Sector
           <select id="fSector"><option value="">All sectors</option></select></label>
         <label class="check-line"><input type="checkbox" id="fSharia"> Sharia-compliant only</label>
+        <label class="check-line short-only"><input type="checkbox" id="fShort"> Can be sold short only</label>
         <button id="runScreener" class="primary">Run screener</button>
         <button class="ghost" data-export="#sTable" data-name="Moashir-Trade-screener">Export to Excel</button>
       </div>
@@ -400,9 +425,19 @@
           <tbody><tr><td colspan="15" class="muted center">Choose your filters and press "Run screener". It takes about 20 to 40 seconds.</td></tr></tbody>
         </table>
       </div>
+      <div class="card" style="margin-top:16px" id="compareCard">
+        <div class="card-head"><h3>Compare stocks</h3></div>
+        <p class="muted tiny">Two to four stocks side by side: price, signal, score, company quality and the main ratios.</p>
+        <form id="cForm" class="filters">
+          <label class="wide">Codes<input id="cSyms" spellcheck="false" placeholder="COMI ETEL TMGH"></label>
+          <button class="primary" type="submit">Compare</button>
+        </form>
+        <div class="table-wrap"><table class="table" id="cTable"><tbody></tbody></table></div>
+      </div>
       <div class="card table-wrap" style="margin-top:16px">
         <div class="card-head"><h3>Industry health</h3><button class="ghost small" data-export="#iTable" data-name="Moashir-Trade-industries">Export to Excel</button></div>
         <p class="muted tiny">Healthy: at least 60% of the industry's stocks are above both their 50-day and 200-day averages. Weak: 40% or fewer above both. Industries with fewer than 3 stocks get no label. TradingView, end of day.</p>
+        <div class="heatmap" id="heatmap" aria-label="Industries coloured by today's average change"></div>
         <table class="table" id="iTable">
           <thead><tr><th>Industry</th><th class="num">Stocks</th><th class="num">Above 50-day</th><th class="num">Above 200-day</th><th class="num">Up / down today</th><th class="num">Avg change</th><th>Health</th></tr></thead>
           <tbody><tr><td colspan="7" class="muted center">Loading…</td></tr></tbody>
@@ -432,7 +467,17 @@
         <div class="links"><button class="ghost small" data-url="https://beedoelomda.github.io/">Website</button></div>
         <div class="grid">
           <div class="card span3">
-            <h3>What's new in 3.1</h3>
+            <h3>What's new in 3.2</h3>
+            <ul class="plain">
+              <li><b>Short selling:</b> a Short badge on the 80 stocks that can be sold short on the EGX, a Screener filter, an "If you short" plan with the margin call and forced buy-back prices, and shorts in your Portfolio with alerts (not at the Rookie level).</li>
+              <li><b>Trade journal:</b> log your trades and why, and see your win rate, average gain and loss, and which signals worked for you (Portfolio page).</li>
+              <li><b>Compare stocks and sector heatmap:</b> 2 to 4 stocks side by side, and every industry coloured by today's move (Screener page).</li>
+              <li><b>Backup file:</b> save your settings and journal as a file, and load it on another PC or phone.</li>
+              <li><b>On the phone:</b> a Watchlist signals widget for your Home screen, the user guide opens in your language, and Privacy choices for users in Europe.</li>
+            </ul>
+          </div>
+          <div class="card span3">
+            <h3>Added in 3.1</h3>
             <ul class="plain">
               <li><b>Chart patterns:</b> indicators 10 and 11 now find head and shoulders, double and triple tops and bottoms, and triangles for you (shown, not counted in the score).</li>
               <li><b>On the phone:</b> Import CSV, Export to Excel and Save as PDF work, and you can pull a page down to refresh it.</li>
@@ -484,6 +529,7 @@
               <button class="ghost small" id="guideBtn2">Open the user guide</button>
               <button class="ghost small" id="updateCheck">Check for updates</button>
               <button class="ghost small" data-url="https://github.com/BeedoElOmda/Beedo-Trade/issues">Report a problem</button>
+              <button class="ghost small hidden" id="privacyBtn">Privacy choices</button>
             </div>
             <p class="thanks">Special thanks to <b>Dr. Ahmed El Otefy</b>.</p>
             <p class="muted tiny" id="aboutInfo"></p>
@@ -491,6 +537,8 @@
             <p class="muted tiny">Your watchlist, alerts, portfolio, level, budget, moving averages and ticked indicators as one code. Press "Show my code", copy it, paste it into this box on your other PC or phone, and press "Apply pasted code".</p>
             <textarea id="setCode" rows="3" spellcheck="false" class="set-code" aria-label="Settings code"></textarea>
             <div class="links"><button class="ghost small" id="setCopy">Show my code</button><button class="ghost small" id="setApply">Apply pasted code</button></div>
+            <p class="muted tiny">Or keep a backup file: it also holds your trade journal. Load it on any PC or phone to restore everything.</p>
+            <div class="links"><button class="ghost small" id="bakSave">Save backup file</button><button class="ghost small" id="bakLoad">Load backup file</button></div>
             <p class="muted tiny">Charts by <a href="#" data-url="https://www.tradingview.com/">TradingView</a> Lightweight Charts™ (Apache 2.0). Source: <a href="#" data-url="https://github.com/BeedoElOmda/Beedo-Trade">github.com/BeedoElOmda/Beedo-Trade</a></p>
           </div>
         </div>

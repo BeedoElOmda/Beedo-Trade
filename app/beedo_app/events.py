@@ -50,7 +50,7 @@ BUILTIN = {
 
 # 3.0: past rate decisions (newest first in the app). CBE: overnight deposit / lending rate after the decision.
 # Fed: federal funds target range after the decision (the Fed's table lists the day after, when it takes effect).
-# Checked on 11 Dec 2026 against the Federal Reserve's own list of rate changes and the CBE's MPC press releases.
+# Checked on 18 Dec 2026 against the Federal Reserve's own list of rate changes and the CBE's MPC press releases.
 FED_HIST_SRC = "https://www.federalreserve.gov/monetarypolicy/openmarket.htm"
 CBE_HIST_SRC = "https://www.cbe.org.eg/en/monetary-policy"
 
@@ -60,12 +60,13 @@ def _h(date, change_bp, low, high):
 
 
 HISTORY = {
-    "updated": "2026-12-11",
+    "updated": "2026-12-18",
     "cbe": [_h("2025-02-20", 0, 27.25, 28.25), _h("2025-04-17", -225, 25.0, 26.0), _h("2025-05-22", -100, 24.0, 25.0),
             _h("2025-07-10", 0, 24.0, 25.0), _h("2025-08-28", -200, 22.0, 23.0), _h("2025-10-02", -100, 21.0, 22.0),
             _h("2025-11-20", 0, 21.0, 22.0), _h("2025-12-25", -100, 20.0, 21.0), _h("2026-02-12", -100, 19.0, 20.0),
             _h("2026-04-02", 0, 19.0, 20.0), _h("2026-05-21", 0, 19.0, 20.0), _h("2026-07-09", 0, 19.0, 20.0),
-            _h("2026-08-20", 0, 19.0, 20.0), _h("2026-09-24", 0, 19.0, 20.0), _h("2026-10-29", 100, 20.0, 21.0)],
+            _h("2026-08-20", 0, 19.0, 20.0), _h("2026-09-24", 0, 19.0, 20.0), _h("2026-10-29", 100, 20.0, 21.0),
+            _h("2026-12-17", 0, 20.0, 21.0)],
     "fed": [_h("2025-01-29", 0, 4.25, 4.5), _h("2025-03-19", 0, 4.25, 4.5), _h("2025-05-07", 0, 4.25, 4.5),
             _h("2025-06-18", 0, 4.25, 4.5), _h("2025-07-30", 0, 4.25, 4.5), _h("2025-09-17", -25, 4.0, 4.25),
             _h("2025-10-29", -25, 3.75, 4.0), _h("2025-12-10", -25, 3.5, 3.75), _h("2026-01-28", 0, 3.5, 3.75),

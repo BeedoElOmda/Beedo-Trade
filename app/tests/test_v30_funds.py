@@ -81,6 +81,17 @@ def test_guide_follows_language(tmp_path, monkeypatch):
     assert opened == ["Moashir-Trade User Guide (Arabic) 3.0.0.pdf", "Moashir-Trade User Guide 3.0.0.pdf"]
 
 
+def test_guide_online_follows_language(tmp_path, monkeypatch):
+    # 3.2: the phone has no local guide, so the PDF in the app's language opens from GitHub
+    from beedo_app import main
+    urls = []
+    monkeypatch.setattr(main, "BASE", tmp_path / "pkg")
+    monkeypatch.setattr(main, "OPEN_URL", urls.append)
+    assert main.Api().open_guide("ar") == {"ok": True, "online": True}
+    assert main.Api().open_guide("en") == {"ok": True, "online": True}
+    assert urls[0].endswith("Moashir-Trade%20User%20Guide%20%28Arabic%29.pdf") and urls[1].endswith("Moashir-Trade%20User%20Guide.pdf")
+
+
 def test_fundamentals_are_step_13():
     from beedo_app import engine
     import analyze

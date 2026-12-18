@@ -55,6 +55,30 @@ public class AdBanner {
         });
     }
 
+    /** 3.2: true when the user must be able to change their ad consent (EEA, UK, Switzerland): the page then shows
+     *  a "Privacy choices" button under More, as Google's User Messaging Platform requires. */
+    public static boolean privacyNeeded(Activity activity) {
+        try {
+            return UserMessagingPlatform.getConsentInformation(activity).getPrivacyOptionsRequirementStatus()
+                == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** 3.2: opens Google's consent form again, so the user can change or withdraw consent. */
+    public static void showPrivacy(final Activity activity) {
+        activity.runOnUiThread(() -> {
+            try {
+                UserMessagingPlatform.showPrivacyOptionsForm(activity, error -> {
+                    if (error != null) Log.w(TAG, "Privacy options: " + error.getMessage());
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Privacy options failed", e);
+            }
+        });
+    }
+
     private static final AtomicBoolean loaded = new AtomicBoolean(false);
 
     private static void start(final Activity activity) {

@@ -20,12 +20,17 @@ def _engine(app, ctx):
         try:
             from beedotrade import alerts
             main.NOTIFY = alerts.notifier(ctx)  # the app's 15-minute alert check also shows phone notifications
+            main.WIDGET = alerts.widget(ctx)  # 3.2: and fills the Home screen widget
         except Exception:
             traceback.print_exc()
         main.OPEN_URL = lambda url: _open_url(ctx, url)
         main.PICK_FILE = lambda: _pick_file(app, ctx)  # 3.1: Import CSV, Save to Excel and Save as PDF on the phone
         main.SAVE_FILE = lambda name, data: _save_file(app, ctx, name, data)
         main.PRINT = lambda: _on_ui(lambda: _print(app))
+        from java import jclass  # 3.2: ad-consent "Privacy choices" and Play's rating box (mobile/android/*.java)
+        ads, review = jclass("io.github.beedoelomda.beedotrade.AdBanner"), jclass("io.github.beedoelomda.beedotrade.Review")
+        main.PRIVACY = (lambda: ads.privacyNeeded(app._impl.native), lambda: ads.showPrivacy(app._impl.native))
+        main.RATE = lambda: review.ask(app._impl.native)
         main.serve(port=PORT)
     except Exception:
         traceback.print_exc()
@@ -104,7 +109,7 @@ def _save_file(app, ctx, name, data):
     Intent = jclass("android.content.Intent")
     i = Intent(Intent.ACTION_CREATE_DOCUMENT)
     i.addCategory(Intent.CATEGORY_OPENABLE)
-    i.setType("text/csv")
+    i.setType("application/json" if name.endswith(".json") else "text/csv")  # 3.2: the settings backup is JSON
     i.putExtra(Intent.EXTRA_TITLE, name)
     uri = _ask(app, i)
     if uri is None:

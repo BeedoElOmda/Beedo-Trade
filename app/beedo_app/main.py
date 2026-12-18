@@ -1,5 +1,5 @@
 """Beedo-Trade desktop app: a native window (Edge WebView2 on Windows, WebKit on macOS) around the course engine."""
-import csv, datetime as dt, io, json, os, re, sqlite3, subprocess, sys, threading, time, urllib.request, webbrowser
+import csv, datetime as dt, io, json, os, re, sqlite3, subprocess, sys, threading, time, traceback, urllib.request, webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -23,7 +23,7 @@ else:
 
 import analyze  # noqa: E402  (shared with the Claude skill, so numbers always match)
 import dividends, fundamentals, metals, timemachine  # noqa: E402  (also shared with the skill)
-from beedo_app import engine, events, funds, sharia, store  # noqa: E402
+from beedo_app import engine, events, funds, sharia, shortsell, store  # noqa: E402
 
 from beedo_app import __version__ as VERSION  # noqa: E402  (single source: beedo_app/__init__.py)
 MAC = sys.platform == "darwin"
@@ -44,6 +44,10 @@ OPEN_URL = None  # the phone app sets this: Python's webbrowser can't open links
 PICK_FILE = None  # () -> (file name, bytes) or None if cancelled
 SAVE_FILE = None  # (file name, bytes) -> where it was saved, or None if cancelled
 PRINT = None      # () -> opens Android's print screen, where "Save as PDF" is a choice
+# 3.2, phone only: Google's ad-consent form again (EEA/UK/Swiss users) and Play's in-app rating box
+PRIVACY = None    # (needed: () -> bool, show: () -> None)
+RATE = None       # () -> asks Google Play to show its "Rate this app" box
+WIDGET = None     # (text) -> the phone writes the Home screen widget's lines (CODE|signal|change|rung) and redraws it
 ANDROID = hasattr(sys, "getandroidapilevel") or "ANDROID_ROOT" in os.environ
 PLAY_URL = "https://play.google.com/store/apps/details?id=io.github.beedoelomda.beedotrade"
 RULE_RANGES = {"risk_pct": (0.25, 5), "max_stock_pct": (5, 50), "max_stocks": (1, 15), "cash_pct": (0, 90),
@@ -407,7 +411,7 @@ class Api:
         except Exception as e:
             return {"error": str(e)}
 
-    def screener(self, min_quality=2, min_rung=2, sector="", sharia_only=False):
+    def screener(self, min_quality=2, min_rung=2, sector="", sharia_only=False, short_only=False):
         """Rates every EGX company, keeps those meeting the quality bar, then runs the course checklist on the best 40.
         sharia_only keeps only the stocks in the EGX33 Shariah Index."""
         try:
@@ -415,6 +419,8 @@ class Api:
         except Exception as e:
             return {"error": str(e)}
         halal = set(sharia.load()["symbols"]) if sharia_only else None
+        if short_only:  # 3.2: only the stocks that can be sold short
+            halal = set(shortsell.load()["symbols"]) & (halal if halal is not None else set(shortsell.load()["symbols"]))
         rated = [fundamentals.rate(r, rows) for r in rows if (not sector or r.get("sector") == sector)
                  and (halal is None or r.get("symbol") in halal)]
         keep = [f for f in rated if f["quality"]["level"] is not None and f["quality"]["level"] >= int(min_quality)]
@@ -434,6 +440,29 @@ class Api:
             return sharia.load()
         except Exception as e:
             return {"error": f"Could not load the Sharia-compliant list: {e}"}
+
+    def short_list(self):
+        """3.2: the stocks that can be sold short on the EGX, with the source and the rules (margin, call, forced buy-back)."""
+        try:
+            return {**shortsell.load(), "margin_pct": shortsell.MARGIN * 100, "call_pct": shortsell.CALL * 100,
+                    "forced_pct": shortsell.FORCED * 100, "min_days": shortsell.MIN_DAYS}
+        except Exception as e:
+            return {"error": f"Could not load the short-selling list: {e}"}
+
+    def short_plan(self, symbol, cash, risk_pct):
+        """3.2: the plan if you short this stock now (only for stocks on the short-selling list)."""
+        sym = (symbol or "").upper()
+        rep = self._cache.get(sym)
+        if not rep:
+            return {"error": "Analyse the stock first."}
+        if sym not in shortsell.load()["symbols"]:
+            return {"error": "This stock is not on the EGX short-selling list.", "not_listed": True}
+        try:
+            cash = float(cash) if cash not in (None, "") else None
+            risk_pct = float(risk_pct or 2)
+        except ValueError:
+            return {"error": "Cash and risk must be numbers."}
+        return shortsell.plan(rep, cash, risk_pct, self._dividend(sym))
 
     def gold_funds(self, refresh=False):
         """Egypt's gold funds with each fund's latest unit price and its date (read on the device, last good list kept).
@@ -628,11 +657,30 @@ class Api:
             if NOTIFY:
                 self._notify_new(cal)
             return {"hits": cal, "checked": len(rows), "closed": True}
-        hits = engine.alerts(rows, s["alerts"], s["signals"]) + cal
+        hits = engine.alerts(rows, s["alerts"], s["signals"]) + self._short_alerts(s["portfolio"], rows) + cal
+        if WIDGET:  # 3.2: the phone's Home screen widget shows the watchlist signals of this check
+            try:
+                WIDGET(engine.widget_lines(s["watchlist"], rows))
+            except Exception:
+                traceback.print_exc()
         self.save_settings({"signals": {k: r["rung"] for k, r in rows.items()}})
         if NOTIFY:
             self._notify_new(hits)
         return {"hits": hits, "checked": len(rows)}
+
+    @staticmethod
+    def _short_alerts(holdings, rows):
+        """3.2: a short near the margin call, at it, or at the forced buy-back price."""
+        out, say = [], {"near": "is close to the margin-call price", "call": "reached the margin-call price: add margin within 2 working days",
+                        "forced": "reached the forced buy-back price"}
+        for h in holdings:
+            r = rows.get(h["symbol"])
+            if h.get("side") != "short" or not r:
+                continue
+            p = shortsell.position(h["price"], h["qty"], r["close"])
+            if p["status"] in say:
+                out.append({"symbol": h["symbol"], "kind": "short", "text": f"Short {h['symbol']} at {r['close']} {say[p['status']]} ({p['margin_call']})"})
+        return out
 
     def calendar_alerts(self, notify=True):
         """3.0: reminders the user set on the Calendar page (a rate decision tomorrow or today), as alerts."""
@@ -657,6 +705,46 @@ class Api:
             NOTIFY(h)
         if new:
             self.save_settings({"notified": {"day": today, "texts": sent + [h["text"] for h in new]}})
+
+    def journal(self):
+        """3.2: the trade journal with its results (win rate, average gain and loss, results by entry signal)."""
+        return engine.journal(self.get_settings().get("journal") or [])
+
+    def backup_save(self, text):
+        """3.2: saves the settings backup (JSON text made by the page) as a file the user picks."""
+        name, data = "Moashir-Trade-backup.json", str(text).encode("utf-8")
+        if not self._window and SAVE_FILE:  # phone: Android's "save to" screen
+            try:
+                where = SAVE_FILE(name, data)
+            except Exception as e:
+                return {"error": f"Could not save the file: {e}"}
+            return {"ok": True, "path": where} if where else {"cancelled": True}
+        if not self._window:
+            return {"error": "Not available in developer mode."}
+        path = self._window.create_file_dialog(webview.SAVE_DIALOG, save_filename=name, file_types=("Backup files (*.json)",))
+        if not path:
+            return {"cancelled": True}
+        path = path if isinstance(path, str) else path[0]
+        try:
+            Path(path).write_bytes(data)
+        except OSError as e:
+            return {"error": f"Could not save the file: {e}"}
+        return {"ok": True, "path": path}
+
+    def backup_load(self):
+        """3.2: reads a backup file the user picks and returns its text (the page checks it and applies it)."""
+        if not self._window and PICK_FILE:
+            picked = PICK_FILE()
+            return {"text": picked[1][:2_000_000].decode("utf-8", "replace")} if picked else {"cancelled": True}
+        if not self._window:
+            return {"error": "Not available in developer mode."}
+        paths = self._window.create_file_dialog(webview.OPEN_DIALOG, file_types=("Backup files (*.json)", "All files (*.*)"))
+        if not paths:
+            return {"cancelled": True}
+        try:
+            return {"text": Path(paths[0]).read_text(encoding="utf-8")[:2_000_000]}
+        except (OSError, UnicodeDecodeError) as e:
+            return {"error": f"Could not read the file: {e}"}
 
     def portfolio(self):
         hold = self.get_settings()["portfolio"]
@@ -694,6 +782,20 @@ class Api:
         PRINT()
         return {"ok": True}
 
+    def privacy(self, show=False):
+        """Phone: whether the "Privacy choices" button must show (ad consent in the EEA, UK, Switzerland); show=True opens the form."""
+        if not PRIVACY:
+            return {"needed": False}
+        if show:
+            PRIVACY[1]()
+        return {"needed": bool(PRIVACY[0]())}
+
+    def ask_rating(self):
+        """Phone: Google Play's own rating box (Play decides if it shows). Elsewhere nothing happens."""
+        if RATE:
+            RATE()
+        return {"ok": bool(RATE)}
+
     def check_update(self):
         try:
             req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest", headers={"User-Agent": "Moashir-Trade"})
@@ -719,7 +821,9 @@ class Api:
             for p in sorted(found, key=lambda f: f.stat().st_mtime, reverse=True)[:1]:  # newest guide
                 subprocess.run(["open", str(p)]) if MAC else os.startfile(p)
                 return {"ok": True}
-        webbrowser.open("https://github.com/BeedoElOmda/Beedo-Trade#standalone-app-for-windows-and-mac-no-claude-needed")
+        # 3.2: no local copy (the phone, or a bare install): the PDF in the same language, from GitHub
+        name = "Moashir-Trade User Guide (Arabic).pdf" if arabic else "Moashir-Trade User Guide.pdf"
+        self.open_url(f"https://github.com/{REPO}/raw/main/app/packaging/guide/" + urllib.request.quote(name))
         return {"ok": True, "online": True}
 
     def fx(self):

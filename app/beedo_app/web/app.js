@@ -42,10 +42,28 @@ let current = null, charts = null;
 /* 3.0: stocks in the EGX33 Shariah Index get a small "Sharia" badge wherever a code is shown */
 let SHARIA = new Set(), shariaInfo = null;
 function halal(sym) {
+  return sharBadge(sym) + shortBadge(sym);
+}
+function sharBadge(sym) {
   if (!SHARIA.has(sym)) return "";
   const t = L(`In the ${shariaInfo.index} (review from ${dt(shariaInfo.effective)}). A screening result, not a fatwa.`,
     `ضمن مؤشر ${shariaInfo.index} (مراجعة ${dt(shariaInfo.effective)}). نتيجة فحص وليست فتوى.`);
   return ` <span class="halal" title="${esc(t)}">${L("Sharia", "شرعي")}</span>`;
+}
+/* 3.2: stocks that can be sold short on the EGX get a "Short" badge (hidden at the Rookie level) */
+let SHORTS = new Set(), shortInfo = null;
+const rookie = () => (settings.level || "rookie") === "rookie";
+const applyLevel = () => document.body.classList.toggle("no-short", rookie());
+function shortBadge(sym) {
+  if (!SHORTS.has(sym) || rookie()) return "";
+  return ` <span class="halal short-badge" title="${esc(L("Can be sold short on the EGX (covered short selling)", "يمكن بيعه على المكشوف في البورصة المصرية"))}">${L("Short", "مكشوف")}</span>`;
+}
+async function loadShorts() {
+  const s = await api("short_list");
+  if (!s || s.error || !Array.isArray(s.symbols)) return;
+  SHORTS = new Set(s.symbols); shortInfo = s;
+  for (const id of Object.keys(tableRows)) fillTable(id, tableRows[id]);
+  if (current) { $("#rSym").innerHTML = esc(current.symbol) + halal(current.symbol); updatePlan(); }
 }
 async function loadSharia() {
   const s = await api("sharia");
@@ -71,7 +89,7 @@ function go(page) {
   if (page === "metals" && !metalsLoaded) { loadMetals(); loadGoldFunds(); }
   if (page === "calendar" && !calLoaded) loadCalendar();
   if (page === "news") loadNews();
-  if (page === "portfolio") { loadPortfolio(); fillBudget(); }
+  if (page === "portfolio") { loadPortfolio(); fillBudget(); loadJournal(); }
   if (page === "home") renderHome();
   if (page === "watchlist") $("#alertDot").classList.add("hidden");
 }
@@ -99,6 +117,16 @@ function applyTheme(theme) {
   const r = await api("open_guide", AR_UI() ? "ar" : "en");
   toast(r && r.online ? "Opening the online guide…" : "Opening the user guide…");
 }));
+// 3.2, phone only: "Privacy choices" (change the ad consent) shows only where Google requires it (EEA, UK, Switzerland)
+api("privacy").then((r) => $("#privacyBtn").classList.toggle("hidden", !(r && r.needed))).catch(() => {});
+$("#privacyBtn").addEventListener("click", () => api("privacy", true));
+// 3.2, phone only: on the 5th day the app is opened, ask Google Play once for its "Rate this app" box
+(() => {
+  const today = new Date().toISOString().slice(0, 10), days = JSON.parse(localStorage.getItem("daysUsed") || "[]");
+  if (localStorage.getItem("rateAsked") || days.includes(today)) return;
+  days.push(today); localStorage.setItem("daysUsed", JSON.stringify(days.slice(-10)));
+  if (days.length >= 5) setTimeout(() => api("ask_rating").then((r) => { if (r && r.ok) localStorage.setItem("rateAsked", today); }), 20000);
+})();
 $("#themeBtn").addEventListener("click", () => { const t = { dark: "light", light: "system", system: "dark" }[themeMode]; save({ theme: t }); applyTheme(t); });
 // System: follow the computer or phone. The "change" event isn't always delivered (some web views, a switch made while
 // the app was in the background), so check again whenever the window comes back into view or gets focus.
@@ -459,6 +487,12 @@ async function loadHealth() {
 }
 function drawIndustries(rows) {
   const tone = { Healthy: "r2", Mixed: "r0", Weak: "rm3" };
+  // 3.2 heatmap: green for up, red for down, stronger for bigger moves (3% or more = full colour)
+  $("#heatmap").innerHTML = [...rows].sort((a, b) => (b.avg_change ?? 0) - (a.avg_change ?? 0)).map((r) => {
+    const c = r.avg_change ?? 0, k = Math.min(Math.abs(c) / 3, 1) * 55 + 8;
+    return `<div class="heat" style="background:color-mix(in srgb, var(${c >= 0 ? "--r2" : "--rm3"}) ${k.toFixed(0)}%, var(--panel))" title="${esc(r.sector)}: ${r.advancers} up, ${r.decliners} down">
+      <b>${esc(r.industry)}</b>${signed(c)} · ${r.stocks}</div>`;
+  }).join("");
   $("#iTable tbody").innerHTML = rows.map((r) => `<tr>
       <td><b>${esc(r.industry)}</b><div class="muted tiny">${esc(r.sector)}</div></td>
       <td class="num">${r.stocks}</td><td class="num">${r.above_sma50_pct ?? "–"}%</td><td class="num">${r.above_sma200_pct ?? "–"}%</td>
@@ -472,7 +506,8 @@ let planTimer;
 async function updatePlan() {
   if (!current) return;
   const cash = $("#cash").value, risk = $("#risk").value;
-  const p = await api("plan", current.symbol, cash, risk);
+  const [p, sp] = await Promise.all([api("plan", current.symbol, cash, risk), api("short_plan", current.symbol, cash, risk)]);
+  drawShort(sp);
   const box = $("#plan");
   const kn = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   if (p.error) { box.innerHTML = `<div class="warn">${esc(p.error)}</div>`; kn("#knStop", "–"); kn("#knTarget", "–"); return; }
@@ -488,6 +523,26 @@ async function updatePlan() {
   clearTimeout(planTimer);
   planTimer = setTimeout(() => { save({ cash: Number($("#cash").value) || 0, risk_pct: Number($("#risk").value) || 2 }); updatePlan(); }, 300);
 }));
+
+/* 3.2: "If you short": only for stocks on the short-selling list, and never at the Rookie level */
+function drawShort(p) {
+  const box = $("#aShortBox");
+  box.classList.toggle("hidden", !p || !!p.not_listed || !current);
+  if (!p || p.not_listed || !current) return;
+  if (p.error) { $("#aShort").innerHTML = `<div class="why">${esc(p.error)}</div>`; return; }
+  const sell = current.signal.rung <= -2;
+  const head = sell ? L("A sell signal: a short can be considered, with the stop set before you sell.", "إشارة بيع: يمكن التفكير في البيع على المكشوف، مع تحديد وقف الخسارة قبل البيع.")
+    : L("No sell signal: don't short now. Keep this plan ready in case the signal turns.", "لا توجد إشارة بيع: لا تبع على المكشوف الآن. احتفظ بهذه الخطة جاهزة إن تغيرت الإشارة.");
+  const rows = [[L("Sell at (last close)", "البيع عند (آخر إغلاق)"), `${fmt(p.entry)} EGP`], [L("Stop (above resistance)", "وقف الخسارة (فوق المقاومة)"), `${fmt(p.stop)} EGP`],
+    [L("Target (support)", "الهدف (الدعم)"), `${fmt(p.target)} EGP`], [L("Margin call at", "طلب تغطية الهامش عند"), `${fmt(p.margin_call)} EGP`],
+    [L("Forced buy-back at", "إعادة الشراء الإجبارية عند"), `${fmt(p.forced)} EGP`]];
+  if (p.shares != null) rows.push([L("Shares", "الأسهم"), fmt(p.shares, 0)], [L("Margin needed (50%)", "الهامش المطلوب (50%)"), `${fmt(p.margin, 0)} EGP`],
+    [L("Loss if stopped", "الخسارة عند الوقف"), `${fmt(p.loss_at_stop, 0)} EGP (${fmt(p.loss_pct_of_cash, 1)}%)`]);
+  $("#aShort").innerHTML = `<p>${head}</p><div class="plan"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></div>`
+    + (p.warnings || []).map((w) => `<div class="warn">${esc(w)}</div>`).join("")
+    + `<p class="muted tiny">${L("A short loses when the price rises, and the rise has no ceiling. You pay a lending fee and any dividend paid while you are short, and the lender sets the period (at least 3 days). Short selling is generally not Sharia-compliant.",
+      "البيع على المكشوف يخسر عندما يرتفع السعر، ولا سقف للارتفاع. تدفع رسوم الاقتراض وأي توزيعات تُصرف أثناء البيع، والمُقرض يحدد المدة (3 أيام على الأقل). البيع على المكشوف غير متوافق مع الشريعة عمومًا.")}</p>`;
+}
 
 /* ---------- watchlist ---------- */
 function drawChips() {
@@ -563,7 +618,7 @@ $("#runScreener").addEventListener("click", async () => {
   body.innerHTML = `<tr><td colspan="14" class="muted center">Rating every EGX company, then checking the best ones with technical and fundamental analysis…</td></tr>`;
   $("#sSummary").textContent = "";
   try {
-    const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value, $("#fSharia").checked);
+    const r = await api("screener", Number($("#fQuality").value), Number($("#fSignal").value), $("#fSector").value, $("#fSharia").checked, !rookie() && $("#fShort").checked);
     if (r.error) { body.innerHTML = `<tr><td colspan="14" class="why">${esc(r.error)}</td></tr>`; return; }
     $("#sSummary").textContent = `Rated ${r.rated} companies · ${r.passed_quality} met the quality filter · checked the top ${r.checked} with technical and fundamental analysis` +
       (r.skipped_no_prices ? ` · ${r.skipped_no_prices} skipped (no price history)` : "") + ` · ${r.results.length} match. Click a column header to sort.`;
@@ -590,7 +645,7 @@ const LEVELS = {
     en: "Professional: everything at a glance, with shortcuts to the screener, the plan and the exports.",
     ar: "محترف: كل شيء في نظرة واحدة، مع اختصارات لفرز الأسهم والخطة والتصدير." },
 };
-const homeCard = (title, body, wide = false) => `<div class="card home-card${wide ? " wide" : ""}"><div class="card-head"><h3>${title}</h3></div>${body}</div>`;
+const homeCard = (title, body, wide = false, action = "") => `<div class="card home-card${wide ? " wide" : ""}"><div class="card-head"><h3>${title}</h3>${action}</div>${body}</div>`;  // 3.2: the card's main button sits on the heading line
 const kv = (k, v, cls = "") => `<div class="kf-row"><span>${k}</span><b class="${cls}">${v}</b></div>`;
 const goBtn = (page, label, extra = "") => `<button class="ghost small" data-home-go="${page}"${extra}>${label}</button>`;
 
@@ -644,14 +699,14 @@ const homeApi = (name, ...args) => (homeCache[name] = homeCache[name] || api(nam
 async function homePortfolio() {
   const title = L("Portfolio", "المحفظة");
   if (!(settings.portfolio || []).length) return homeCard(title,
-    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("portfolio", L("Add what you own", "أضف ما تملكه"))}`);
+    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>`, false, goBtn("portfolio", L("Add what you own", "أضف ما تملكه")));
   const p = await homeApi("portfolio");
   if (!p || p.error) return homeCard(title, `<p class="why">${esc(p ? p.error : L("Couldn't load the portfolio", "تعذّر تحميل المحفظة"))}</p>`);
   const sells = p.rows.filter((r) => r.rung < 0).map((r) => r.symbol);
   return homeCard(title, `<div class="home-sum"><div><span class="k">${L("Value", "القيمة")}</span><b>${fmt(p.value, 0)} EGP</b></div>`
     + `<div><span class="k">${L("Profit / loss", "الربح / الخسارة")}</span><b>${fmt(p.pl, 0)} EGP ${signed(p.pl_pct)}</b></div></div>`
     + homeTable(p.rows.filter((r) => !r.error), { head: L("P/L", "ربح/خسارة"), cell: (r) => signed(r.pl_pct) })
-    + (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : "") + goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
+    + (sells.length ? `<p class="why">${L(`Sell signs on ${sells.join(", ")}`, `علامات بيع على ${sells.join("، ")}`)}</p>` : ""), false, goBtn("portfolio", L("Open portfolio", "افتح المحفظة")));
 }
 
 async function homeMarket() {
@@ -672,7 +727,7 @@ async function homeWatchRows(list) {
 async function homeWatchlist() {
   const title = L("Watchlist", "قائمة المتابعة"), list = settings.watchlist || [];
   if (!list.length) return homeCard(title,
-    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>${goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة"))}`);
+    `<p class="muted">${L("Nothing added yet.", "لم تُضف شيئًا بعد.")}</p>`, false, goBtn("watchlist", L("Build a watchlist", "أنشئ قائمة متابعة")));
   const rows = await homeWatchRows(list);
   const sig = settings.signals || {}, rungOf = (s) => { const r = rows.find((x) => x.symbol === s); return r ? r.rung : sig[s]; };
   const buys = list.filter((s) => rungOf(s) >= 2), sells = list.filter((s) => rungOf(s) <= -2);
@@ -680,7 +735,7 @@ async function homeWatchlist() {
   return homeCard(title, `<div class="home-sum"><div><span class="k">${L("Stocks", "الأسهم")}</span><b>${list.length}</b></div>`
     + `<div><span class="k">${L("Buy signals", "إشارات شراء")}</span><b class="${buys.length ? "pos" : ""}">${buys.length}</b></div>`
     + `<div><span class="k">${L("Sell signals", "إشارات بيع")}</span><b class="${sells.length ? "neg" : ""}">${sells.length}</b></div></div>`
-    + homeTable(best) + goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")));
+    + homeTable(best), false, goBtn("watchlist", L("Open watchlist", "افتح قائمة المتابعة")));
 }
 
 /* the Today strip: four numbers at the top of Home */
@@ -742,7 +797,8 @@ async function renderHome() {
   $("#todayStrip").innerHTML = today; $("#homePair").innerHTML = pairParts.join(""); $("#homeGrid").innerHTML = restParts.join("");
 }
 $("#levelSel").addEventListener("change", (e) => {
-  save({ level: e.target.value }); settings.level = e.target.value; renderHome();
+  save({ level: e.target.value }); settings.level = e.target.value; applyLevel(); renderHome();
+  for (const id of Object.keys(tableRows)) fillTable(id, tableRows[id]);
 });
 document.addEventListener("click", (e) => {
   const g = e.target.closest("[data-home-go]");
@@ -833,7 +889,7 @@ document.addEventListener("click", (e) => {
   if (h.get("a")) analyse(h.get("a")).then(() => { if (h.has("weekly")) $('#tf [data-tf="w"]').click(); if (h.has("bt")) $("#btBtn").click(); if (h.has("tm")) $("#tmBtn").click(); });
   else if (h.get("p")) { go(h.get("p")); if (h.has("scan")) $("#scanBtn").click(); if (h.has("run")) $("#runScreener").click(); }
   else go("home");
-  loadSectors(); loadSharia();
+  applyLevel(); loadSectors(); loadSharia(); loadShorts();
   $("#symbol").focus();
 })();
 
@@ -1311,13 +1367,23 @@ async function loadPortfolio() {
     const del = (r) => `<button class="x" data-hold-del="${r.i}" aria-label="${esc(L(`Remove ${r.symbol}`, `حذف ${r.symbol}`))}" title="${esc(L("Remove", "حذف"))}">✕</button>`;
     body.innerHTML = p.rows.map((r) => r.error
       ? `<tr><td><b>${esc(r.symbol)}</b>${del(r)}</td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td></tr>`
-      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
+      : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${r.short ? ` <span class="halal short-badge">${L("Sold short", "مباع على المكشوف")}</span>` : halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis">${esc(r.name)}</div></td>
         <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td>
         <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl >= 0 ? "pos" : "neg"}">${fmt(r.pl, 0)}</span></td>
-        <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${esc(r.action)}</td></tr>`).join("");
+        <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${r.short ? shortAction(r) : esc(r.action)}</td></tr>`).join("");
   } finally { btn.disabled = false; }
 }
-$("#pRefresh").addEventListener("click", loadPortfolio);
+/* 3.2: what to do with an open short: margin first, then the signal */
+function shortAction(r) {
+  const s = r.short;
+  if (s.status === "forced") return `<b class="neg">${L(`At the forced buy-back price (${fmt(s.forced)}): the broker buys the shares back.`, `عند سعر إعادة الشراء الإجبارية (${fmt(s.forced)}): الوسيط يعيد شراء الأسهم.`)}</b>`;
+  if (s.status === "call") return `<b class="neg">${L(`Margin call (${fmt(s.margin_call)}): add margin within 2 working days or buy back.`, `طلب تغطية الهامش (${fmt(s.margin_call)}): أضف هامشًا خلال يومي عمل أو أعد الشراء.`)}</b>`;
+  const near = s.status === "near" ? L(` Close to the margin call (${fmt(s.margin_call)}).`, ` قريب من طلب تغطية الهامش (${fmt(s.margin_call)}).`) : "";
+  const sig = r.rung >= 1 ? L("The signal turned up: consider buying back (closing the short).", "الإشارة اتجهت للصعود: فكّر في إعادة الشراء (إغلاق المركز).")
+    : L("Hold the short; buy back at your stop or at the target.", "احتفظ بالمركز؛ أعد الشراء عند وقف الخسارة أو الهدف.");
+  return esc(sig + near) + `<div class="muted tiny">${L(`Collateral ${fmt(s.collateral_pct, 0)}% · call at ${fmt(s.margin_call)}`, `الضمان ${fmt(s.collateral_pct, 0)}% · الطلب عند ${fmt(s.margin_call)}`)}</div>`;
+}
+$("#pRefresh").addEventListener("click", () => { loadPortfolio(); loadJournal(); });
 /* 3.0: a code is checked against the EGX list before it is saved, and the same stock bought twice becomes one
    holding with the quantities added and the average price recalculated (no duplicate rows) */
 function mergeHoldings(list) {
@@ -1326,7 +1392,8 @@ function mergeHoldings(list) {
     const j = out.findIndex((o) => o.symbol === h.symbol);
     if (j < 0) { out.push({ ...h }); continue; }
     const o = out[j], qty = o.qty + h.qty;
-    out[j] = { symbol: o.symbol, qty, price: Math.round(((o.qty * o.price + h.qty * h.price) / qty) * 100) / 100 };
+    if ((o.side || "long") !== (h.side || "long")) continue;  // 3.2: a code is either owned or sold short
+    out[j] = { ...o, qty, price: Math.round(((o.qty * o.price + h.qty * h.price) / qty) * 100) / 100 };
   }
   return out;
 }
@@ -1345,6 +1412,7 @@ $("#pForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const form = e.target, btn = form.querySelector('button[type="submit"]');
   const symbol = code($("#pSym")), qty = Number($("#pQty").value), price = Number($("#pPrice").value);
+  const side = !rookie() && $("#pSide").value === "short" ? "short" : "long";
   if (!symbol) return;
   if (!(qty > 0) || !(price > 0)) return toast("Enter the quantity and the price you paid");
   busy(btn, L("Checking…", "جارٍ التحقق…"), async () => {
@@ -1352,8 +1420,10 @@ $("#pForm").addEventListener("submit", (e) => {
     if (!c || !c.ok) return notEgx(c, symbol);  // the typed values stay in the boxes so they can be corrected
     if (c.unchecked) toast(L(`Couldn't check ${symbol} online, so it was added as typed. If it shows no prices, remove it with ✕.`,
                              `تعذّر التحقق من ${symbol} عبر الإنترنت، فتمت إضافته كما كُتب. إن لم تظهر له أسعار فاحذفه بزر ✕.`));
-    const had = (settings.portfolio || []).some((h) => h.symbol === symbol);
-    await save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price }]) });
+    if (side === "short" && !SHORTS.has(symbol)) return toast(L(`${symbol} is not on the EGX short-selling list`, `${symbol} ليس ضمن قائمة البيع على المكشوف`));
+    const had = (settings.portfolio || []).find((h) => h.symbol === symbol);
+    if (had && (had.side || "long") !== side) return toast(L(`${symbol} is already in your portfolio as ${had.side === "short" ? "a short" : "owned"}`, `${symbol} موجود في محفظتك بالفعل`));
+    await save({ portfolio: mergeHoldings([...(settings.portfolio || []), { symbol, qty, price, ...(side === "short" ? { side } : {}) }]) });
     if (had) toast(L(`${symbol} is already in your portfolio: the quantities were added and the average price updated`,
                      `${symbol} موجود في محفظتك بالفعل: تمت إضافة الكمية وتحديث متوسط سعر الشراء`));
     form.reset(); loadPortfolio();
@@ -1362,7 +1432,7 @@ $("#pForm").addEventListener("submit", (e) => {
 $("#pTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 
 /* ---------- 2.1: the same settings on every device ---------- */
-const SHARED = { watchlist: Array.isArray, alerts: Array.isArray, portfolio: Array.isArray, ma: Array.isArray, steps_off: Array.isArray,
+const SHARED = { watchlist: Array.isArray, alerts: Array.isArray, portfolio: Array.isArray, ma: Array.isArray, steps_off: Array.isArray, journal: Array.isArray,
   cash: (v) => typeof v === "number", risk_pct: (v) => typeof v === "number",
   level: (v) => typeof v === "string", budget: (v) => !!v && typeof v === "object" && !Array.isArray(v) };
 $("#setCopy").addEventListener("click", async () => {
@@ -1371,9 +1441,7 @@ $("#setCopy").addEventListener("click", async () => {
   t.select();
   try { await navigator.clipboard.writeText(t.value); toast("Code copied"); } catch { toast("Code ready: copy it from the box"); }
 });
-$("#setApply").addEventListener("click", async () => {
-  let p;
-  try { p = JSON.parse(decodeURIComponent(escape(atob($("#setCode").value.trim())))); } catch { return toast("That code isn't valid"); }
+async function applyShared(p) {
   p = Object.fromEntries(Object.entries(p || {}).filter(([k, v]) => SHARED[k] && SHARED[k](v)));
   if (!Object.keys(p).length) return toast("That code isn't valid");
   try {
@@ -1381,7 +1449,85 @@ $("#setApply").addEventListener("click", async () => {
     if (r && r.error) return toast(r.error);
   } catch (e) { return toast(String(e)); }
   toast("Settings applied"); setTimeout(() => location.reload(), 800);
+}
+$("#setApply").addEventListener("click", () => {
+  let p;
+  try { p = JSON.parse(decodeURIComponent(escape(atob($("#setCode").value.trim())))); } catch { return toast("That code isn't valid"); }
+  return applyShared(p);
 });
+/* 3.2: the same settings, plus the trade journal, as a backup file */
+$("#bakSave").addEventListener("click", async () => {
+  const s = await api("get_settings");
+  const r = await api("backup_save", JSON.stringify({ app: "Moashir-Trade", saved: new Date().toISOString(), ...Object.fromEntries(Object.keys(SHARED).map((k) => [k, s[k]])) }, null, 1));
+  if (r && r.error) toast(r.error); else if (r && r.ok) toast(L("Backup saved", "تم حفظ النسخة الاحتياطية"));
+});
+$("#bakLoad").addEventListener("click", async () => {
+  const r = await api("backup_load");
+  if (!r || r.cancelled) return;
+  if (r.error) return toast(r.error);
+  let p;
+  try { p = JSON.parse(r.text); } catch { return toast(L("That file isn't a Mo'ashir Trade backup", "هذا الملف ليس نسخة احتياطية من مؤشر تريد")); }
+  if (!p || p.app !== "Moashir-Trade") return toast(L("That file isn't a Mo'ashir Trade backup", "هذا الملف ليس نسخة احتياطية من مؤشر تريد"));
+  return applyShared(p);
+});
+
+/* ---------- 3.2: trade journal (Portfolio page) ---------- */
+async function loadJournal() {
+  const j = await api("journal"), stat = (k, v, s = "") => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  if (!j || j.error) return;
+  $("#jStats").innerHTML = j.closed ? stat(L("Win rate", "نسبة الربح"), `${j.win_rate}%`, L(`${j.closed} closed trades`, `${j.closed} صفقة مغلقة`))
+    + stat(L("Average gain", "متوسط الربح"), j.avg_gain_pct == null ? "–" : signed(j.avg_gain_pct)) + stat(L("Average loss", "متوسط الخسارة"), j.avg_loss_pct == null ? "–" : signed(j.avg_loss_pct))
+    + stat(L("Total result", "النتيجة الإجمالية"), `<span class="${j.total_pl >= 0 ? "pos" : "neg"}">${fmt(j.total_pl, 0)} EGP</span>`, L(`${j.open} still open`, `${j.open} ما زالت مفتوحة`)) : "";
+  const del = (r) => `<button class="x" data-trade-del="${r.i}" aria-label="${esc(L(`Remove ${r.symbol}`, `حذف ${r.symbol}`))}">✕</button>`;
+  $("#jTable tbody").innerHTML = j.rows.slice().reverse().map((r) => `<tr><td><b>${esc(r.symbol)}</b>${r.side === "short" ? ` <span class="halal short-badge">${L("Short", "مكشوف")}</span>` : ""}${del(r)}</td>
+    <td>${esc(dt(r.opened || ""))}</td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.entry)}</td>
+    <td class="num">${r.exit ? fmt(r.exit) : `<button class="ghost small" data-trade-close="${r.i}">${L("Close", "إغلاق")}</button>`}</td>
+    <td class="num">${r.pl_pct == null ? "–" : `${signed(r.pl_pct)}<div class="muted tiny">${fmt(r.pl, 0)} EGP</div>`}</td>
+    <td>${esc(r.signal || "–")}</td><td class="why">${esc(r.reason || "")}</td></tr>`).join("") || `<tr><td colspan="8" class="muted center">${L("No trades yet.", "لا توجد صفقات بعد.")}</td></tr>`;
+  $("#jSignals").innerHTML = j.signals.length ? `<p class="muted tiny">${L("By the signal at entry (best first):", "حسب الإشارة عند الدخول (الأفضل أولًا):")} `
+    + j.signals.map((s) => `<b>${esc(s.signal)}</b> ${s.win_rate}% ${L("wins", "رابحة")}, ${L("avg", "متوسط")} ${signed(s.avg_pct)} (${s.trades})`).join(" · ") + `</p>` : "";
+}
+$("#jForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const symbol = code($("#jSym")), qty = Number($("#jQty").value), entry = Number($("#jEntry").value), exit = Number($("#jExit").value) || null;
+  if (!symbol || !(qty > 0) || !(entry > 0)) return toast(L("Enter the code, the quantity and the entry price", "أدخل الرمز والكمية وسعر الدخول"));
+  const t = { symbol, qty, entry, exit, signal: $("#jSignal").value, reason: $("#jReason").value.trim(), opened: new Date().toISOString().slice(0, 10),
+    ...(exit ? { closed: new Date().toISOString().slice(0, 10) } : {}), ...(!rookie() && $("#jSide").value === "short" ? { side: "short" } : {}) };
+  await save({ journal: [...(settings.journal || []), t] });
+  e.target.reset(); loadJournal();
+});
+$("#jTable").addEventListener("click", async (e) => {
+  const d = e.target.closest("[data-trade-del]"), c = e.target.closest("[data-trade-close]"), ok = e.target.closest("[data-trade-ok]"), list = [...(settings.journal || [])];
+  if (d) { list.splice(Number(d.dataset.tradeDel), 1); await save({ journal: list }); loadJournal(); }
+  // the exit price is typed in the row itself: phone web views may not show a prompt() box
+  if (c) c.parentElement.innerHTML = `<input type="number" min="0" step="any" class="jx" aria-label="${esc(L("Exit price", "سعر الخروج"))}" style="width:80px"> <button class="ghost small" data-trade-ok="${c.dataset.tradeClose}">OK</button>`;
+  if (ok) {
+    const px = Number(ok.parentElement.querySelector(".jx").value), i = Number(ok.dataset.tradeOk);
+    if (!(px > 0)) return toast(L("Enter the exit price", "أدخل سعر الخروج"));
+    list[i] = { ...list[i], exit: px, closed: new Date().toISOString().slice(0, 10) }; await save({ journal: list }); loadJournal();
+  }
+});
+
+/* ---------- 3.2: compare 2 to 4 stocks (Screener page) ---------- */
+$("#cForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const syms = [...new Set($("#cSyms").value.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean))].slice(0, 4);
+  if (syms.length < 2) return toast(L("Enter two to four codes", "أدخل من رمزين إلى أربعة رموز"));
+  const btn = e.target.querySelector("button");
+  await busy(btn, L("Comparing…", "جارٍ المقارنة…"), async () => {
+    const rows = await api("scan", syms), ok = rows.filter((r) => !r.error);
+    const line = (k, f) => `<tr><th>${k}</th>${rows.map((r) => `<td class="num">${r.error ? "–" : f(r)}</td>`).join("")}</tr>`;
+    const best = (k, lo) => { const v = ok.map((r) => r[k]).filter((x) => x != null); return v.length ? (lo ? Math.min(...v) : Math.max(...v)) : null; };
+    const mark = (r, k, lo) => r[k] == null ? "–" : `<span class="${r[k] === best(k, lo) && ok.length > 1 ? "pos" : ""}">${fmt(r[k], k === "pe" ? 1 : 2)}</span>`;
+    $("#cTable tbody").innerHTML = `<tr><th></th>${rows.map((r) => `<th class="num"><a href="#" data-go-sym="${esc(r.symbol)}">${esc(r.symbol)}</a>${halal(r.symbol)}${r.error ? `<div class="why tiny">${esc(r.error)}</div>` : ""}</th>`).join("")}</tr>`
+      + line(L("Close", "الإغلاق"), (r) => fmt(r.close)) + line(L("Today", "اليوم"), (r) => signed(r.chg)) + line(L("Signal", "الإشارة"), (r) => badge(r.rung))
+      + line(L("Score", "النقاط"), (r) => r.score == null ? "–" : r.score) + line(L("Company", "الشركة"), (r) => esc(r.quality || "–"))
+      + line("P/E", (r) => mark(r, "pe", true)) + line("P/B", (r) => mark(r, "pb", true)) + line("ROE", (r) => mark(r, "roe"))
+      + line(L("Div. yield", "عائد التوزيع"), (r) => mark(r, "dividend_yield")) + line(L("Debt/Eq.", "الدين/الملكية"), (r) => mark(r, "debt_to_equity", true))
+      + line(L("View", "الرأي"), (r) => verdictChip(r.verdict));
+  });
+});
+$("#cTable").addEventListener("click", (e) => { const a = e.target.closest("[data-go-sym]"); if (a) { e.preventDefault(); analyse(a.dataset.goSym); } });
 
 /* ---------- 3.0: automatic price updates ----------
    Every 15 minutes while the EGX trades (Sunday to Thursday, 10:00 to 15:00 Cairo time, as TradingView's prices are
