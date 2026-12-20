@@ -174,6 +174,27 @@ jobs:
             grep -q "Beedo-Trade developer mode" logcat.txt
             grep -q "Beedo-Trade alert check" logcat.txt
             grep -q "pkg=io.github.beedoelomda.beedotrade" notif.txt
+            # 4.0.0 (4000001): the daily check runs while the app is closed, then the user opens the app in that same process
+            adb shell input keyevent HOME
+            adb root && sleep 5 && adb wait-for-device
+            adb shell settings put global auto_time 0
+            adb shell date @$(( $(date +%s) + 172800 ))
+            adb shell 'kill -9 $(pidof io.github.beedoelomda.beedotrade)'
+            sleep 3 && adb logcat -c
+            for id in $(adb shell dumpsys jobscheduler io.github.beedoelomda.beedotrade | grep -oE "JOB #u0a[0-9]+/[0-9]+" | sed 's|.*/||' | sort -u); do adb shell cmd jobscheduler run -f io.github.beedoelomda.beedotrade $id; done
+            sleep 30
+            adb logcat -d > job.txt || true
+            grep -E "Beedo-Trade alert check|BeedoAlerts|WM-" job.txt | head -20 || true
+            grep -q "Beedo-Trade alert check" job.txt
+            adb shell pidof io.github.beedoelomda.beedotrade > pid1.txt
+            adb shell monkey -p io.github.beedoelomda.beedotrade -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb logcat -d > reopen.txt || true
+            grep -A60 "FATAL EXCEPTION" reopen.txt | sed 's/^.*AndroidRuntime: //' | grep -E "FATAL|Caused by|python>" | head -8 | while IFS= read -r l; do echo "::error title=crash after the daily check::$l"; done
+            ! grep -q "FATAL EXCEPTION" reopen.txt
+            grep -q "Beedo-Trade developer mode" reopen.txt
+            adb shell pidof io.github.beedoelomda.beedotrade > pid2.txt && cmp pid1.txt pid2.txt
+            echo "::notice title=open after the daily check::The app opened in the process the daily check had started"
             # System theme (the default): with the phone in dark mode the app must open dark
             adb shell cmd uimode night yes
             adb shell am force-stop io.github.beedoelomda.beedotrade
