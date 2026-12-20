@@ -8,6 +8,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -27,6 +29,7 @@ import com.chaquo.python.android.AndroidPlatform;
 
 import java.util.Calendar;
 import java.util.TimeZone;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -48,9 +51,17 @@ public class AlertWorker extends Worker {
         Context ctx = getApplicationContext();
         try {
             if (!Python.isStarted()) {  // the app is closed: start Python just for the check
-                AndroidPlatform platform = new AndroidPlatform(ctx);
-                platform.redirectStdioToLogcat();
-                Python.start(platform);
+                // On the UI thread, never on this one: the user may open the app in this same process later, and Toga
+                // crashes at start-up unless Python's main thread is the UI thread.
+                FutureTask<Void> start = new FutureTask<>(() -> {
+                    if (Python.isStarted()) return null;  // the app was opened meanwhile
+                    AndroidPlatform platform = new AndroidPlatform(ctx);
+                    platform.redirectStdioToLogcat();
+                    Python.start(platform);
+                    return null;
+                });
+                new Handler(Looper.getMainLooper()).post(start);
+                start.get();
             }
             Python.getInstance().getModule("beedotrade.alerts").callAttr("run", ctx);
             return Result.success();

@@ -232,6 +232,10 @@ Testers who installed an older GitHub `.apk` must **uninstall it first**: the Pl
 
 Publish the release on GitHub as usual. The build makes a new `-play.aab` signed with your key and with a higher version code, as an artifact of that Actions run (not on the release). Download it, then in Play Console create a new release on the same track and upload it.
 
+**4.0.0, second upload** (version code 4000001): phone only, fixes a crash at start-up. Release notes:
+- en-US: `Fixes a crash when you opened the app after its daily alert check had run in the background.`
+- ar: `إصلاح توقف التطبيق عند فتحه بعد أن يعمل فحص التنبيهات اليومي في الخلفية.`
+
 **4.0.0** (version code 4000000). Release notes, each under 500 characters:
 - en-US: `4.0: easier to start (welcome tour, Rookie or Pro, sample data), find stocks by Arabic or English name, several watchlists, a plain-words reason for each signal and its track record, Plan this trade with a practice portfolio, share a chart picture, quiet hours and a daily summary, more tools for short sellers, compare stocks on one chart, dividends per holding, WhatsApp feedback and a 1x1 EGX30 widget.`
 - ar: `4.0: بداية أسهل (جولة ترحيب، مبتدئ أو محترف، بيانات تجريبية)، البحث عن الأسهم بالاسم عربي أو إنجليزي، عدة قوائم متابعة، سبب بسيط لكل إشارة وسجل أدائها، خطط لهذه الصفقة مع محفظة تجريبية، مشاركة صورة الرسم، ساعات هدوء وملخص يومي، أدوات أكثر للبيع على المكشوف، مقارنة الأسهم على رسم واحد، التوزيعات لكل سهم، ملاحظاتك على واتساب، وأداة EGX30 صغيرة.`
