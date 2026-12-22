@@ -125,7 +125,7 @@ class Api:
         if patch and "steps_off" in patch:
             off = sorted({int(n) for n in patch["steps_off"] if int(n) in engine.SCORED})
             patch = {**patch, "steps_off": off}
-            engine.OFF.clear(); engine.OFF.update(off)
+            engine.OFF = set(off)  # one swap: a rating running now never sees a half-made set
         if patch and "level" in patch and patch["level"] not in store.LEVELS:
             patch = {k: v for k, v in patch.items() if k != "level"}
         with self._save_lock:

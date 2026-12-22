@@ -194,3 +194,14 @@ def test_existing_installs_start_on_system_theme_once(tmp_path, monkeypatch):
     assert main.Api().get_settings()["theme"] == "system"
     main.Api().save_settings({"theme": "light"})  # the user then picks Light: kept from now on
     assert main.Api().get_settings()["theme"] == "light" and main.Api().get_settings()["watchlist"] == ["COMI"]
+
+def test_impact_never_touches_the_shared_switches(monkeypatch):
+    # scan and the Screener rate other stocks in other threads while impact() runs: it must not flip engine.OFF under them
+    from test_engine import wave
+    rep = analyze.report(bars_from(wave(100, 0.4), vol_last=3000), "T", "T")
+    monkeypatch.setattr(engine, "OFF", frozenset({13}))  # any change to it would raise
+    base = engine.evaluate(rep)["signal"]["label"]
+    imp = engine.impact(rep)
+    assert all(label != base for label in imp.values())
+    for n, label in imp.items():
+        assert engine.evaluate(rep, {13} ^ {n})["signal"]["label"] == label

@@ -33,7 +33,7 @@ def _step(n, name, reading, rung, note=""):
     return {"n": n, "name": name, "reading": reading, "rung": rung, "label": RUNGS[rung], "note": note}
 
 
-def evaluate(r):
+def evaluate(r, off=None):  # off: switched-off steps for this one rating; None = the user's (OFF)
     close = r["last_bar"]["c"]
     lv, ts, ma, vol, rsi = r["levels"], r["trend_swings"], r["moving_averages"], r["volume"], r["rsi14"]
     steps = []
@@ -211,7 +211,7 @@ def evaluate(r):
                                QUALITY_RUNG[q["level"]], "From the company's reported figures (P/E, P/B, return on equity, margin, "
                                "debt, growth, dividend). A Strong company adds +1 to the score, a Weak one -1. See Key figures and the scorecard."))
 
-    off = OFF & set(SCORED)
+    off = (OFF if off is None else off) & set(SCORED)
     for s in steps:
         if s["n"] in off:
             s["off"] = True
@@ -265,16 +265,13 @@ def _snapshot_limits(out, r):
 def impact(r):
     """{step: signal label} for each scored step whose tick would change today's signal:
     for a ticked step, the signal if it were unticked; for an unticked step, the signal if it were ticked again."""
-    base = evaluate(r)["signal"]["label"]
-    out, saved = {}, set(OFF)
-    try:
-        for n in SCORED:
-            OFF.clear(); OFF.update(saved ^ {n})
-            label = evaluate(r)["signal"]["label"]
-            if label != base:
-                out[n] = label
-    finally:
-        OFF.clear(); OFF.update(saved)
+    saved = set(OFF)  # never change OFF here: other threads are rating stocks with it
+    base = evaluate(r, saved)["signal"]["label"]
+    out = {}
+    for n in SCORED:
+        label = evaluate(r, saved ^ {n})["signal"]["label"]
+        if label != base:
+            out[n] = label
     return out
 
 
