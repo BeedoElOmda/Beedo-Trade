@@ -7,6 +7,7 @@
 Run:  uv run --script mcp_server.py
 Tools: beedo_method (the 12-indicator method), beedo_analyze (indicators for one EGX stock, GOLD or SILVER),
 beedo_history (raw daily prices), beedo_fundamentals (company rating), beedo_metals (gold and silver in EGP), beedo_timemachine (odds that a plan hits its target or stop first),
+beedo_quote (latest price), beedo_tradingview (TradingView's rating, indicators and monthly pivots),
 beedo_market_health (EGX30, market breadth and health per industry). It runs on the user's own computer, so it can reach Yahoo Finance
 even when Claude's sandbox cannot.
 """
@@ -16,7 +17,7 @@ from mcp.server.fastmcp import FastMCP
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import analyze, dividends, fundamentals, metals, timemachine  # noqa: E402  (same folder)
+import analyze, dividends, fundamentals, metals, timemachine, tvdata  # noqa: E402  (same folder)
 import threading  # noqa: E402
 _ma_lock = threading.Lock()
 
@@ -32,7 +33,8 @@ mcp = FastMCP("beedo-trade", instructions=(
     "Mo'ashir Trade analyses Egyptian Exchange (EGX) stocks with a 12-indicator technical-analysis method. "
     "For any question about an EGX stock (buy/sell/hold, signal, entry/stop/target), first call beedo_method "
     "once per conversation and follow it, then call beedo_analyze for each symbol. "
-    "Pair it with the egx-mcp server's stock_data_egx for TradingView pivots if available."))
+    "For a quick price use beedo_quote; for TradingView's own rating, indicator values and monthly pivot points "
+    "(extra support/resistance) use beedo_tradingview."))
 
 @mcp.tool()
 def beedo_method() -> str:
@@ -62,6 +64,27 @@ def beedo_analyze(symbol: str, ma: str = "5,9,18") -> str:
                 if sym in metals.METALS:
                     raise
                 return json.dumps(fundamentals.snapshot_report(sym, str(e)), default=str)
+    except Exception as e:
+        return f"Error: {e}"
+
+@mcp.tool()
+def beedo_quote(symbol: str) -> str:
+    """Latest price of one EGX stock without a full analysis: price, change and change %, open, high, low and volume
+    in EGP, from TradingView's delayed feed (about 15 minutes in EGX hours). symbol: 4-letter EGX code such as COMI."""
+    try:
+        return json.dumps(tvdata.quote(symbol), default=str)
+    except Exception as e:
+        return f"Error: {e}"
+
+@mcp.tool()
+def beedo_tradingview(symbol: str) -> str:
+    """TradingView's own daily view of one EGX stock: its rating (overall, moving averages, oscillators: Strong buy
+    to Strong sell), oscillator values (RSI, Stochastic, CCI, ADX, AO, momentum, MACD, Williams %R, Bull/Bear power,
+    Ultimate), moving averages (EMA/SMA 10-200, Ichimoku base line, VWMA, Hull) and monthly pivot points (Classic,
+    Fibonacci, Camarilla, Woodie, DeMark). A second opinion and extra support/resistance; it never changes the
+    Mo'ashir signal. symbol: 4-letter EGX code."""
+    try:
+        return json.dumps(tvdata.technicals(symbol), default=str)
     except Exception as e:
         return f"Error: {e}"
 

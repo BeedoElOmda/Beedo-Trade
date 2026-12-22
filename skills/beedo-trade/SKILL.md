@@ -17,8 +17,8 @@ The full rulebook is in `references/course-rules.md`. Read it before your first 
 |---|---|
 | Daily history + the 12 indicators (fast/mid/slow MA crosses, RSI 14, MACD 12/26/9, swings, S/R, volume, candles, gaps) | `beedo_analyze`, or `python -I <skill-dir>/scripts/analyze.py SYMBOL` (see "Getting the price history" below for the fallbacks). Moving averages default to the method's 5 / 9 / 18; pass e.g. `ma="8,13,200"` (script: `--ma 8,13,200`) when the user wants other periods |
 | Market health: EGX30 against its 50- and 200-day averages, breadth of all EGX stocks, and health per industry | `beedo_market_health`, or `python -I <skill-dir>/scripts/fundamentals.py --health` |
-| Today's TradingView snapshot (close, RSI, pivots S1-S3/R1-R3, Bollinger, MACD) | `egx-mcp` tool `stock_data_egx` |
-| Quick price only | `egx-mcp` tool `stock_price_egx` |
+| Today's TradingView view: its rating (Strong buy … Strong sell), oscillators (RSI, MACD, Stochastic, CCI, ADX…), moving averages, Bollinger bands and monthly pivots S1-S3/R1-R3 (Classic, Fibonacci, Camarilla, Woodie, DeMark) | `beedo_tradingview`, or `python -I <skill-dir>/scripts/tvdata.py SYMBOL`. If neither works: `egx-mcp` tool `stock_data_egx` |
+| Quick price only (price, change, day range, volume; 15 min delayed) | `beedo_quote`, or `tvdata.py SYMBOL`. If neither works: `egx-mcp` tool `stock_price_egx` |
 | Company fundamentals: Strong / Fair / Weak rating, the rules behind it, key ratios | `beedo_fundamentals`, or `python -I <skill-dir>/scripts/fundamentals.py SYMBOL` |
 | Gold / silver in EGP per gram (24k, 21k, 18k), dollar rate, gold/silver ratio | `beedo_metals`, or `python -I <skill-dir>/scripts/metals.py`. If neither works: `egx-mcp` tools `gold_price`, `silver_price` |
 | Dividend history (cash and bonus shares, last 5 years) and the payout to expect next | `beedo_dividends`, or `python -I <skill-dir>/scripts/dividends.py SYMBOL`. The expected payout is a pattern from history, never an announcement: say so. |
@@ -29,14 +29,14 @@ The full rulebook is in `references/course-rules.md`. Read it before your first 
 
 The `trader-*` skills are optional: if they are not available, do the sizing and limit checks yourself with the same arithmetic. They were built for US markets. Use only their arithmetic. `trader-exit` assumes US intraday rules (opening-range stops, closing flat before 4 p.m. New York time), so do stop/target math yourself as described in step 6.
 
-If the egx-mcp tools are not loaded in this session, the price history alone is enough for the analysis.
+The egx-mcp tools are only a fallback now: if neither they nor `beedo_tradingview` work, the price history alone is enough for the analysis.
 
 ### Getting the price history (try in this order)
 The indicators use two years of daily prices from Yahoo Finance (`COMI` → `COMI.CA`). Yahoo runs about a day late for the EGX, so the tools replace the last two sessions with TradingView's (15 minutes delayed; during trading hours the last bar is today so far, marked `"partial": true` in `last_bar`: call it "today so far", not the close). the default 5 / 9 / 18 needs 60 trading days; a 200-day slow average needs at least 206.
 1. **`beedo-trade` MCP server**, if its tools are loaded: `beedo_analyze` gives the same output as the script, and `beedo_history` gives the raw daily bars. Prefer it: it runs on the user's own computer, so it reaches Yahoo even when your sandbox can't.
 2. **The script**: `python -I <skill-dir>/scripts/analyze.py SYMBOL`, or `uv run --no-project python <skill-dir>/scripts/analyze.py SYMBOL` if `python` is not on PATH. It uses only Python's standard library.
 3. **A CSV of daily prices from the user**: `analyze.py --csv <file> SYMBOL`. It accepts the usual exports (Date, Open, High, Low, Close or Price, Volume; ISO or d/m/Y or m/d/Y dates; volumes like 1.2M). Ask for at least 60 trading days, ideally a year (206 or more if the user uses a 200-day slow average).
-4. **Snapshot only** (TradingView's latest values). `beedo_analyze` and `analyze.py` switch to it by themselves when Yahoo has no history for the stock, or a frozen one (the same price with no trading for weeks, as with ORAS); you can also call `fundamentals.py --snapshot SYMBOL`. The result has `"snapshot": true`, the `reason`, and `not_checked`: the steps that need daily history (trend 4, candles 7, gaps 9, patterns 10 and 11, plus 2 and 3 when TradingView has no pivots). Step 1 comes from the 52-week low and high, step 2 from the monthly pivots, volume from the 10-day average, crosses from today against yesterday. If `ma_note` says a moving average was replaced (TradingView has no SMA18, so MA20 is used), say so. Mark the `not_checked` steps "Not checked", decide the signal from the rest, then **cap it at Alarm**, because the method never confirms without trend and MA history. Say clearly that it is a snapshot and that a CSV of daily prices (option 3) gives the full checklist. If no snapshot is available either, use `stock_data_egx` the same way.
+4. **Snapshot only** (TradingView's latest values). `beedo_analyze` and `analyze.py` switch to it by themselves when Yahoo has no history for the stock, or a frozen one (the same price with no trading for weeks, as with ORAS); you can also call `fundamentals.py --snapshot SYMBOL`. The result has `"snapshot": true`, the `reason`, and `not_checked`: the steps that need daily history (trend 4, candles 7, gaps 9, patterns 10 and 11, plus 2 and 3 when TradingView has no pivots). Step 1 comes from the 52-week low and high, step 2 from the monthly pivots, volume from the 10-day average, crosses from today against yesterday. If `ma_note` says a moving average was replaced (TradingView has no SMA18, so MA20 is used), say so. Mark the `not_checked` steps "Not checked", decide the signal from the rest, then **cap it at Alarm**, because the method never confirms without trend and MA history. Say clearly that it is a snapshot and that a CSV of daily prices (option 3) gives the full checklist. If no snapshot is available either, use `beedo_tradingview` (or `stock_data_egx`) the same way.
 
 What the errors mean:
 - **"Could not reach Yahoo Finance"**: the network is blocked where the script ran, which is often your sandbox, not the user's PC. Tell the user that the local `beedo-trade` server fixes this. They can turn it on in their Claude Desktop settings, or re-run the Mo'ashir Trade installer to add it. Then go to option 3 or 4.
@@ -52,7 +52,7 @@ What the errors mean:
 
 ### 2. Collect data (run both in parallel)
 - Get the price history and indicators (`beedo_analyze`, or `analyze.py SYMBOL`).
-- Call `stock_data_egx` for the same symbol.
+- Call `beedo_tradingview` for the same symbol (`tvdata.py SYMBOL`; fallback `stock_data_egx`).
 - Check that the two agree on the last close. If they differ, one source is stale: use the newer date and mention it.
 - For a stock (not gold or silver), also get the company rating (`beedo_fundamentals`, or `fundamentals.py SYMBOL`). If it fails, carry on without it.
 - Once per conversation, get the market health (`beedo_market_health`, or `fundamentals.py --health`): the market label and the row for the stock's industry go in the report. It is context only and never changes a rung.
@@ -61,7 +61,7 @@ What the errors mean:
 Go through the 12 steps in this order (the 11 chart steps plus MACD), and give each step one rung: **Alarm Buy, First Buy, Confirm Buy, Hold, Alarm Sell, First Sell, Confirm Sell**. Write one line of evidence per step, using numbers.
 
 1. **Historical S/R**: `levels.historical_1y`, period high/low.
-2. **Recent S/R**: `levels.recent_90d`. As a second opinion, add TradingView's *Classic* monthly pivots (`Pivot.M.Classic.*`); ignore the Camarilla set, which is often inconsistent for EGX.
+2. **Recent S/R**: `levels.recent_90d`. As a second opinion, add TradingView's *Classic* monthly pivots (`pivots.Classic` from `beedo_tradingview`, or `Pivot.M.Classic.*` from `stock_data_egx`); ignore the Camarilla set, which is often inconsistent for EGX.
 3. **Price location**: which pricing zone of the pricing-zone table (before/at/below support, before/at/failed resistance). "At" ≈ within about 1.5%.
 4. **Trend**: use the step counts in `trend_swings` (`higher_high_steps`, `lower_low_steps`, …). A step is one swing beating the previous one. Two steps up in both highs and lows identifies an uptrend; three confirms it. Same for down.
 5. **Moving averages** (fast / mid / slow from `moving_averages.periods`, default 5 / 9 / 18): latest crossover of fast×mid (Alarm), fast×slow (First), mid×slow (Confirm), and its date; the MA order; the slow MA's slope. A newer cross overrides an older one.
