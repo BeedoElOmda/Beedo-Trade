@@ -591,6 +591,8 @@ body.rookie #compareCard, body.rookie #industryCard { display: none; }
 .suggest .sug-head { cursor: default; min-height: 0; padding: 6px 12px; font-size: 12px; color: var(--muted); }
 .list-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 0 0 12px; }
 .list-bar label { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.list-bar select { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 9px; padding: 6px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }  /* looks like the buttons beside it */
+.list-bar select:hover, .list-bar select:focus-visible { border-color: var(--btn); }
 #wSortChips .chip.on::before { content: "✓ "; }
 #wTable tbody tr { transition: transform .15s; }
 .toast-btn { margin-inline-start: 12px; background: none; border: 0; color: var(--accent); font-weight: 700; cursor: pointer; padding: 4px 8px; }
