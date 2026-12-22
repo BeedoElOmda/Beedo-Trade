@@ -232,6 +232,10 @@ Testers who installed an older GitHub `.apk` must **uninstall it first**: the Pl
 
 Publish the release on GitHub as usual. The build makes a new `-play.aab` signed with your key and with a higher version code, as an artifact of that Actions run (not on the release). Download it, then in Play Console create a new release on the same track and upload it.
 
+**4.0.0, third upload** (version code 4000002): fixes wrong signals that could appear while other stocks were being rated. Release notes:
+- en-US: `Fixes a rare wrong signal while the app was rating several stocks at once.`
+- ar: `إصلاح إشارة خاطئة نادرة كانت قد تظهر أثناء تقييم عدة أسهم في وقت واحد.`
+
 **4.0.0, second upload** (version code 4000001): phone only, fixes a crash at start-up. Release notes:
 - en-US: `Fixes a crash when you opened the app after its daily alert check had run in the background.`
 - ar: `إصلاح توقف التطبيق عند فتحه بعد أن يعمل فحص التنبيهات اليومي في الخلفية.`
