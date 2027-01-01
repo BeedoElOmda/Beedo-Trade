@@ -290,7 +290,7 @@ def short_name(name):
 # What headlines call the main companies besides their registered name; the Arabic name first, used to search the Arabic edition
 ALIASES = {"COMI": ("البنك التجاري الدولي", "CIB"), "TMGH": ("طلعت مصطفى", "Talaat Moustafa", "TMG Holding"),
            "SWDY": ("السويدي إليكتريك", "السويدي اليكتريك", "السويدي إلكتريك", "Elsewedy", "El Sewedy"), "ETEL": ("المصرية للاتصالات", "Telecom Egypt"),
-           "EAST": ("الشرقية للدخان", "إيسترن كومباني", "ايسترن كومباني", "Eastern Company", "Eastern Co"), "EGAL": ("مصر للألومنيوم", "مصر للالومنيوم", "Egypt Aluminum", "Egypt Aluminium", "Egyptalum"),
+           "EAST": ("الشرقية للدخان", "إيسترن كومباني", "ايسترن كومباني", "Eastern Company"), "EGAL": ("مصر للألومنيوم", "مصر للالومنيوم", "Egypt Aluminum", "Egypt Aluminium", "Egyptalum"),
            "FWRY": ("فوري للمدفوعات", "شركة فوري", "سهم فوري", "Fawry"), "ABUK": ("أبوقير للأسمدة", "أبو قير للأسمدة", "Abu Qir"), "HRHO": ("هيرميس", "إي إف جي", "EFG"),
            "ORAS": ("أوراسكوم كونستراكشون", "Orascom Construction"), "PHDC": ("بالم هيلز", "Palm Hills"), "MFPC": ("موبكو", "MOPCO"), "AMOC": ("أموك", "AMOC"),
            "ESRS": ("حديد عز", "Ezz Steel"), "JUFO": ("جهينة", "Juhayna"), "EFID": ("إيديتا", "ايديتا", "Edita"), "ORWE": ("النساجون الشرقيون", "Oriental Weavers"),
@@ -319,8 +319,11 @@ def stock_url(name, lang):
 
 # Some EGX companies own football clubs (Eastern Company, El Gouna, ENPPI), so their names also bring match reports
 _SPORT = re.compile(r"\b(football|soccer|basketball|handball|volleyball|premier league|egypt cup|league cup|champions league|"
-                    r"last[- ]16|quarter-?finals?|semi-?finals?|goalkeeper|midfielder|striker)\b"
-                    r"|كرة القدم|كرة السلة|كرة اليد|كأس مصر|كأس الرابطة|الدوري المصري|الدوري الممتاز|مباراة|المباراة|حارس مرمى|دور الـ ?16", re.I)
+                    r"last[- ]16|quarter-?finals?|semi-?finals?|goalkeeper|midfielder|striker|"
+                    r"vs|h2h|line-?ups?|live scores?|kick-?off|fixtures?|injury|injured|clash|league|derby)\b"
+                    r"|كرة القدم|كرة السلة|كرة اليد|كأس مصر|كأس الرابطة|الدوري المصري|الدوري الممتاز|مباراة|المباراة|حارس مرمى|لاعب|اللاعب|المدرب|تشكيل|الدوري|دور الـ ?16", re.I)
+
+_SPORT_SITE = re.compile(r"sport|soccer|football|goal|365 ?scores|sofascore|fotmob|flashscore|kooora|كورة|رياضة|الرياضي|الملاعب|بطولات", re.I)
 
 
 def stock_news(symbol, name, lang="en", fetch=None, per_stock=5):
@@ -337,7 +340,7 @@ def stock_news(symbol, name, lang="en", fetch=None, per_stock=5):
             return hit[1]
     get = fetch or _get
     company = lambda edition: [x for x in parse_feed(get(stock_url((short, *ALIASES.get(symbol, ())[:1]) if edition == "ar" else short, edition)))
-                               if names_it(x["title"], symbol, short) and not _SPORT.search(x["title"])][:per_stock]
+                               if names_it(x["title"], symbol, short) and not _SPORT.search(x["title"]) and not _SPORT_SITE.search(x.get("source") or "")][:per_stock]
     items = company(lang)
     if lang == "ar" and len(items) < 2:
         try:

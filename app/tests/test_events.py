@@ -210,7 +210,9 @@ def test_stock_news_leaves_out_the_company_football_club():
                 + "</channel></rss>").encode()
     events._cache.clear()
     items = events.stock_news("EAST", "Eastern Company S.A.E", "en", fetch=lambda url: rss(
-        "Zamalek suffer second successive last-16 exit from Egypt Cup", "Eastern Company profit rises 12%"))
+        "Zamalek suffer second successive last-16 exit from Egypt Cup", "Zamalek's Chico Banza ruled out of Eastern Company Enppi clash with injury",
+        "6th of October SC vs Eastern Company: Scores, Results Lineups, H2H and Odds", "eastern co director Peggy Scott buys $25,162 in stock",
+        "Eastern Company profit rises 12%"))
     assert [x["title"] for x in items] == ["Eastern Company profit rises 12%"]
     events._cache.clear()
     ar = events.stock_news("EAST", "Eastern Company S.A.E", "ar", fetch=lambda url: rss(

@@ -208,6 +208,8 @@ async function analyse(symbol, quiet = false) {
     const d = await api("analyze", symbol);
     if (d && !d.error && !d.cancelled) keepOffline(d);
     if (!(d && d.error && fromOffline(symbol, d.error))) render(d);
+    // 4.1: on a phone the market summary sits above the result, so bring the result into view
+    if (innerWidth <= 760 && current && current.symbol === symbol && $("#page-analyze").classList.contains("active")) $("#result").scrollIntoView({ block: "start" });
   } catch (e) { if (!fromOffline(symbol, String(e))) { show(current ? "result" : "empty"); showError(String(e), symbol); } }
   finally { btn.disabled = false; }
 }
@@ -281,11 +283,15 @@ function render(d) {
   const on = d.steps.filter((st) => !st.off && st.rung != null && ![10, 11].includes(st.n)), ups = on.filter((st) => st.rung > 0), downs = on.filter((st) => st.rung < 0);
   const names = (xs) => xs.map((st) => `<span>${esc(st.name)}</span> <b class="ltr">${plus(st.rung)}</b>`).join(L(", ", "، "));
   const pts = (xs) => plus(xs.reduce((a, st) => a + st.rung, 0));
-  $("#rExplain").innerHTML = !on.length ? "" : `<b>${L("Why:", "السبب:")}</b> ` +
+  const plain = { 0: L("No clear signal now: nothing to do yet.", "لا توجد إشارة واضحة الآن: لا شيء مطلوب بعد."),
+    1: L("Alarm is only an early sign: wait for First or Confirm.", "التنبيه علامة مبكرة فقط: انتظر إشارة أولى أو مؤكدة."),
+    2: s.rung > 0 ? L("The first clear buy sign. Check the stop and target before you decide.", "أول علامة شراء واضحة. راجع وقف الخسارة والهدف قبل أن تقرر.") : L("The first clear sell sign. If you own it, check your stop.", "أول علامة بيع واضحة. إن كنت تملك السهم فراجع وقف الخسارة."),
+    3: s.rung > 0 ? L("Several indicators agree on buy. Check the stop and target before you decide.", "عدة مؤشرات تتفق على الشراء. راجع وقف الخسارة والهدف قبل أن تقرر.") : L("Several indicators agree on sell. If you own it, check your stop.", "عدة مؤشرات تتفق على البيع. إن كنت تملك السهم فراجع وقف الخسارة.") }[Math.abs(s.rung)];
+  // the plain sentence first; the points behind it open with one tap for a Rookie and are open for a Pro
+  $("#rExplain").innerHTML = !on.length ? "" : `<b>${plain}</b><details ${settings.level === "professional" ? "open" : ""}><summary>${L("Why this signal", "سبب هذه الإشارة")}</summary>` +
     (ups.length ? `${L("up", "صعود")} ${pts(ups)}: ${names(ups)}. ` : "") +
     (downs.length ? `${L("Down", "هبوط")} ${pts(downs)}: ${names(downs)}. ` : "") +
-    L("Each indicator gives 1 to 3 points, so a few strong ones can outweigh several weak ones.", "كل مؤشر يعطي من 1 إلى 3 نقاط، لذلك قد يغلب عدد قليل قوي عددًا أكبر ضعيفًا.") +
-    (Math.abs(s.rung) === 1 ? ` <b>${L("Alarm is only an early sign: wait for First or Confirm.", "التنبيه علامة مبكرة فقط: انتظر إشارة أولى أو مؤكدة.")}</b>` : "");
+    L("Each indicator gives 1 to 3 points, so a few strong ones can outweigh several weak ones.", "كل مؤشر يعطي من 1 إلى 3 نقاط، لذلك قد يغلب عدد قليل قوي عددًا أكبر ضعيفًا.") + "</details>";
   $("#liveBtn").classList.toggle("hidden", !isinOf(d.symbol));
   const w = d.weekly, sc = plus;
   $("#rWeekly").innerHTML = w ? `<span>Weekly candles:</span> <b>${esc(w.label)}</b> <span>(${L("score", "النقاط")} ${sc(w.score)})</span>${w.rung * s.rung < 0
@@ -385,7 +391,7 @@ $("#csvBtn").addEventListener("click", async () => {
 /* ---------- charts ---------- */
 const css = (v) => getComputedStyle(document.body).getPropertyValue(v).trim();  // body: the colour-blind colours are set there
 function chartOpts() {
-  return { autoSize: true, localization: { locale: LOC() }, layout: { background: { type: "solid", color: "transparent" }, textColor: css("--muted"), fontFamily: "Segoe UI, sans-serif" },
+  return { autoSize: true, handleScroll: { vertTouchDrag: false }, localization: { locale: LOC() }, layout: { background: { type: "solid", color: "transparent" }, textColor: css("--muted"), fontFamily: "Segoe UI, sans-serif" },
     grid: { vertLines: { color: css("--line") }, horzLines: { color: css("--line") } },
     rightPriceScale: { borderColor: css("--line") }, timeScale: { borderColor: css("--line"), rightOffset: 4 }, crosshair: { mode: 0 } };
 }
@@ -595,8 +601,8 @@ function drawShort(p) {
 
 /* ---------- watchlist ---------- */
 function drawChips() {
-  $("#wChips").innerHTML = settings.watchlist.map((s) => `<span class="chip">${esc(s)}<button class="x" data-del="${esc(s)}" aria-label="Remove ${esc(s)}">✕</button></span>`).join("");
-  $("#quick").innerHTML = settings.watchlist.map((s) => `<button class="chip" data-go="${esc(s)}">${esc(s)}</button>`).join("");
+  $("#wChips").innerHTML = settings.watchlist.map((s) => `<span class="chip">${esc(s)}${arName(s)}<button class="x" data-del="${esc(s)}" aria-label="Remove ${esc(s)}">✕</button></span>`).join("");
+  $("#quick").innerHTML = settings.watchlist.map((s) => `<button class="chip" data-go="${esc(s)}">${esc(s)}${arName(s)}</button>`).join("");
   drawLists();
 }
 document.addEventListener("click", (e) => {
@@ -711,7 +717,7 @@ $("#runScreener").addEventListener("click", async () => {
     fillTable("#sTable", r.results); sortScreener();
     if (!r.results.length) body.innerHTML = `<tr><td colspan="15" class="muted center">${L("No company matches right now.", "لا توجد شركة مطابقة الآن.")}<div class="btn-row center-row">` +
       (f.q === 2 ? `<button class="ghost small" data-widen="q">${L("Include Fair companies", "أضف الشركات المتوسطة")}</button>` : "") +
-      (f.s === 2 ? `<button class="ghost small" data-widen="s">${L("Include Alarm Buy", "أضف إنذار الشراء")}</button>` : "") + `</div></td></tr>`;
+      (f.s === 2 ? `<button class="ghost small" data-widen="s">${L("Include Alarm Buy", "أضف تنبيه الشراء")}</button>` : "") + `</div></td></tr>`;
   } finally { btn.disabled = false; btn.textContent = L("Run screener", "شغّل الفرز"); }
 });
 $("#sTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
@@ -835,7 +841,7 @@ async function homeToday() {
   const [p, h, c] = await Promise.all([(settings.portfolio || []).length ? homeApi("portfolio") : null, homeApi("market_health"), homeApi("calendar")]);
   const port = !(settings.portfolio || []).length ? tile(L("Portfolio today", "المحفظة اليوم"), "–", L("Add what you own", "أضف ما تملكه"), "portfolio")
     : !p || p.error || p.day_pl == null ? tile(L("Portfolio today", "المحفظة اليوم"), p && !p.error ? `${fmt(p.value, 0)} EGP` : "–", L("Day change not available", "تغير اليوم غير متاح"), "portfolio")
-    : tile(L("Portfolio today", "المحفظة اليوم"), `${p.day_pl >= 0 ? "+" : ""}${fmt(p.day_pl, 0)} EGP`, `${signed(p.day_pct)} · ${L("value", "القيمة")} ${fmt(p.value, 0)}`, "portfolio");
+    : tile(L("Portfolio today", "المحفظة اليوم"), L(`${p.day_pl >= 0 ? "+" : ""}${fmt(p.day_pl, 0)} EGP`, `\u2067\u2066${p.day_pl >= 0 ? "+" : ""}${fmt(p.day_pl, 0)}\u2069 جنيه\u2069`), `${signed(p.day_pct)} · ${L("value", "القيمة")} ${fmt(p.value, 0)}`, "portfolio");
   const ok = h && !h.error;
   const egx = tile("EGX30", ok ? fmt(h.egx30, 0) : "–", ok ? signed(h.egx30_change) : L("Not available", "غير متاح"), null);
   const tone = ok ? { Healthy: "r2", Mixed: "r0", Weak: "rm3" }[h.label] : "";
@@ -1386,12 +1392,12 @@ $("#rulesQuiz").addEventListener("submit", async (e) => {
   await saveProfile(a);
 });
 // shared by the Portfolio form and the 4.0 step-by-step wizard
-async function saveProfile(a) {
+async function saveProfile(a, quiet) {
   const r = await api("save_profile", a);
   if (!r || r.error) { toast(r ? r.error : "Couldn't save"); return null; }
   settings.profile = { answers: a, score: r.score, label: r.label, willingness: r.willingness, ability: r.ability, capped: r.capped, income: r.income, date: r.date };
   settings.rules = r.rules; settings.risk_pct = r.rules.risk_pct; $("#risk").value = r.rules.risk_pct;
-  drawRules(); toast(`Your profile: ${r.label}`); refreshPersonal();
+  drawRules(); if (!quiet) toast(`Your profile: ${r.label}`); refreshPersonal();
   if ($("#page-home").classList.contains("active")) renderHome();
   return r;
 }
@@ -1501,7 +1507,7 @@ async function loadPortfolio() {
       ? `<tr><td><b>${esc(r.symbol)}</b>${del(r)}</td><td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td colspan="7" class="why">${esc(r.error)}</td></tr>`
       : `<tr class="click" data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${r.short ? ` <span class="halal short-badge">${L("Sold short", "مباع على المكشوف")}</span>` : halal(r.symbol)}${del(r)}<div class="muted tiny ellipsis" dir="auto">${esc(nm(r.symbol, r.name))}</div>${r.div_year ? `<div class="muted tiny">${L(`Dividends ≈ ${fmt(r.div_year, 0)} EGP a year`, `توزيعات ≈ ${fmt(r.div_year, 0)} ج.م في السنة`)}</div>` : ""}</td>
         <td class="num">${fmt(r.qty, 0)}</td><td class="num">${fmt(r.price)}</td><td class="num">${fmt(r.close)}<div class="muted tiny">${esc(dt(r.date))}</div></td>
-        <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl >= 0 ? "pos" : "neg"}">${fmt(r.pl, 0)}</span></td>
+        <td class="num">${fmt(r.cost, 0)}</td><td class="num">${fmt(r.value, 0)}</td><td class="num"><span class="${r.pl > 0 ? "pos" : r.pl < 0 ? "neg" : ""}">${fmt(r.pl, 0)}</span></td>
         <td class="num">${signed(r.pl_pct)}</td><td>${badge(r.rung)}</td><td class="why">${r.short ? shortAction(r) : esc(r.action)}</td></tr>`).join("");
   } finally { btn.disabled = false; }
 }
@@ -1580,10 +1586,11 @@ const addLabel = () => L("Add holding", "إضافة");
 function startEdit(h) {
   if (!h) return;
   editing = h.symbol; $("#pSym").value = h.symbol; $("#pQty").value = h.qty; $("#pPrice").value = h.price; $("#pSide").value = h.side || "long";
-  $("#pForm button[type=submit]").textContent = L("Save changes", "حفظ التعديل");
+  $("#pForm button[type=submit]").textContent = L("Save changes", "حفظ التعديل"); $("#pCancel").classList.remove("hidden");
   $("#pForm").scrollIntoView({ block: "center" }); $("#pQty").focus();
 }
-function endEdit() { if (!editing) return; editing = null; $("#pForm").reset(); setTimeout(() => { if (!editing) $("#pForm button[type=submit]").textContent = addLabel(); }, 0); }
+$("#pCancel").addEventListener("click", () => endEdit());
+function endEdit() { $("#pCancel").classList.add("hidden"); if (!editing) return; editing = null; $("#pForm").reset(); setTimeout(() => { if (!editing) $("#pForm button[type=submit]").textContent = addLabel(); }, 0); }
 $("#pSym").addEventListener("input", () => { if (editing && code($("#pSym")) !== editing) { editing = null; $("#pForm button[type=submit]").textContent = addLabel(); } });
 $("#pTable").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-go]"); if (tr && e.key === "Enter") analyse(tr.dataset.go); });
 
@@ -1675,7 +1682,7 @@ $("#cForm").addEventListener("submit", async (e) => {
     const rows = await api("scan", syms), ok = rows.filter((r) => !r.error);
     const line = (k, f) => `<tr><th>${k}</th>${rows.map((r) => `<td class="num">${r.error ? "–" : f(r)}</td>`).join("")}</tr>`;
     const best = (k, lo) => { const v = ok.map((r) => r[k]).filter((x) => x != null); return v.length ? (lo ? Math.min(...v) : Math.max(...v)) : null; };
-    const mark = (r, k, lo) => r[k] == null ? "–" : `<span class="${r[k] === best(k, lo) && ok.length > 1 ? "pos" : ""}">${fmt(r[k], k === "pe" ? 1 : 2)}</span>`;
+    const mark = (r, k, lo) => r[k] == null ? "–" : `<span class="${r[k] === best(k, lo) && ok.length > 1 ? "pos" : ""}">${["roe", "dividend_yield"].includes(k) ? pct(r[k]) : fmt(r[k], k === "pe" ? 1 : 2)}</span>`;
     $("#cTable tbody").innerHTML = `<tr><th></th>${rows.map((r) => `<th class="num"><a href="#" data-go-sym="${esc(r.symbol)}">${esc(r.symbol)}</a>${halal(r.symbol)}${r.error ? `<div class="why tiny">${esc(r.error)}</div>` : ""}</th>`).join("")}</tr>`
       + line(L("Close", "الإغلاق"), (r) => fmt(r.close)) + line(L("Today", "اليوم"), (r) => signed(r.chg)) + line(L("Signal", "الإشارة"), (r) => badge(r.rung))
       + line(L("Score", "النقاط"), (r) => r.score == null ? "–" : r.score) + line(L("Company", "الشركة"), (r) => esc(r.quality || "–"))
@@ -1795,7 +1802,7 @@ function drawStep() {
   $("#modalBack").classList.toggle("invisible", i === 0);
   $("#modalNext").textContent = s.next || (i === steps.length - 1 ? L("Finish", "إنهاء") : L("Next", "التالي"));
   if (s.after) s.after();
-  ($("#modalStep input:checked") || $("#modalStep input") || $("#modalNext")).focus({ preventScroll: true });
+  ($("#modalStep input:checked") || ($("#modalStep input") ? $("#modalTitle") : $("#modalNext"))).focus({ preventScroll: true });  // nothing looks chosen before the person chooses
   $("#modal .modal-body").scrollTop = 0;
 }
 function closeSteps() { const c = stepRun && stepRun.onClose; $("#modal").classList.add("hidden"); stepRun = null; if (c) c(); }
@@ -1818,10 +1825,17 @@ function riskWizard() {
   openSteps(L("Your risk profile", "مستوى المخاطرة الخاص بك"), QUESTIONS.map(([q, opts], i) => ({
     html: () => `<fieldset class="wiz-q"><legend>${esc(q)}</legend>${opts.map((o, j) =>
       `<label class="opt big"><input type="radio" name="wq" value="${j + 1}" ${ans[i] === j + 1 ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</fieldset>`,
-    after: () => $$("#modalStep input").forEach((x) => x.addEventListener("change", () => { ans[i] = +x.value; setTimeout(() => $("#modalNext").click(), 180); })),
+    after: () => $$("#modalStep input").forEach((x) => x.addEventListener("change", () => { ans[i] = +x.value;
+      // the last answer waits for the button: closing by itself let a tap on the button land on the page behind
+      if (i < QUESTIONS.length - 1) setTimeout(() => { if (stepRun && stepRun.i === i) $("#modalNext").click(); }, 180); })),
     valid: () => { const c = $("#modalStep input:checked"); if (!c) { toast(L("Pick one answer.", "اختر إجابة واحدة.")); return false; } ans[i] = +c.value; return true; },
     next: i === QUESTIONS.length - 1 ? L("See my profile", "اعرض ملفي") : null,
-  })), () => saveProfile(ans));
+  })), async () => {
+    const r = await saveProfile(ans, true); if (!r) return;
+    infoSheet(L("Your risk profile", "مستوى المخاطرة الخاص بك"), `<p class="profile-result"><b>${esc(r.label)}</b> <span class="muted">${L(`${r.score} of 24 points`, `${r.score} من 24 نقطة`)}</span></p>`
+      + `<p>${L(`Risk at most ${r.rules.risk_pct}% of your money on one trade. The signals, stops and how much to buy now follow this.`, `خاطر بـ ${r.rules.risk_pct}% من أموالك على الأكثر في الصفقة الواحدة. الإشارات ووقف الخسارة والكمية تتبع هذا الآن.`)}</p>`
+      + `<p class="muted tiny">${L("You can change your answers any time in Settings.", "يمكنك تغيير إجاباتك في أي وقت من الإعدادات.")}</p>`);
+  });
 }
 
 /* the welcome tour: first launch only (and from Settings): signal, Rookie or Pro, alerts, first stocks, then the risk questions */
@@ -1834,7 +1848,7 @@ function startTour() {
   openSteps(L("Welcome to Mo'ashir Trade", "مرحبًا بك في مؤشر تريد"), [
     { html: () => `<p>${L("Mo'ashir Trade reads each EGX chart the same way every time and gives one signal, with the entry, stop and target.", "يقرأ مؤشر تريد رسم كل سهم في البورصة المصرية بالطريقة نفسها في كل مرة ويعطي إشارة واحدة مع سعر الدخول ووقف الخسارة والهدف.")}</p>` +
         `<div class="ladder legend" id="tourLadder"></div>` +
-        `<p class="muted tiny">${L("Alarm = an early sign. First = the first clear signal. Confirm = several indicators agree. None is an order, and it is not investment advice.", "إنذار = علامة مبكرة. أولى = أول إشارة واضحة. مؤكدة = عدة مؤشرات تتفق. لا شيء منها أمر شراء أو بيع، وليست نصيحة استثمارية.")}</p>`,
+        `<p class="muted tiny">${L("Alarm = an early sign. First = the first clear signal. Confirm = several indicators agree. None is an order, and it is not investment advice.", "تنبيه = علامة مبكرة. أولى = أول إشارة واضحة. مؤكدة = عدة مؤشرات تتفق. لا شيء منها أمر شراء أو بيع، وليست نصيحة استثمارية.")}</p>`,
       after: () => ladder($("#tourLadder"), 99) },
     { html: () => `<p>${L("How much should the app show you?", "ما مقدار ما يعرضه لك التطبيق؟")}</p>` +
         `<label class="opt big"><input type="radio" name="tmode" value="rookie" ${mode === "rookie" ? "checked" : ""}><span><b>${L("Rookie", "مبتدئ")}</b><br><span class="muted tiny">${L("Step-by-step help; short selling and the advanced screener tools stay hidden.", "مساعدة خطوة بخطوة؛ ويبقى البيع على المكشوف وأدوات الفرز المتقدمة مخفية.")}</span></span></label>` +
@@ -1849,7 +1863,7 @@ function startTour() {
           `<label class="opt big"><input type="checkbox" data-al="${k}" ${al[k] ? "checked" : ""}><span>${t}</span></label>`).join(""),
       save: () => { $$("#modalStep [data-al]").forEach((x) => { al[x.dataset.al] = x.checked; }); settings.alert_prefs = al; if (al.summary || al.signals || al.prices) askNotify(); return save({ alert_prefs: al }); } },
     { html: () => `<p>${L("Pick a few stocks to follow. Tap to add or remove.", "اختر بعض الأسهم لتتابعها. اضغط للإضافة أو الإزالة.")}</p><div class="chips">` +
-        [...new Set([...TOUR_STOCKS, ...picks])].map((s) => `<button class="chip pick ${picks.includes(s) ? "on" : ""}" data-pick="${esc(s)}" aria-pressed="${picks.includes(s)}">${esc(s)}</button>`).join("") + `</div>`,
+        [...new Set([...TOUR_STOCKS, ...picks])].map((s) => `<button class="chip pick ${picks.includes(s) ? "on" : ""}" data-pick="${esc(s)}" aria-pressed="${picks.includes(s)}">${esc(s)}<span class="chip-name" dir="auto">${esc(nm(s, nameOf(s)))}</span></button>`).join("") + `</div>`,
       after: () => $$("#modalStep [data-pick]").forEach((b) => b.addEventListener("click", () => {
         const s = b.dataset.pick; picks = picks.includes(s) ? picks.filter((x) => x !== s) : [...picks, s];
         b.classList.toggle("on"); b.setAttribute("aria-pressed", String(picks.includes(s))); })),
@@ -1916,6 +1930,7 @@ async function loadNames() {
   if (Array.isArray(r) && r.length) NAMES = [...SUGGEST.filter(([c]) => !r.some((x) => x[0] === c)), ...r];
 }
 const nm = (c, name) => (AR_UI() && AR_NAMES[c]) || name || "";  // the Arabic name in the Arabic app, when there is one
+const arName = (c) => (AR_UI() && AR_NAMES[c] ? `<span class="chip-name">${esc(AR_NAMES[c])}</span>` : "");  // Arabic readers see the company, not only its code
 const nameOf = (c) => (NAMES.find((x) => x[0] === c) || [c, ""])[1];
 function matches(q, n = 8) {
   const k = normAr(q); if (!k) return [];
@@ -1934,7 +1949,7 @@ function findCode(text) {
   toast(L(`No EGX stock matches "${t}"`, `لا يوجد سهم في البورصة المصرية يطابق "${t}"`)); return null;
 }
 function addRecent(c) { const r = [c, ...(settings.recent || []).filter((x) => x !== c)].slice(0, 8); if (String(r) !== String(settings.recent || [])) save({ recent: r }); }
-const hideKeys = (input) => { if (matchMedia("(pointer: coarse)").matches) input.blur(); };  // close the phone keyboard so the result shows
+const hideKeys = (input) => { input.blur(); setTimeout(() => input.blur(), 60); };  // close the phone keyboard so the result shows
 function suggestBox(input, list, onPick) {
   const draw = () => {
     const q = input.value.trim(), codes = q ? matches(q) : (settings.recent || []).slice(0, 8);
@@ -2038,7 +2053,7 @@ const GLOSS = [
   [["Volume"], "How many shares changed hands. A move on volume above the 20-day average is more trustworthy than one on thin volume.",
     "عدد الأسهم المتداولة. الحركة بحجم تداول أعلى من متوسط 20 يومًا أوثق من الحركة بحجم ضعيف."],
   [["Moving averages"], "The average closing price of the last N days. Fast crossing mid = Alarm, fast crossing slow = First, mid crossing slow = Confirm.",
-    "متوسط سعر الإغلاق لآخر N يوم. عبور السريع للمتوسط = إنذار، عبور السريع للبطيء = أولى، عبور المتوسط للبطيء = مؤكدة."],
+    "متوسط سعر الإغلاق لآخر N يوم. عبور السريع للمتوسط = تنبيه، عبور السريع للبطيء = أولى، عبور المتوسط للبطيء = مؤكدة."],
   [["Trend"], "Higher highs and higher lows (2H/2L up) mean an uptrend; lower highs and lower lows mean a downtrend.",
     "قمم أعلى وقيعان أعلى تعني اتجاهًا صاعدًا، وقمم أدنى وقيعان أدنى تعني اتجاهًا هابطًا."],
   [["Price location"], "Where the price sits between the nearest support and resistance: near support is a better place to buy than near resistance.",
@@ -2050,7 +2065,7 @@ const GLOSS = [
   [["Fundamentals"], "The company's reported results (profit, debt, growth) compared with similar companies. Not part of the technical signal.",
     "نتائج الشركة المعلنة (الربح والدين والنمو) مقارنة بشركات مشابهة. ليست جزءًا من الإشارة الفنية."],
   [["Score", "النقاط"], "The total of the ticked indicators: about +9 = Confirm Buy, +5 = First Buy, +2 = Alarm Buy; the same below zero for sells.",
-    "مجموع المؤشرات المختارة: نحو +9 = شراء مؤكد، +5 = شراء أولى، +2 = إنذار شراء، والعكس تحت الصفر للبيع."],
+    "مجموع المؤشرات المختارة: نحو +9 = شراء مؤكد، +5 = شراء أولى، +2 = تنبيه شراء، والعكس تحت الصفر للبيع."],
   [["Stop", "وقف الخسارة"], "The price where you sell to cap the loss, set before you buy, just below support.", "السعر الذي تبيع عنده لتحد من الخسارة، تحدده قبل الشراء تحت الدعم مباشرة."],
   [["Target", "الهدف"], "Where you take profit: by default twice the distance from the entry to the stop (2R).", "حيث تجني الربح: افتراضيًا ضعف المسافة من الدخول إلى وقف الخسارة (2R)."],
   [["Weekly trend", "الاتجاه الأسبوعي"], "The same checklist on weekly candles. When daily and weekly disagree, be careful.", "القائمة نفسها على الشموع الأسبوعية. عندما يختلف اليومي والأسبوعي فكن حذرًا."],
@@ -2064,10 +2079,10 @@ document.addEventListener("click", (e) => {
   const g = GLOSS[+t.dataset.term]; infoSheet(t.textContent, `<p>${L(g[1], g[2])}</p>`);
 }, true);
 $("#sigHelp").addEventListener("click", () => infoSheet(L("How to read the signal", "كيف تقرأ الإشارة"),
-  `<div class="ladder legend" id="helpLadder"></div><p>${L("<b>Alarm</b>: an early sign; watch the stock.", "<b>إنذار</b>: علامة مبكرة؛ راقب السهم.")}</p>` +
+  `<div class="ladder legend" id="helpLadder"></div><p>${L("<b>Alarm</b>: an early sign; watch the stock.", "<b>تنبيه</b>: علامة مبكرة؛ راقب السهم.")}</p>` +
   `<p>${L("<b>First</b>: the first clear signal; the course enters here with a stop.", "<b>أولى</b>: أول إشارة واضحة؛ الطريقة تدخل هنا مع وقف خسارة.")}</p>` +
   `<p>${L("<b>Confirm</b>: several indicators agree; the strongest signal.", "<b>مؤكدة</b>: عدة مؤشرات تتفق؛ أقوى إشارة.")}</p>` +
-  `<p class="muted tiny">${L("The score adds up the indicators: about +9 Confirm Buy, +5 First Buy, +2 Alarm Buy, and the same below zero for sells. A signal is a sign, not a promise, and not investment advice.", "النقاط مجموع المؤشرات: نحو +9 شراء مؤكد، +5 شراء أولى، +2 إنذار شراء، والعكس تحت الصفر للبيع. الإشارة علامة وليست وعدًا، وليست نصيحة استثمارية.")}</p>`,
+  `<p class="muted tiny">${L("The score adds up the indicators: about +9 Confirm Buy, +5 First Buy, +2 Alarm Buy, and the same below zero for sells. A signal is a sign, not a promise, and not investment advice.", "النقاط مجموع المؤشرات: نحو +9 شراء مؤكد، +5 شراء أولى، +2 تنبيه شراء، والعكس تحت الصفر للبيع. الإشارة علامة وليست وعدًا، وليست نصيحة استثمارية.")}</p>`,
   () => ladder($("#helpLadder"), current ? current.signal.rung : 99)));
 
 /* one main path: Analyze -> Plan this trade -> add to the real or the practice portfolio */

@@ -73,7 +73,7 @@
       <header class="topbar">
         <form id="searchForm" class="search" autocomplete="off">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-          <input id="symbol" placeholder="Code or name, e.g. COMI" maxlength="60" spellcheck="false" autocomplete="off" aria-label="EGX stock code or name">
+          <input id="symbol" placeholder="Code or name" maxlength="60" spellcheck="false" autocomplete="off" aria-label="EGX stock code or name">
           <ul class="suggest hidden" id="symbolSug" role="listbox"></ul>
           <button type="submit" class="primary">Analyze</button>
         </form>
@@ -251,7 +251,7 @@
       <header class="topbar">
         <form id="addForm" class="search">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          <input id="addSym" placeholder="Add a code or name" maxlength="60" spellcheck="false" autocomplete="off" aria-label="Add stock by code or name">
+          <input id="addSym" placeholder="Code or name" maxlength="60" spellcheck="false" autocomplete="off" aria-label="Add stock by code or name">
           <ul class="suggest hidden" id="addSymSug" role="listbox"></ul>
           <button class="ghost" type="submit">Add</button>
         </form>
@@ -277,7 +277,7 @@
         <div class="notice alertish notify-off hidden"><b>Notifications are off on this phone.</b> Your alerts are saved, but the phone will not tell you. <button class="ghost small" type="button">Turn on notifications</button></div>
         <div id="alertHits"></div>
         <form id="alertForm" class="filters">
-          <label>Code<input id="alSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+          <label>Code<input id="alSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="e.g. COMI"></label>
           <label>Alert at or above (EGP)<input id="alAbove" type="number" min="0" step="any"></label>
           <label>Alert at or below (EGP)<input id="alBelow" type="number" min="0" step="any"></label>
           <label>Alert at score (5 or -5)<input id="alScore" type="number" min="-30" max="30" step="1"></label>
@@ -297,11 +297,11 @@
         <button id="pRefresh" class="primary pull-btn">Refresh</button></div>
       </header>
       <form id="pForm" class="card filters">
-        <label>Code<input id="pSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+        <label>Code<input id="pSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="e.g. COMI"></label>
         <label>Quantity<input id="pQty" type="number" min="0" step="any"></label>
         <label class="short-only">Type<select id="pSide"><option value="long">Owned</option><option value="short">Sold short</option></select></label>
         <label>Average buy price (EGP)<input id="pPrice" type="number" min="0" step="any"></label>
-        <button class="primary" type="submit">Add holding</button>
+        <button class="primary" type="submit">Add holding</button><button class="ghost hidden" type="button" id="pCancel">Cancel</button>
       </form>
       <div class="filters short-only" id="shortCosts">
         <label>Borrow fee for shorts, % a year<input id="sFee" type="number" min="0" max="50" step="0.1" placeholder="0"></label>
@@ -311,7 +311,7 @@
       <div class="stats" id="pTotals"></div>
       <div class="card table-wrap" style="margin-top:16px">
         <table class="table" id="pTable">
-          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Buy price</th><th class="num">Close</th><th class="num">Cost</th><th class="num">Value</th><th class="num">Profit / loss</th><th class="num">%</th><th>Signal</th><th>What to do</th></tr></thead>
+          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Buy price</th><th class="num">Close</th><th class="num">Cost</th><th class="num">Value</th><th class="num">Profit / loss</th><th class="num">Return</th><th>Signal</th><th>What to do</th></tr></thead>
           <tbody><tr><td colspan="10" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr></tbody>
         </table>
       </div>
@@ -319,7 +319,7 @@
         <div class="card-head"><h3>Practice portfolio</h3><span class="muted tiny">Pretend money: try the signals without risk</span></div>
         <div class="stats" id="paperTotals"></div>
         <div class="table-wrap"><table class="table" id="paperTable">
-          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Close</th><th class="num">Stop</th><th class="num">Target</th><th class="num">%</th><th>Status</th></tr></thead>
+          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Close</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Return</th><th>Status</th></tr></thead>
           <tbody></tbody>
         </table></div>
         <p class="muted tiny" id="paperDone"></p>
@@ -328,7 +328,7 @@
         <div class="card-head"><h3>Trade journal</h3><button class="ghost small" data-export="#jTable" data-name="Moashir-Trade-journal">Export to Excel</button></div>
         <p class="muted tiny">Write down each trade and why you made it. When you close it, add the exit price: the app then shows how often you win, your average gain and loss, and which signals worked best for you.</p>
         <form id="jForm" class="filters">
-          <label>Code<input id="jSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+          <label>Code<input id="jSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="e.g. COMI"></label>
           <label class="short-only">Type<select id="jSide"><option value="long">Bought</option><option value="short">Sold short</option></select></label>
           <label>Quantity<input id="jQty" type="number" min="0" step="any"></label>
           <label>Entry price<input id="jEntry" type="number" min="0" step="any"></label>
@@ -650,7 +650,7 @@
 </div>
 <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-body">
-    <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
+    <div class="modal-head"><h3 id="modalTitle" tabindex="-1"></h3><button class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
     <div class="progress" aria-hidden="true"><span id="modalBar"></span></div>
     <p class="muted tiny" id="modalCount"></p>
     <div id="modalStep"></div>

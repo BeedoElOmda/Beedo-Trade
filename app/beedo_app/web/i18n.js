@@ -447,6 +447,10 @@ const GROUP = { industry: "النشاط", sector: "القطاع", market: "ال�
 const tx = (s) => tr(s) || s;
 // Sentences assembled from parts
 const AR_RULES = [
+  [/^Your stop \((\S+)\) is above the margin-call price \((\S+)\): add margin early or keep the short smaller\.$/, (m) => `وقف الخسارة (${m[1]}) أعلى من سعر طلب الهامش (${m[2]}): أضف هامشًا مبكرًا أو اجعل مركز البيع أصغر.`],
+  [/^A dividend is usually paid around (\S+): while you are short you pay it to the lender\.$/, (m) => `تُصرف التوزيعات عادةً نحو ${m[1]}: أثناء البيع على المكشوف تدفعها أنت للمُقرض.`],
+  [/^Short (\S+) is up (\S+)% today, close to the exchange's daily limit: check your stop and margin$/, (m) => `مركز البيع على ${m[1]} ارتفع سعره ${m[2]}% اليوم واقترب من الحد اليومي للبورصة: راجع وقف الخسارة والهامش`],
+  [/^Short (\S+) jumped (\S+)% today: a possible short squeeze, check your stop$/, (m) => `سعر ${m[1]} قفز ${m[2]}% اليوم: قد يكون ضغطًا على البائعين، راجع وقف الخسارة`],
   // 3.1: chart patterns (steps 10 and 11)
   [/^(.+?) at (.+); neckline (\S+)\. (?:Price closed (below|above) the neckline: the course's First (Sell|Buy) sign; a failed retest of the neckline confirms it|Not broken yet: a close (below|above) (\S+) on good volume would be the signal)$/,
     (m) => `${AR[m[1]] || m[1]} عند ${m[2]}؛ خط العنق ${m[3]}. ` + (m[4]
@@ -583,7 +587,7 @@ function tr(text) {
   return null;
 }
 // A signed number inside an Arabic sentence keeps its sign on the left (+8, -5)
-const signs = (t) => (/[\u0600-\u06FF]/.test(t) ? t.replace(/(^|[\s(:،])([+-]\d[\d.,]*%?)/g, "$1\u2066$2\u2069") : t);
+const signs = (t) => (/[\u0600-\u06FF]/.test(t) ? t.replace(/(^|[\s(:،])([+-]\d(?:[\d.,]*\d)?%?)/g, "$1\u2066$2\u2069") : t);
 function trNode(n) {
   if (n.nodeType === 3) {
     const v = tr(n.nodeValue);
@@ -729,4 +733,8 @@ Object.assign(AR, {
   "large phone text fits, colours are darker on the light theme, and labels are calmer.": "الخط الكبير يناسب الشاشة، والألوان أوضح في المظهر الفاتح، والعناوين أهدأ.",
   "the app asks when you set an alert, and tells you if your phone has them switched off.": "يسألك التطبيق عند ضبط تنبيه، ويخبرك إن كانت الإشعارات متوقفة على هاتفك.",
   "the Back button closes what is open, pages start at the top, news only names your companies, and a removed holding can be undone.": "زر الرجوع يغلق المفتوح أولًا، والصفحات تبدأ من أعلاها، والأخبار عن شركاتك فقط، ويمكن التراجع عن حذف سهم.",
+});
+Object.assign(AR, {
+  "The support below is less than 1R away: poor risk-reward for a short.": "أقرب دعم على مسافة أقل من 1R: العائد ضعيف مقارنة بالمخاطرة في البيع على المكشوف.",
+  "Code or name": "الرمز أو الاسم", "e.g. COMI": "مثل COMI", "Return": "العائد", "Cancel": "إلغاء",
 });
