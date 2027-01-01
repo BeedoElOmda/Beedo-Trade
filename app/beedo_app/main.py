@@ -46,6 +46,7 @@ SAVE_FILE = None  # (file name, bytes) -> where it was saved, or None if cancell
 PRINT = None      # () -> opens Android's print screen, where "Save as PDF" is a choice
 # 3.2, phone only: Google's ad-consent form again (EEA/UK/Swiss users) and Play's in-app rating box
 PRIVACY = None    # (needed: () -> bool, show: () -> None)
+NOTIFY_STATE = None  # 4.0.1, phone: (on: () -> bool, ask: () -> None): are notifications allowed, and Android's question
 RATE = None       # () -> asks Google Play to show its "Rate this app" box
 SHARE = None      # 4.0, phone: (file name, png bytes, text) -> Android's share sheet with the picture
 WIDGET = None     # (text) -> the phone writes the Home screen widget's lines (CODE|signal|change|rung) and redraws it
@@ -89,9 +90,10 @@ class Api:
         self._daily = {}  # symbol -> daily bars of the last analysis (weekly view, back-test)
         self._divs = {}  # symbol -> (time, dividend summary); dividends change a few times a year, so keep them 12 hours
         self._window = None  # private: pywebview exposes public attributes to the page and would crawl the whole window object
+        new = not SETTINGS.exists()  # a new install starts in the device's language (the page decides, see lang_auto in app.js)
         s = self.get_settings()
         if not s.get("theme_is_system_default"):  # once: older versions saved "dark" as their default, so start everyone on System
-            s = self.save_settings({"theme": "system", "theme_is_system_default": True})
+            s = self.save_settings({"theme": "system", "theme_is_system_default": True, **({"lang_auto": True} if new else {})})
         analyze.MA = tuple(_valid_ma(s["ma"]) or DEFAULTS["ma"])
         engine.OFF.update(n for n in s["steps_off"] if n in engine.SCORED)
 
@@ -927,6 +929,15 @@ class Api:
         if show:
             PRIVACY[1]()
         return {"needed": bool(PRIVACY[0]())}
+
+    def notifications(self, ask=False):
+        """Phone: whether Android lets the app notify; ask=True shows Android's question (or its settings page after a refusal)."""
+        if not NOTIFY_STATE:
+            return {"phone": False, "on": True}
+        on = bool(NOTIFY_STATE[0]())
+        if ask and not on:
+            NOTIFY_STATE[1]()
+        return {"phone": True, "on": on}
 
     def ask_rating(self):
         """Phone: Google Play's own rating box (Play decides if it shows). Elsewhere nothing happens."""

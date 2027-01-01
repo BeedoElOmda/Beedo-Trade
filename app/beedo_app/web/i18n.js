@@ -73,7 +73,7 @@ const AR = {
   "Sell part of the position (reduce).": "بِع جزءًا من الكمية (تخفيف).", "Sell.": "بِع.",
 
   // analyze page
-  "Analyse an EGX stock": "حلّل سهمًا في البورصة المصرية",
+  "Analyze an EGX stock": "حلّل سهمًا في البورصة المصرية",
   "Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart, and the technical and fundamental analysis.": "اكتب رمز السهم أو اختر من الأسماء أدناه. ستحصل على الإشارة، وما يجب فعله، والرسم البياني، والتحليل الفني والأساسي.",
   "Volume": "حجم التداول", "Support": "الدعم", "Resistance": "المقاومة", "vs 20-day average": "مقارنة بمتوسط 20 يومًا",
   "none below": "لا يوجد دعم أدنى", "none above": "لا توجد مقاومة أعلى",
@@ -184,7 +184,7 @@ const AR = {
   // 2.2.2: tooltips and labels
   "Switch theme: dark, light or follow Windows / macOS": "تبديل المظهر: داكن أو فاتح أو حسب ويندوز / ماك", "EGX stock code": "رمز السهم في البورصة المصرية",
   "Official US dollar rate (Yahoo Finance)": "سعر الدولار الرسمي (Yahoo Finance)", "Open the Mo'ashir Trade user guide": "فتح دليل مستخدم مؤشر تريد",
-  "Open the download page": "فتح صفحة التحميل", "New alerts": "تنبيهات جديدة", "Analyse daily prices from a CSV file": "حلّل الأسعار اليومية من ملف CSV",
+  "Open the download page": "فتح صفحة التحميل", "New alerts": "تنبيهات جديدة", "Analyze daily prices from a CSV file": "حلّل الأسعار اليومية من ملف CSV",
   "Print this analysis, or save it as a PDF file": "اطبع هذا التحليل أو احفظه ملف PDF", "Signal ladder": "سلّم الإشارات", "Chart period": "فترة الرسم البياني",
   "Charting by TradingView": "الرسوم البيانية من TradingView", "Add stock": "إضافة سهم", "Remove alert": "حذف التنبيه", "Settings code": "رمز الإعدادات",
   "Total of the ticked indicators: 9 = Confirm, 5 = First, 2 = Alarm": "مجموع نقاط المؤشرات المحددة: 9 = تأكيد، 5 = أولي، 2 = تنبيه",
@@ -585,7 +585,7 @@ function tr(text) {
 function trNode(n) {
   if (n.nodeType === 3) {
     const v = tr(n.nodeValue);
-    if (v && v !== n.nodeValue.trim()) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), v);
+    if (v && v !== n.nodeValue.trim()) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), () => (/\d.*جنيه$/.test(v) ? `\u2067${v}\u2069` : v));
   } else if (n.nodeType === 1 && !["SCRIPT", "STYLE", "CANVAS"].includes(n.tagName)) {
     for (const a of ["placeholder", "title", "aria-label"]) { const v = n.hasAttribute(a) && tr(n.getAttribute(a)); if (v) n.setAttribute(a, v); }
     n.childNodes.forEach(trNode);
@@ -705,4 +705,12 @@ Object.assign(AR, {
     "تحليل فني وأساسي لأسهم البورصة المصرية بالطريقة نفسها في كل مرة: 11 مؤشرًا على الرسم و MACD وأساسيات الشركة، وإشارة واحدة، ونصيحة منفصلة لمن معه نقد ولمن يملك السهم.",
   "A new Settings page and tidier pages:": "صفحة إعدادات جديدة وصفحات أكثر ترتيبًا:",
   "all settings in one place, Screener tools in tabs, and the Calendar by CBE, US Fed or Egypt debt.": "كل الإعدادات في مكان واحد، وأدوات الفلتر في تبويبات، والتقويم حسب البنك المركزي المصري أو الفيدرالي الأمريكي أو ديون مصر.",
+});
+/* 4.0.1 */
+Object.assign(AR, {
+  "Notifications are off on this phone.": "الإشعارات متوقفة على هذا الهاتف.",
+  "Your alerts are saved, but the phone will not tell you.": "تنبيهاتك محفوظة، لكن الهاتف لن يخبرك بها.",
+  "Turn on notifications": "شغّل الإشعارات", "Screener tools": "أدوات فرز الأسهم", "Early sign": "علامة مبكرة", "My list": "قائمتي",
+  "Strong company with an early buy sign only: watch it and wait for First or Confirm.": "شركة قوية مع علامة شراء مبكرة فقط: راقبها وانتظر إشارة أولى أو مؤكدة.",
+  "Fair company with an early buy sign only: wait for First or Confirm.": "شركة متوسطة مع علامة شراء مبكرة فقط: انتظر إشارة أولى أو مؤكدة.",
 });

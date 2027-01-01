@@ -240,7 +240,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
 
 /* Phones (the Android app, a narrow window): slim header, tab bar at the bottom, one column of cards */
 @media (max-width: 760px) {
-  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }
+  .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; }
   /* solid graphite top bar with the violet line (the Android app hides its own title bar) */
   .sidebar { flex-direction: row; align-items: center; justify-content: flex-end; padding: 10px 14px; gap: 8px; border: 0;
     background: #15171A; color: #fff; border-bottom: 2px solid #8B5CF6; }
@@ -259,7 +259,7 @@ button.small { padding: 6px 10px; font-size: 12px; }
   #wTable th:nth-child(n+6):nth-child(-n+14), #wTable td:nth-child(n+6):nth-child(-n+14) { display: none; }
   .ma-form > span { flex-basis: 100%; }  /* label on its own line, the three boxes and Apply together below it */
   .ma-form input { width: 56px; }
-  nav { position: fixed; inset: auto 0 0 0; z-index: 20; flex-direction: row; gap: 0; justify-content: space-around;
+  nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 20; flex-direction: row; gap: 0; justify-content: space-around;
     padding: 4px 4px; background: var(--panel); border-top: 1px solid var(--line);
     box-shadow: 0 -6px 20px rgba(0, 0, 0, .18); }
   .nav-item { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 6px 2px; border-radius: 12px;
@@ -484,14 +484,14 @@ button.today-tile { cursor: pointer; } button.today-tile:hover { border-color: v
   .mkt-pill, .nav-group, .nav-item.more-only { display: none !important; }
   .nav-item.nav-more { display: flex; }
   /* solid graphite header with the violet line (no teal) */
-  .more-sheet:not(.hidden) { display: flex; position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .45); align-items: flex-end; }
+  .more-sheet:not(.hidden) { display: flex; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; background: rgba(0, 0, 0, .45); align-items: flex-end; }
   .sheet-body { width: 100%; background: var(--panel); border-radius: 18px 18px 0 0; padding: 8px 12px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--line); }
   .sheet-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 4px auto 10px; }
   .sheet-item { display: flex; align-items: center; gap: 14px; padding: 14px 12px; min-height: 48px; border: 0; border-radius: 12px; background: none; color: var(--text); font-size: 17px; text-align: start; }
   .sheet-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .sheet-item.active { background: color-mix(in srgb, var(--btn) 18%, transparent); } .sheet-item.active svg { color: var(--touch); }
 }
-#pTable td > button.x { margin-inline-start: 6px; padding: 2px 6px; font-size: 14px; }  /* 3.0.1: remove button beside the code */
+#pTable td > button.x, #paperTable td > button.x, #jTable td > button.x { margin-inline-start: 6px; padding: 2px 6px; font-size: 14px; }  /* 3.0.1: remove button beside the code */
 /* 3.1: pull to refresh on touch screens */
 .pull-pill { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; background: var(--panel-2); border: 1px solid var(--line);
   border-radius: 999px; padding: 6px 14px; font-size: 14px; color: var(--text); pointer-events: none; }
@@ -554,8 +554,8 @@ td.num, .num, .price, .badge { font-variant-numeric: tabular-nums; }
 }
 
 /* 4.0: step-by-step dialog (welcome tour, risk questions), sample note, the "updated" bar, Rookie hides the extra Screener tools */
-.modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .55); }
-.modal-body { width: min(520px, 100%); max-height: 92dvh; overflow: auto; background: var(--panel); border: 1px solid var(--line);
+.modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .55); }
+.modal-body { width: min(520px, 100%); max-height: 92vh; max-height: 92dvh; overflow: auto; background: var(--panel); border: 1px solid var(--line);
   border-radius: 16px; padding: 24px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
 .modal-head { display: flex; align-items: center; gap: 8px; } .modal-head h3 { margin: 0; flex: 1; font-size: 17px; }
 .icon-btn { border: 0; background: none; color: var(--muted); cursor: pointer; width: 40px; height: 40px; border-radius: 999px; }
@@ -581,7 +581,7 @@ body.rookie #compareCard, body.rookie #industryCard { display: none; }
 
 /* 4.0 stage 4: search suggestions, named lists, sort chips, swipe, Undo */
 .search { position: relative; }
-.suggest { position: absolute; top: calc(100% + 4px); inset-inline: 0; z-index: 40; list-style: none; margin: 0; padding: 4px; background: var(--panel);
+.suggest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 40; list-style: none; margin: 0; padding: 4px; background: var(--panel);
   border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); max-height: 340px; overflow: auto; }
 .suggest li { display: flex; gap: 12px; align-items: baseline; padding: 10px 12px; border-radius: 8px; cursor: pointer; min-height: 44px; box-sizing: border-box; }
 .suggest li:hover { background: var(--panel-2); }
@@ -608,8 +608,8 @@ body.rookie #compareCard, body.rookie #industryCard { display: none; }
 @keyframes flashDown { from { background: color-mix(in srgb, var(--down) 35%, transparent); } to { background: transparent; } }
 .flash-up { animation: flashUp 1.2s ease-out; border-radius: 6px; } .flash-down { animation: flashDown 1.2s ease-out; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { .flash-up, .flash-down { animation: none; } }
-body.chart-full .chart-card { position: fixed; inset: 0; z-index: 70; margin: 0; border-radius: 0; overflow: auto; background: var(--panel); }
-body.chart-full .chart-card #priceChart { height: calc(100dvh - 120px); }
+body.chart-full .chart-card { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 70; margin: 0; border-radius: 0; overflow: auto; background: var(--panel); }
+body.chart-full .chart-card #priceChart { height: calc(100vh - 120px); height: calc(100dvh - 120px); }
 body.chart-full .chart-card .rsi-head, body.chart-full .chart-card #rsiChart, body.chart-full .chart-card #macdChart, body.chart-full .chart-card .ma-form { display: none; }
 .card.fold > :first-child h3, .card.fold > h3:first-child { cursor: pointer; }
 .card.fold > :first-child h3::after { content: " ▴"; color: var(--muted); font-size: 12px; }
@@ -670,3 +670,63 @@ b, strong, h1, h2, h3, h4, th { font-weight: 600; }
 html[dir="rtl"]:not(.txt-l):not(.txt-xl) body { font-size: 15px; }
 [dir="rtl"] body { line-height: 1.7; }
 [dir="rtl"] .tiny, [dir="rtl"] .stat .k, [dir="rtl"] .stat .s, [dir="rtl"] .table th, [dir="rtl"] .cal-kind, [dir="rtl"] .action-title, [dir="rtl"] .verdict .k { font-size: 13px; }
+
+/* ===== 4.0.1: what the phone testers found ===== */
+.stat .v, .today-tile b { overflow-wrap: anywhere; }
+.notify-off { margin: 0 0 12px; } .notify-off button { margin-top: 8px; display: block; }
+.ladder .lab { line-height: 1.3; }
+/* wide tables: the stock stays in view while the other columns scroll */
+.table-wrap .table tr > :first-child:not([colspan]) { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+[dir="rtl"] .table-wrap .table tr > :first-child:not([colspan]) { left: auto; right: 0; }
+/* light theme: up, down and warning text dark enough to read */
+html[data-theme="light"] { --up: #15803D; --down: #DC2626; }
+html[data-theme="light"] .disagree, html[data-theme="light"] .stamp-bar.off, html[data-theme="light"] .vchip.tone-warn, html[data-theme="light"] .metric.q1 .chip-s { color: #B45309; }
+/* Arabic: values line up with their titles on the right; names and the search hint keep their own direction */
+[dir="rtl"] .stat .v, [dir="rtl"] .ellipsis, [dir="rtl"] #rName, [dir="rtl"] .suggest li span { text-align: right; }
+[dir="rtl"] .search input:placeholder-shown, [dir="rtl"] .list-bar input:placeholder-shown { direction: rtl; }
+/* a low wide screen (tablet): the whole side menu fits or scrolls */
+@media (min-width: 761px) { .sidebar { overflow-y: auto; } }
+@media (min-width: 761px) and (max-height: 860px) { .sidebar { gap: 12px; padding-top: 12px; } .nav-item { padding-top: 7px; padding-bottom: 7px; } }
+@media (pointer: coarse) { .nav-item { min-height: 48px; } input[type=checkbox], input[type=radio] { width: 22px; height: 22px; } .help-btn { width: 44px; height: 44px; } }
+/* the dialog's buttons stay in view on small screens and with large text */
+.modal-btns { position: sticky; bottom: -24px; background: var(--panel); padding: 12px 0 24px; margin-bottom: -24px; }
+
+@media (max-width: 760px) {
+  .nav-item { font-size: var(--tab-font, 12px); }
+  body.keys nav { display: none; } body.keys main { padding-bottom: 14px; }
+  .filters input, .filters select { min-height: 44px; }
+  .filters input:not([type=checkbox]):not([type=radio]) { width: 100%; } .filters label:not(.check) { flex: 1 1 140px; }
+  button.x { min-width: 44px; min-height: 44px; }
+  .home-table .badge { white-space: normal; text-align: center; }
+  /* Portfolio, practice trades and journal: one card per row instead of a table wider than the screen */
+  .as-cards, .as-cards tbody { display: block; } .as-cards thead { display: none; }
+  .as-cards tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .as-cards tr:last-child { border-bottom: 0; }
+  .as-cards td { border: 0; padding: 0 !important; min-width: 0; overflow-wrap: anywhere; }
+  .as-cards td.num { text-align: start; }
+  .as-cards td[colspan], .as-cards td.why, .table-wrap .as-cards tr > td:first-child { grid-column: 1 / -1; position: static; }
+  .as-cards td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
+  [dir="rtl"] .as-cards td.num { direction: rtl; text-align: right; }
+  .as-cards .ellipsis { max-width: none; white-space: normal; }
+  #pTable td:nth-child(9) { order: 1; } #pTable td:nth-child(8) { order: 2; } #pTable td:nth-child(7) { order: 3; } #pTable td:nth-child(6) { order: 4; }
+  #pTable td:nth-child(2) { order: 5; } #pTable td:nth-child(3) { order: 6; } #pTable td:nth-child(4) { order: 7; } #pTable td:nth-child(5) { order: 8; } #pTable td:nth-child(10) { order: 9; }
+}
+/* the phone's text size at 130% or more */
+.big-text .ladder:not(.legend) .lab { display: none; }
+.big-text .ladder.legend { grid-template-columns: 1fr; gap: 6px; } .big-text .ladder.legend > div { display: flex; align-items: center; }
+.big-text .ladder.legend .seg { width: 48px; flex: none; margin-inline-end: 12px; } .big-text .ladder.legend .lab { margin: 0; text-align: start; }
+.big-text .home-table th:nth-child(3), .big-text .home-table td:nth-child(3) { display: none; }
+.big-text .modal-btns { flex-wrap: wrap; }
+/* Android web views before 111 cannot mix colours: plain ones instead */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  .ladder .seg { background: var(--line); } .ladder .seg.on, .ladder.legend .seg { background: var(--c); }
+  .notice.error, .notice.alertish, .notice.alert, #buildCard .notice, .plan .warn, .personal, .verdict, .vchip, .halal, .sample-note, .actions .action.mine, .ver-badge { background: var(--panel-2); border-color: var(--line); }
+  .segmented button[aria-checked="true"], .stabs button[aria-selected="true"], .nav-item.active, .sheet-item.active, .preset-row .chip.on, .chip.pick.on, .bell.on, .opt.big:focus-within { background: var(--panel-2); border-color: var(--btn); }
+  a, a:visited { text-decoration-color: currentColor; }
+}
+@supports not (color: color-mix(in srgb, red, blue)) { @media (max-width: 760px) { .nav-item.active { background: none; } } }
+/* ... and before 84 they have no gaps in rows */
+.no-gap .brand > * + *, .no-gap .search > * + *, .no-gap .sheet-item > * + *, .no-gap .suggest li > * + *, .no-gap .metal-name > * + *, .no-gap .modal-head > * + *,
+.no-gap .opt.big > * + *, .no-gap .about-hero > * + *, .no-gap .mkt-pill > * + *, .no-gap .bell > * + *, .no-gap .level-pick > * + *, .no-gap .list-bar label > * + *, .no-gap .check > * + * { margin-inline-start: 10px; }
+.no-gap .btn-row > *, .no-gap .home-sum > *, .no-gap .chips > *, .no-gap .topbar > *, .no-gap .filters > *, .no-gap .signal-row > *, .no-gap .preset-row > *, .no-gap .about-actions > *, .no-gap .list-bar > *, .no-gap .fund-head > * { margin-inline-end: 10px; margin-bottom: 8px; }
+.no-gap .stack > * + * { margin-top: 16px; } .no-gap .modal-body > * + * { margin-top: 8px; }

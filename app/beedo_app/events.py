@@ -287,8 +287,32 @@ def short_name(name):
     return " ".join(w.capitalize() if w.isupper() and len(w) > 3 else w for w in words)
 
 
+# What headlines call the main companies besides their registered name; the Arabic name first, used to search the Arabic edition
+ALIASES = {"COMI": ("البنك التجاري الدولي", "CIB"), "TMGH": ("طلعت مصطفى", "Talaat Moustafa", "TMG Holding"),
+           "SWDY": ("السويدي إليكتريك", "السويدي اليكتريك", "السويدي إلكتريك", "Elsewedy", "El Sewedy"), "ETEL": ("المصرية للاتصالات", "Telecom Egypt"),
+           "EAST": ("الشرقية للدخان", "إيسترن كومباني", "ايسترن كومباني", "Eastern Company", "Eastern Co"), "EGAL": ("مصر للألومنيوم", "مصر للالومنيوم", "Egypt Aluminum", "Egypt Aluminium", "Egyptalum"),
+           "FWRY": ("فوري للمدفوعات", "شركة فوري", "سهم فوري", "Fawry"), "ABUK": ("أبوقير للأسمدة", "أبو قير للأسمدة", "Abu Qir"), "HRHO": ("هيرميس", "إي إف جي", "EFG"),
+           "ORAS": ("أوراسكوم كونستراكشون", "Orascom Construction"), "PHDC": ("بالم هيلز", "Palm Hills"), "MFPC": ("موبكو", "MOPCO"), "AMOC": ("أموك", "AMOC"),
+           "ESRS": ("حديد عز", "Ezz Steel"), "JUFO": ("جهينة", "Juhayna"), "EFID": ("إيديتا", "ايديتا", "Edita"), "ORWE": ("النساجون الشرقيون", "Oriental Weavers"),
+           "HELI": ("مصر الجديدة للإسكان",), "MASR": ("مدينة مصر للإسكان", "Madinet Masr"), "EMFD": ("إعمار مصر", "Emaar Misr"), "SKPC": ("سيدي كرير", "Sidi Kerir", "Sidpec"),
+           "EFIH": ("إي فاينانس", "e-finance"), "ADIB": ("مصرف أبوظبي الإسلامي", "ADIB"), "CCAP": ("القلعة القابضة", "القلعة للاستشارات", "Qalaa"), "BTFH": ("بلتون", "Beltone"), "TAQA": ("طاقة عربية", "TAQA Arabia")}
+
+
+def _plain(t):
+    """Arabic spelling variants made equal, lower case: 'ايديتا' finds 'إيديتا'."""
+    return re.sub(r"[أإآ]", "ا", t).replace("ة", "ه").replace("ى", "ي").lower()
+
+
+def names_it(title, symbol, short):
+    """True when the headline itself names the company (Google also returns stories that only mention it in the text)."""
+    t, two = _plain(title), " ".join(short.split()[:2])
+    if re.search(r"(?<!\w)" + re.escape(symbol) + r"(?!\w)", title):  # a code counts in capitals only: EAST is not "Middle East"
+        return True
+    return any(re.search(r"(?<!\w)[وبلف]{0,2}" + re.escape(_plain(n)) + r"(?!\w)", t) for n in (short, two, *ALIASES.get(symbol, ())) if len(n) > 2)
+
+
 def stock_url(name, lang):
-    q = f'"{name}" when:14d'
+    q = " OR ".join(f'"{n}"' for n in ((name,) if isinstance(name, str) else name)) + " when:14d"
     ceid = "EG:ar" if lang == "ar" else "EG:en"
     return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar" if lang == "ar" else "en-EG", "gl": "EG", "ceid": ceid})
 
@@ -312,7 +336,8 @@ def stock_news(symbol, name, lang="en", fetch=None, per_stock=5):
         if hit and time.time() - hit[0] < 15 * 60:
             return hit[1]
     get = fetch or _get
-    company = lambda edition: [x for x in parse_feed(get(stock_url(short, edition))) if not _SPORT.search(x["title"])][:per_stock]
+    company = lambda edition: [x for x in parse_feed(get(stock_url((short, *ALIASES.get(symbol, ())[:1]) if edition == "ar" else short, edition)))
+                               if names_it(x["title"], symbol, short) and not _SPORT.search(x["title"])][:per_stock]
     items = company(lang)
     if lang == "ar" and len(items) < 2:
         try:

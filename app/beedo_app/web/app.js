@@ -1033,6 +1033,7 @@ function bell(e) {
     <svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/></svg><span>${esc(on ? L("Reminder on", "التذكير مفعّل") : L("Remind me", "ذكّرني"))}</span></button>`;
 }
 function askNotify() {  // the desktop app shows a system notification too where the browser engine allows it
+  notifyState(true);  // the phone asks its own question
   try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) { /* not supported */ }
 }
 function sysNotify(h) {
@@ -1956,7 +1957,7 @@ const activeList = () => { const l = listsOf(); return l[settings.list_active] ?
 function saveWatch(codes) { const lists = { ...listsOf(), [activeList()]: codes }; return save({ watchlist: codes, lists, list_active: activeList() }); }
 function drawLists() {
   const l = listsOf(), a = activeList();
-  $("#wList").innerHTML = Object.keys(l).map((n) => `<option value="${esc(n)}" ${n === a ? "selected" : ""}>${esc(n)} (${l[n].length})</option>`).join("");
+  $("#wList").innerHTML = Object.keys(l).map((n) => `<option value="${esc(n)}" ${n === a ? "selected" : ""}>${esc(AR_UI() && n === "My list" ? "قائمتي" : n)} (${l[n].length})</option>`).join("");
   $("#wDelList").disabled = Object.keys(l).length < 2;
 }
 function openList(name) {
@@ -2275,7 +2276,6 @@ async function notifyState(ask = false) {
   const r = await api("notifications", ask).catch(() => null), off = !!(r && r.phone && !r.on);
   $$(".notify-off").forEach((x) => x.classList.toggle("hidden", !off)); return off;
 }
-const askNotify = () => notifyState(true);
 $$(".notify-off button").forEach((b) => b.addEventListener("click", askNotify));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) notifyState(); });
 window.addEventListener("focus", () => notifyState());

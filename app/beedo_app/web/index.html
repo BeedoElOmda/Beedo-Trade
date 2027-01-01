@@ -62,8 +62,8 @@
         <label class="level-pick" title="Your level changes what Home shows and how much it explains"><span>Your level</span>
           <select id="levelSel"><option value="rookie">Rookie</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="professional">Professional</option></select></label>
       </header>
-      <div class="today-strip" id="todayStrip" aria-label="Today"></div>
-      <div class="home-pair" id="homePair"></div>
+      <div class="today-strip" id="todayStrip" aria-label="Today"><div class="today-tile skeleton"></div><div class="today-tile skeleton"></div><div class="today-tile skeleton"></div><div class="today-tile skeleton"></div></div>
+      <div class="home-pair" id="homePair"><div class="card skeleton h160"></div><div class="card skeleton h160"></div></div>
       <div class="home-grid" id="homeGrid"></div>
       <p class="muted tiny disclaimer">Your level, holdings and budget are saved in a small database on this device only. Not investment advice.</p>
     </section>
@@ -77,14 +77,14 @@
           <ul class="suggest hidden" id="symbolSug" role="listbox"></ul>
           <button type="submit" class="primary">Analyze</button>
         </form>
-        <button id="csvBtn" class="ghost" title="Analyse daily prices from a CSV file">Import CSV</button>
+        <button id="csvBtn" class="ghost" title="Analyze daily prices from a CSV file">Import CSV</button>
         <button id="printBtn" class="ghost hidden" title="Print this analysis, or save it as a PDF file">Save as PDF</button>
       </header>
 
       <div id="health" class="health hidden" aria-live="polite"></div>
 
       <div id="empty" class="empty">
-        <h1>Analyse an EGX stock</h1>
+        <h1>Analyze an EGX stock</h1>
         <p class="muted">Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart, and the technical and fundamental analysis.</p>
         <div id="quick" class="chips"></div>
         <div id="intro" class="card intro hidden">
@@ -274,9 +274,10 @@
       <div class="card" style="margin-top:16px">
         <div class="card-head"><h3>Alerts</h3><button id="alertCheck" class="ghost small">Check now</button></div>
         <p class="muted tiny">Checked when the app starts and every 15 minutes while it is open, against the latest daily close. You are also told when the signal of a stock on your watchlist or in your portfolio changes. Alerts are information, not orders.</p>
+        <div class="notice alertish notify-off hidden"><b>Notifications are off on this phone.</b> Your alerts are saved, but the phone will not tell you. <button class="ghost small" type="button">Turn on notifications</button></div>
         <div id="alertHits"></div>
         <form id="alertForm" class="filters">
-          <label>Code<input id="alSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+          <label>Code<input id="alSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="COMI"></label>
           <label>Alert at or above (EGP)<input id="alAbove" type="number" min="0" step="any"></label>
           <label>Alert at or below (EGP)<input id="alBelow" type="number" min="0" step="any"></label>
           <label>Alert at score (5 or -5)<input id="alScore" type="number" min="-30" max="30" step="1"></label>
@@ -296,7 +297,7 @@
         <button id="pRefresh" class="primary pull-btn">Refresh</button></div>
       </header>
       <form id="pForm" class="card filters">
-        <label>Code<input id="pSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+        <label>Code<input id="pSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="COMI"></label>
         <label>Quantity<input id="pQty" type="number" min="0" step="any"></label>
         <label class="short-only">Type<select id="pSide"><option value="long">Owned</option><option value="short">Sold short</option></select></label>
         <label>Average buy price (EGP)<input id="pPrice" type="number" min="0" step="any"></label>
@@ -327,7 +328,7 @@
         <div class="card-head"><h3>Trade journal</h3><button class="ghost small" data-export="#jTable" data-name="Moashir-Trade-journal">Export to Excel</button></div>
         <p class="muted tiny">Write down each trade and why you made it. When you close it, add the exit price: the app then shows how often you win, your average gain and loss, and which signals worked best for you.</p>
         <form id="jForm" class="filters">
-          <label>Code<input id="jSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+          <label>Code<input id="jSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="COMI"></label>
           <label class="short-only">Type<select id="jSide"><option value="long">Bought</option><option value="short">Sold short</option></select></label>
           <label>Quantity<input id="jQty" type="number" min="0" step="any"></label>
           <label>Entry price<input id="jEntry" type="number" min="0" step="any"></label>
@@ -618,6 +619,7 @@
           </div>
           <div class="card span3">
             <h3>Notifications</h3>
+            <div class="notice alertish notify-off hidden"><b>Notifications are off on this phone.</b> Your alerts are saved, but the phone will not tell you. <button class="ghost small" type="button">Turn on notifications</button></div>
             <div class="filters settings-row" id="notifyRow">
               <label class="check"><input type="checkbox" id="nSummary"> A short summary after the close</label>
               <label class="check"><input type="checkbox" id="nSignals"> When a signal changes</label>
