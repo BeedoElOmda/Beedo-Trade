@@ -17,7 +17,7 @@ function dt(s) {
 }
 // Arabic words with the digits chosen in Settings
 const LOC = () => (settings.lang === "ar" ? (settings.digits === "ar" ? "ar-EG" : "ar-EG-u-nu-latn") : "en-GB");
-const plus = (v) => { const t = v > 0 ? `+${v}` : `${v}`; return settings.lang === "ar" ? `\u200E${t}` : t; };  // the sign stays on the left in Arabic too
+const plus = (v) => { const t = v > 0 ? `+${v}` : `${v}`; return settings.lang === "ar" ? `\u2066${t}\u2069` : t; };  // the sign stays on the left in Arabic too
 // 4.0: Western or Arabic digits, chosen in Settings (the "-" sign and the "." stay so numbers still read left to right)
 const fmt = (n, d = 2) => (n == null || isNaN(n) ? "–" : Number(n).toLocaleString(settings.digits === "ar" ? "ar-EG" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const RUNGS = { 3: "Confirm Buy", 2: "First Buy", 1: "Alarm Buy", 0: "Hold", "-1": "Alarm Sell", "-2": "First Sell", "-3": "Confirm Sell" };

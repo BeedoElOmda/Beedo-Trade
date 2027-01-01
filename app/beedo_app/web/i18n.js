@@ -582,10 +582,12 @@ function tr(text) {
   for (const [re, fn] of AR_RULES) { const m = k.match(re); const v = m && fn(m); if (v) return v; }
   return null;
 }
+// A signed number inside an Arabic sentence keeps its sign on the left (+8, -5)
+const signs = (t) => (/[\u0600-\u06FF]/.test(t) ? t.replace(/(^|[\s(:،])([+-]\d[\d.,]*%?)/g, "$1\u2066$2\u2069") : t);
 function trNode(n) {
   if (n.nodeType === 3) {
     const v = tr(n.nodeValue);
-    if (v && v !== n.nodeValue.trim()) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), () => (/\d.*جنيه$/.test(v) ? `\u2067${v}\u2069` : v));
+    if (v && v !== n.nodeValue.trim()) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), () => signs(/\d.*جنيه$/.test(v) ? `\u2067${v}\u2069` : v));
   } else if (n.nodeType === 1 && !["SCRIPT", "STYLE", "CANVAS"].includes(n.tagName)) {
     for (const a of ["placeholder", "title", "aria-label"]) { const v = n.hasAttribute(a) && tr(n.getAttribute(a)); if (v) n.setAttribute(a, v); }
     n.childNodes.forEach(trNode);
