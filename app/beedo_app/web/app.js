@@ -2270,7 +2270,7 @@ $("#sTabs").addEventListener("click", (e) => {
 sTabApply();
 /* buttons that open another page (About > Settings) */
 $$("[data-page-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.pageGo)));
-/* ================= 4.0.1 ================= */
+/* ================= 4.1 ================= */
 /* notifications on the phone: asked for when the first alert is set, with a note while they are off */
 async function notifyState(ask = false) {
   const r = await api("notifications", ask).catch(() => null), off = !!(r && r.phone && !r.on);

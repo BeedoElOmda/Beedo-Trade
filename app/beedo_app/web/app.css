@@ -672,7 +672,7 @@ html[dir="rtl"]:not(.txt-l):not(.txt-xl) body { font-size: 15px; }
 [dir="rtl"] body { line-height: 1.7; }
 [dir="rtl"] .tiny, [dir="rtl"] .stat .k, [dir="rtl"] .stat .s, [dir="rtl"] .table th, [dir="rtl"] .cal-kind, [dir="rtl"] .action-title, [dir="rtl"] .verdict .k { font-size: 13px; }
 
-/* ===== 4.0.1: what the phone testers found ===== */
+/* ===== 4.1: what the phone testers found ===== */
 .stat .v, .today-tile b { overflow-wrap: anywhere; }
 .notify-off { margin: 0 0 12px; } .notify-off button { margin-top: 8px; display: block; }
 .ladder .lab { line-height: 1.3; }

@@ -15,7 +15,7 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.core.app.NotificationManagerCompat;
 
 /**
- * 4.0.1: how the app behaves around its page. Android's Back button first closes what is open in the page (a dialog,
+ * 4.1: how the app behaves around its page. Android's Back button first closes what is open in the page (a dialog,
  * the full-screen chart, the More menu) and then returns to Home; only from Home does it leave the app. The status bar
  * is graphite instead of the theme's teal, and the notification question comes when the user sets an alert.
  */

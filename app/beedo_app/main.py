@@ -46,7 +46,7 @@ SAVE_FILE = None  # (file name, bytes) -> where it was saved, or None if cancell
 PRINT = None      # () -> opens Android's print screen, where "Save as PDF" is a choice
 # 3.2, phone only: Google's ad-consent form again (EEA/UK/Swiss users) and Play's in-app rating box
 PRIVACY = None    # (needed: () -> bool, show: () -> None)
-NOTIFY_STATE = None  # 4.0.1, phone: (on: () -> bool, ask: () -> None): are notifications allowed, and Android's question
+NOTIFY_STATE = None  # 4.1, phone: (on: () -> bool, ask: () -> None): are notifications allowed, and Android's question
 RATE = None       # () -> asks Google Play to show its "Rate this app" box
 SHARE = None      # 4.0, phone: (file name, png bytes, text) -> Android's share sheet with the picture
 WIDGET = None     # (text) -> the phone writes the Home screen widget's lines (CODE|signal|change|rung) and redraws it

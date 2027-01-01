@@ -706,11 +706,25 @@ Object.assign(AR, {
   "A new Settings page and tidier pages:": "صفحة إعدادات جديدة وصفحات أكثر ترتيبًا:",
   "all settings in one place, Screener tools in tabs, and the Calendar by CBE, US Fed or Egypt debt.": "كل الإعدادات في مكان واحد، وأدوات الفلتر في تبويبات، والتقويم حسب البنك المركزي المصري أو الفيدرالي الأمريكي أو ديون مصر.",
 });
-/* 4.0.1 */
+/* 4.1 */
 Object.assign(AR, {
   "Notifications are off on this phone.": "الإشعارات متوقفة على هذا الهاتف.",
   "Your alerts are saved, but the phone will not tell you.": "تنبيهاتك محفوظة، لكن الهاتف لن يخبرك بها.",
   "Turn on notifications": "شغّل الإشعارات", "Screener tools": "أدوات فرز الأسهم", "Early sign": "علامة مبكرة", "My list": "قائمتي",
   "Strong company with an early buy sign only: watch it and wait for First or Confirm.": "شركة قوية مع علامة شراء مبكرة فقط: راقبها وانتظر إشارة أولى أو مؤكدة.",
   "Fair company with an early buy sign only: wait for First or Confirm.": "شركة متوسطة مع علامة شراء مبكرة فقط: انتظر إشارة أولى أو مؤكدة.",
+});
+Object.assign(AR, {
+  "What's new in 4.1": "الجديد في 4.1",
+  "Portfolio fits your phone:": "المحفظة تناسب هاتفك:",
+  "The reason adds up:": "السبب واضح بالأرقام:",
+  "Better Arabic:": "عربية أفضل:",
+  "Easier to read:": "أسهل في القراءة:",
+  "Notifications you can trust:": "إشعارات يمكنك الاعتماد عليها:",
+  "each holding, practice trade and journal entry is a card with every number on screen, and you can edit a holding.": "كل سهم وصفقة تجريبية وسجل في بطاقة تظهر كل أرقامها، ويمكنك تعديل ما تملكه.",
+  "each signal shows the points of every indicator behind it, and Alarm is called what it is: an early sign.": "كل إشارة تعرض نقاط كل مؤشر وراءها، والتنبيه يوصف كما هو: علامة مبكرة.",
+  "a new install opens in your phone's language, company names are in Arabic, and dates and amounts read in the right order.": "التثبيت الجديد يفتح بلغة هاتفك، وأسماء الشركات بالعربية، والتواريخ والمبالغ بالترتيب الصحيح.",
+  "large phone text fits, colours are darker on the light theme, and labels are calmer.": "الخط الكبير يناسب الشاشة، والألوان أوضح في المظهر الفاتح، والعناوين أهدأ.",
+  "the app asks when you set an alert, and tells you if your phone has them switched off.": "يسألك التطبيق عند ضبط تنبيه، ويخبرك إن كانت الإشعارات متوقفة على هاتفك.",
+  "the Back button closes what is open, pages start at the top, news only names your companies, and a removed holding can be undone.": "زر الرجوع يغلق المفتوح أولًا، والصفحات تبدأ من أعلاها، والأخبار عن شركاتك فقط، ويمكن التراجع عن حذف سهم.",
 });
