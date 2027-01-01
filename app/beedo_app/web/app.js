@@ -265,6 +265,7 @@ function render(d) {
   const s = d.signal;
   $("#rSym").innerHTML = esc(d.symbol) + halal(d.symbol);
   $("#rName").textContent = d.name;
+  $("#symbolSug").classList.add("hidden");
   $("#rClose").textContent = `${fmt(d.last_bar.c)} EGP`;
   $("#rChg").innerHTML = d.chg == null ? "" : signed(d.chg);
   $("#rDate").textContent = d.snapshot ? d.source : `${d.last_bar.partial ? "Today so far (up to 15 minutes delayed)" : `Last close: ${dt(d.last_bar.d)}`} · ${d.source}`;
@@ -275,13 +276,13 @@ function render(d) {
   const on = d.steps.filter((st) => !st.off && st.rung != null), ups = on.filter((st) => st.rung > 0), downs = on.filter((st) => st.rung < 0);
   const names = (xs) => xs.map((st) => `<span>${esc(st.name)}</span>`).join(", ");
   $("#rExplain").innerHTML = !on.length ? "" : `<b>${L("Why:", "السبب:")}</b> ` +
-    (ups.length ? L(`${ups.length} of ${on.length} indicators point up (`, `${ups.length} من ${on.length} مؤشرات تتجه للصعود (`) + names(ups) + "). " : "") +
-    (downs.length ? L(`${downs.length} point down (`, `${downs.length} تتجه للهبوط (`) + names(downs) + "). " : "") +
+    (ups.length ? L(`${ups.length} of ${on.length} ${on.length === 1 ? "indicator points" : "indicators point"} up (`, `${ups.length} من ${on.length} مؤشرات تتجه للصعود (`) + names(ups) + "). " : "") +
+    (downs.length ? L(`${downs.length} ${downs.length === 1 ? "points" : "point"} down (`, `${downs.length} تتجه للهبوط (`) + names(downs) + "). " : "") +
     L("The more of them agree, the stronger the signal.", "كلما اتفق عدد أكبر منها كانت الإشارة أقوى.");
   $("#liveBtn").classList.toggle("hidden", !isinOf(d.symbol));
   const w = d.weekly, sc = (v) => (v > 0 ? `+${v}` : `${v}`);
   $("#rWeekly").innerHTML = w ? `<span>Weekly candles:</span> <b>${esc(w.label)}</b> <span>(score ${sc(w.score)})</span>${w.rung * s.rung < 0
-    ? ` <span class="disagree">· The daily and weekly signals disagree: be careful.</span>` : ""}` : "";
+    ? ` <span class="disagree">The daily and weekly signals disagree: be careful.</span>` : ""}` : "";
   const lv = d.levels, sup = lv.recent_90d.supports_nearest_first[0], res = lv.recent_90d.resistances_nearest_first[0];
   const stat = (k, v, sub) => `<div class="stat"><div class="k">${termWrap(k)}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
   const held = (settings.portfolio || []).filter((h) => h.symbol === d.symbol), qty = held.reduce((a, h) => a + h.qty, 0),
@@ -1905,6 +1906,7 @@ function suggestBox(input, list, onPick) {
   input.addEventListener("input", draw); input.addEventListener("focus", draw);
   input.addEventListener("blur", () => setTimeout(() => list.classList.add("hidden"), 150));
   input.addEventListener("keydown", (e) => { if (e.key === "Escape") list.classList.add("hidden"); });
+  if (input.form) input.form.addEventListener("submit", () => list.classList.add("hidden"));  // Enter keeps the focus: do not cover the result
   list.addEventListener("mousedown", (e) => { const li = e.target.closest("[data-pick]"); if (!li) return; e.preventDefault(); input.value = li.dataset.pick; list.classList.add("hidden"); onPick(); });
 }
 suggestBox($("#symbol"), $("#symbolSug"), () => $("#searchForm").requestSubmit());

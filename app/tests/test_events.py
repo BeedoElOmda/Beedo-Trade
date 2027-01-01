@@ -192,3 +192,18 @@ def test_check_code_accepts_real_codes_and_suggests_for_typos(monkeypatch):
     assert not api.check_code("C!")["ok"]
     monkeypatch.setattr(fundamentals, "market", lambda: (_ for _ in ()).throw(OSError("offline")))
     assert api.check_code("ABCD") == {"ok": True, "symbol": "ABCD", "unchecked": True}
+
+
+def test_stock_news_leaves_out_the_company_football_club():
+    def rss(*titles):
+        return ("<rss><channel>" + "".join(f"<item><title>{t}</title><link>https://x.test/{i}</link></item>" for i, t in enumerate(titles))
+                + "</channel></rss>").encode()
+    events._cache.clear()
+    items = events.stock_news("EAST", "Eastern Company S.A.E", "en", fetch=lambda url: rss(
+        "Zamalek suffer second successive last-16 exit from Egypt Cup", "Eastern Company profit rises 12%"))
+    assert [x["title"] for x in items] == ["Eastern Company profit rises 12%"]
+    events._cache.clear()
+    ar = events.stock_news("EAST", "Eastern Company S.A.E", "ar", fetch=lambda url: rss(
+        "موعد مباراة الشرقية للدخان في كأس مصر", "الإفصاح الدوري للشرقية للدخان", "أرباح الشرقية للدخان ترتفع"))
+    assert len(ar) == 2
+    events._cache.clear()

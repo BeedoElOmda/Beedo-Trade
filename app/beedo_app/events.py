@@ -293,6 +293,12 @@ def stock_url(name, lang):
     return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar" if lang == "ar" else "en-EG", "gl": "EG", "ceid": ceid})
 
 
+# Some EGX companies own football clubs (Eastern Company, El Gouna, ENPPI), so their names also bring match reports
+_SPORT = re.compile(r"\b(football|soccer|basketball|handball|volleyball|premier league|egypt cup|league cup|champions league|"
+                    r"last[- ]16|quarter-?finals?|semi-?finals?|goalkeeper|midfielder|striker)\b"
+                    r"|كرة القدم|كرة السلة|كرة اليد|كأس مصر|كأس الرابطة|الدوري المصري|الدوري الممتاز|مباراة|المباراة|حارس مرمى|دور الـ ?16", re.I)
+
+
 def stock_news(symbol, name, lang="en", fetch=None, per_stock=5):
     """Headlines naming one company over the last 14 days. Arabic first when the app is in Arabic; if that edition
     has fewer than 2 headlines the English edition is added, since most EGX company names are written in English."""
@@ -306,10 +312,11 @@ def stock_news(symbol, name, lang="en", fetch=None, per_stock=5):
         if hit and time.time() - hit[0] < 15 * 60:
             return hit[1]
     get = fetch or _get
-    items = parse_feed(get(stock_url(short, lang)), limit=per_stock)
+    company = lambda edition: [x for x in parse_feed(get(stock_url(short, edition))) if not _SPORT.search(x["title"])][:per_stock]
+    items = company(lang)
     if lang == "ar" and len(items) < 2:
         try:
-            items = parse_feed(get(stock_url(short, "en")), limit=per_stock) + items
+            items = company("en") + items
         except Exception:
             pass
     items = [{**x, "symbol": symbol} for x in items][:per_stock]
