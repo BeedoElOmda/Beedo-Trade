@@ -1111,7 +1111,7 @@ async function loadNews() {
   const ask = mine ? "mine" : newsTopic;
   const n = mine ? await api("my_news") : await api("news", newsTopic);
   if (ask !== (newsKind === "mine" ? "mine" : newsTopic)) return;  // the user switched tabs while this was loading
-  if (!n || n.error) { err.innerHTML = `<b>${esc(L("Couldn't load the news", "تعذّر تحميل الأخبار"))}</b>${esc(n ? n.error : "")} ${esc(L("Check the internet connection and press Refresh.", "تحقق من الاتصال بالإنترنت واضغط تحديث."))}`; err.classList.remove("hidden"); list.innerHTML = ""; return; }
+  if (!n || n.error) { err.innerHTML = `<b>${esc(L("Couldn't load the news", "تعذّر تحميل الأخبار"))}</b>${esc(L("Check the internet connection and press Refresh.", "تحقق من الاتصال بالإنترنت واضغط تحديث."))}`; err.classList.remove("hidden"); list.innerHTML = ""; return; }
   const ago = (iso) => { if (!iso) return ""; const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
     return m < 60 ? L(`${m} min ago`, `منذ ${m} دقيقة`) : m < 1440 ? L(`${Math.round(m / 60)} h ago`, `منذ ${Math.round(m / 60)} ساعة`) : L(`${Math.round(m / 1440)} d ago`, `منذ ${Math.round(m / 1440)} يوم`); };
   if (mine && !(n.stocks || []).length) {

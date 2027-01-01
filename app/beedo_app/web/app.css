@@ -416,7 +416,7 @@ button.busy::before { content: ""; display: inline-block; width: 12px; height: 1
 .name-sub { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-top: 1px; }
 
 /* 3.0: calendar reminders and past rate decisions */
-.cal-all { margin: 0 0 2px; }
+.cal-all { margin: 0 0 4px; display: flex; gap: 8px; align-items: flex-start; } .cal-all input { flex: none; margin: 2px 0 0; }
 .cal-help { margin: 0 0 12px; }
 .cal-body { flex: 1; min-width: 0; position: relative; }
 .bell { float: inline-end; display: inline-flex; align-items: center; gap: 6px; margin-inline-start: 8px; padding: 5px 10px; border-radius: 999px;
