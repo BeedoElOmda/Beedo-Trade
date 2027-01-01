@@ -288,7 +288,7 @@ function render(d) {
     (Math.abs(s.rung) === 1 ? ` <b>${L("Alarm is only an early sign: wait for First or Confirm.", "التنبيه علامة مبكرة فقط: انتظر إشارة أولى أو مؤكدة.")}</b>` : "");
   $("#liveBtn").classList.toggle("hidden", !isinOf(d.symbol));
   const w = d.weekly, sc = plus;
-  $("#rWeekly").innerHTML = w ? `<span>Weekly candles:</span> <b>${esc(w.label)}</b> <span>(score ${sc(w.score)})</span>${w.rung * s.rung < 0
+  $("#rWeekly").innerHTML = w ? `<span>Weekly candles:</span> <b>${esc(w.label)}</b> <span>(${L("score", "النقاط")} ${sc(w.score)})</span>${w.rung * s.rung < 0
     ? ` <span class="disagree">The daily and weekly signals disagree: be careful.</span>` : ""}` : "";
   const lv = d.levels, sup = lv.recent_90d.supports_nearest_first[0], res = lv.recent_90d.resistances_nearest_first[0];
   const stat = (k, v, sub) => `<div class="stat"><div class="k">${termWrap(k)}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
@@ -775,7 +775,7 @@ async function homeBudget() {
 /* one table style for Portfolio and Watchlist on Home: code, price, day change, signal */
 function homeTable(rows, extra) {
   if (!rows.length) return "";
-  return `<div class="table-wrap home-table"><table class="table"><thead><tr><th>${L("Code", "الرمز")}</th><th class="num">${L("Price", "السعر")}</th>`
+  return `<div class="table-wrap home-table${extra ? " has-extra" : ""}"><table class="table"><thead><tr><th>${L("Code", "الرمز")}</th><th class="num">${L("Price", "السعر")}</th>`
     + `<th class="num">${L("Today", "اليوم")}</th>${extra ? `<th class="num">${extra.head}</th>` : ""}<th>${L("Signal", "الإشارة")}</th></tr></thead><tbody>`
     + rows.map((r) => `<tr data-go="${esc(r.symbol)}" tabindex="0"><td><b>${esc(r.symbol)}</b>${halal(r.symbol)}</td><td class="num">${r.close == null ? "–" : fmt(r.close)}</td>`
       + `<td class="num">${signed(r.chg)}</td>${extra ? `<td class="num">${extra.cell(r)}</td>` : ""}<td>${r.rung == null ? "–" : badge(r.rung)}</td></tr>`).join("")
@@ -2309,7 +2309,7 @@ document.addEventListener("focusout", () => setTimeout(keysOpen, 50));
   s.style.cssText = "position:absolute;visibility:hidden;font-size:100px;line-height:1;display:block"; document.body.appendChild(s);
   const z = s.offsetHeight / 100 || 1; s.remove();
   document.documentElement.style.setProperty("--tab-font", `${(12 * Math.min(1, 1.1 / z)).toFixed(2)}px`);
-  document.body.classList.toggle("big-text", z >= 1.25);
+  document.body.classList.toggle("big-text", z >= 1.25); document.body.classList.toggle("huge-text", z >= 1.6);
 })();
 /* an older Android web view has no "gap" between items in a row (before version 84): margins do it instead */
 (function oldGap() {

@@ -658,6 +658,7 @@ body.rookie .pro-tab { display: none; }
 /* ===== Design polish: calmer weights, an even tile grid, a phone signal card that lines up, easier Arabic ===== */
 b, strong, h1, h2, h3, h4, th { font-weight: 600; }
 .explain > b { font-weight: 600; }
+.explain > span, .explain > .ltr { unicode-bidi: isolate; } .explain > .ltr { white-space: nowrap; }
 @media (max-width: 1200px) and (min-width: 761px) { .key-nums { grid-template-columns: repeat(6, minmax(0, 1fr)); } .key-nums > * { grid-column: span 2; } .key-nums > :nth-child(n+4) { grid-column: span 3; } }
 @media (max-width: 760px) {
   .key-nums > :last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -683,6 +684,7 @@ html[data-theme="light"] { --up: #15803D; --down: #DC2626; }
 html[data-theme="light"] .disagree, html[data-theme="light"] .stamp-bar.off, html[data-theme="light"] .vchip.tone-warn, html[data-theme="light"] .metric.q1 .chip-s { color: #B45309; }
 /* Arabic: values line up with their titles on the right; names and the search hint keep their own direction */
 [dir="rtl"] .stat .v, [dir="rtl"] .ellipsis, [dir="rtl"] #rName, [dir="rtl"] .suggest li span { text-align: right; }
+[dir="rtl"] #rDate { direction: rtl; }
 [dir="rtl"] .search input:placeholder-shown, [dir="rtl"] .list-bar input:placeholder-shown { direction: rtl; }
 /* a low wide screen (tablet): the whole side menu fits or scrolls */
 @media (min-width: 761px) { .sidebar { overflow-y: auto; } }
@@ -716,6 +718,9 @@ html[data-theme="light"] .disagree, html[data-theme="light"] .stamp-bar.off, htm
 .big-text .ladder.legend { grid-template-columns: 1fr; gap: 6px; } .big-text .ladder.legend > div { display: flex; align-items: center; }
 .big-text .ladder.legend .seg { width: 48px; flex: none; margin-inline-end: 12px; } .big-text .ladder.legend .lab { margin: 0; text-align: start; }
 .big-text .home-table th:nth-child(3), .big-text .home-table td:nth-child(3) { display: none; }
+.big-text .home-table.has-extra th:nth-child(2), .big-text .home-table.has-extra td:nth-child(2) { display: none; }
+.huge-text .home-table { zoom: .72; }
+.big-text .segmented { flex-wrap: wrap; max-width: 100%; } .big-text .card label { max-width: 100%; min-width: 0; } .big-text .card label input, .big-text .card label select { max-width: 100%; min-width: 0; }
 .big-text .modal-btns { flex-wrap: wrap; }
 /* Android web views before 111 cannot mix colours: plain ones instead */
 @supports not (color: color-mix(in srgb, red, blue)) {
