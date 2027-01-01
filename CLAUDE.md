@@ -5,6 +5,7 @@ Find the part you need first, then read only those lines.
 
 ## Never read these whole
 
+- `MOASHIR-HISTORY.md` (over 80 KB), the owner's notes one folder above this repository, if it is there
 - `app/beedo_app/web/`: `app.js` (190 KB), `i18n.js` (125 KB, Arabic), `index.html` (56 KB), `app.css` (55 KB)
 - `app/beedo_app/`: `main.py` (55 KB), `engine.py` (43 KB)
 - `app/packaging/guide/`: `make_guide.js`, `make_guide_ar.js` (about 70 KB each)
@@ -20,6 +21,10 @@ grep -nE '^ *(def|class) ' app/beedo_app/main.py | cut -c1-120
 grep -nE "h[12]\('" app/packaging/guide/make_guide.js | cut -c1-120
 ```
 
+- When you are told to start with `MOASHIR-HISTORY.md`, list its headings with
+  `grep -n '^#' ../MOASHIR-HISTORY.md | cut -c1-120`, then read only the open items and the newest log entries,
+  about 50 lines at a time. Some of its lines are over 1,500 characters.
+- Read `.github/workflows/build-android.yml` (16 KB) by job or step, not whole.
 - A screen change often touches the first four together. Work on one at a time, about 200 lines per read.
 - Don't open `app/beedo_app/web/vendor/` (one line is 163,000 characters) or `app/uv.lock`.
 - Don't open the guide PDFs and Word files to check wording; the text is in the `make_guide` scripts. Look at
