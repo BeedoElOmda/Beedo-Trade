@@ -151,10 +151,11 @@ def test_short_name_is_what_headlines_use(raw, short):
 
 def test_stock_news_tags_the_code_and_adds_english_when_arabic_is_thin():
     calls = []
+    named = b"<rss><channel><item><title>CIB profit rises</title><link>https://x.test/1</link></item></channel></rss>"
 
     def fake(url):
         calls.append(url)
-        return RSS if "ceid=EG%3Aen" in url else b"<rss><channel></channel></rss>"
+        return named if "ceid=EG%3Aen" in url else b"<rss><channel></channel></rss>"
     items = events.stock_news("COMI", "Commercial International Bank (Egypt) SAE", "ar", fetch=fake)
     assert len(calls) == 2 and items and all(x["symbol"] == "COMI" for x in items)
     assert "%22Commercial+International+Bank%22" in calls[0]
@@ -192,3 +193,29 @@ def test_check_code_accepts_real_codes_and_suggests_for_typos(monkeypatch):
     assert not api.check_code("C!")["ok"]
     monkeypatch.setattr(fundamentals, "market", lambda: (_ for _ in ()).throw(OSError("offline")))
     assert api.check_code("ABCD") == {"ok": True, "symbol": "ABCD", "unchecked": True}
+
+
+def test_stock_news_keeps_only_headlines_that_name_the_company():
+    ok = lambda sym, short, title: events.names_it(title, sym, short)
+    assert not ok("ETEL", "Telecom Egypt", "Vodafone and Orange launch a banking app")
+    assert not ok("EAST", "Eastern Company", "EGX30 ends the year higher as Middle East markets rally")
+    assert ok("ETEL", "Telecom Egypt", "أرباح المصرية للاتصالات ترتفع") and ok("ETEL", "Telecom Egypt", "ETEL: new dividend")
+    assert ok("SWDY", "Elsewedy Electric", "Elsewedy Electric wins a contract") and ok("EFID", "Edita Food Industries", "ايديتا تعلن نتائجها")
+    assert not ok("FWRY", "Fawry", "قرار فوري من البنك المركزي")
+
+
+def test_stock_news_leaves_out_the_company_football_club():
+    def rss(*titles):
+        return ("<rss><channel>" + "".join(f"<item><title>{t}</title><link>https://x.test/{i}</link></item>" for i, t in enumerate(titles))
+                + "</channel></rss>").encode()
+    events._cache.clear()
+    items = events.stock_news("EAST", "Eastern Company S.A.E", "en", fetch=lambda url: rss(
+        "Zamalek suffer second successive last-16 exit from Egypt Cup", "Zamalek's Chico Banza ruled out of Eastern Company Enppi clash with injury",
+        "6th of October SC vs Eastern Company: Scores, Results Lineups, H2H and Odds", "eastern co director Peggy Scott buys $25,162 in stock",
+        "Eastern Company profit rises 12%"))
+    assert [x["title"] for x in items] == ["Eastern Company profit rises 12%"]
+    events._cache.clear()
+    ar = events.stock_news("EAST", "Eastern Company S.A.E", "ar", fetch=lambda url: rss(
+        "موعد مباراة الشرقية للدخان في كأس مصر", "الإفصاح الدوري للشرقية للدخان", "أرباح الشرقية للدخان ترتفع"))
+    assert len(ar) == 2
+    events._cache.clear()

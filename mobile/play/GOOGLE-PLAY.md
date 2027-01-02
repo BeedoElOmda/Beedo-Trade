@@ -232,6 +232,10 @@ Testers who installed an older GitHub `.apk` must **uninstall it first**: the Pl
 
 Publish the release on GitHub as usual. The build makes a new `-play.aab` signed with your key and with a higher version code, as an artifact of that Actions run (not on the release). Download it, then in Play Console create a new release on the same track and upload it.
 
+**4.1.0** (version code 4010000). Release notes, each under 500 characters:
+- en-GB: `4.1: your portfolio fits the phone screen and holdings can be edited. Every signal shows the points behind it. Better Arabic: opens in your phone's language, Arabic company names, dates and amounts in the right order. Large text fits. You are told if notifications are off. The Back button closes what is open, pages start at the top, and news is only about your companies.`
+- ar: `4.1: المحفظة تناسب شاشة الهاتف ويمكن تعديل ما تملكه. كل إشارة تعرض النقاط وراءها. عربية أفضل: يفتح بلغة هاتفك، وأسماء الشركات بالعربية، والتواريخ والمبالغ بالترتيب الصحيح. الخط الكبير يناسب الشاشة. يخبرك إن كانت الإشعارات متوقفة. زر الرجوع يغلق المفتوح أولًا، والصفحات تبدأ من أعلاها، والأخبار عن شركاتك فقط.`
+
 **4.0.0, third upload** (version code 4000002): fixes wrong signals that could appear while other stocks were being rated. Release notes:
 - en-GB: `Fixes a rare wrong signal while the app was rating several stocks at once. The list picker on the Watchlist now matches the buttons beside it.`
 - ar: `إصلاح إشارة خاطئة نادرة كانت قد تظهر أثناء تقييم عدة أسهم في وقت واحد. واختيار القائمة في صفحة المتابعة أصبح بنفس شكل الأزرار المجاورة.`

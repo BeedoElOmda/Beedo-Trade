@@ -170,6 +170,7 @@ jobs:
             grep -E "Beedo-Trade alert check|BeedoAlerts" logcat.txt | head -5 | while IFS= read -r l; do echo "::notice title=alert job::$l"; done
             echo "===== ad banner =====" && (grep -E "BeedoAds|Ads  " logcat.txt | head -10 || true)
             grep -E "BeedoAds" logcat.txt | head -3 | while IFS= read -r l; do echo "::notice title=ad banner::$l"; done
+            adb logcat -b events -d | grep -E "am_kill|am_proc_died|am_crash" | grep beedotrade | head -3 | while IFS= read -r l; do echo "::warning title=app stopped by Android::$l"; done || true
             ! grep -q "FATAL EXCEPTION" logcat.txt
             grep -q "Beedo-Trade developer mode" logcat.txt
             grep -q "Beedo-Trade alert check" logcat.txt
@@ -179,7 +180,9 @@ jobs:
             adb root && sleep 5 && adb wait-for-device
             adb shell settings put global auto_time 0
             adb shell date @$(( $(date +%s) + 172800 ))
-            adb shell 'kill -9 $(pidof io.github.beedoelomda.beedotrade)'
+            # the app must be closed here; if Android already closed it, say why instead of failing
+            adb logcat -b events -d | grep -E "am_kill|am_proc_died|am_crash" | grep "beedotrade" | tail -3 | while IFS= read -r l; do echo "::warning title=already closed by Android::$l"; done || true
+            adb shell 'kill -9 $(pidof io.github.beedoelomda.beedotrade)' || true
             sleep 3 && adb logcat -c
             for id in $(adb shell dumpsys jobscheduler io.github.beedoelomda.beedotrade | grep -oE "JOB #u0a[0-9]+/[0-9]+" | sed 's|.*/||' | sort -u); do adb shell cmd jobscheduler run -f io.github.beedoelomda.beedotrade $id; done
             sleep 30

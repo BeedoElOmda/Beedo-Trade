@@ -1,5 +1,25 @@
 # Mo'ashir Trade release notes
 
+## 4.1.0
+
+Text for the GitHub release v4.1.0 (Windows and Mac). The Google Play notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).
+
+**Mo'ashir Trade 4.1: fits every phone, better Arabic, and a reason that adds up.**
+
+Six AI testers tried 4.0 on different phones and a tablet, in English and Arabic. This version fixes what they found.
+
+- **Portfolio fits your phone:** each holding, practice trade and journal entry is a card with every number on screen, and you can edit a holding.
+- **The reason adds up:** each signal shows the points of every indicator behind it, and Alarm is called what it is: an early sign.
+- **Better Arabic:** a new install opens in your phone's language, company names are in Arabic, and dates and amounts read in the right order.
+- **Easier to read:** large phone text fits, colours are darker on the light theme, and labels are calmer.
+- **Notifications you can trust:** the app asks when you set an alert, and tells you if your phone has them switched off.
+- **Also:** the Back button closes what is open, pages start at the top, news only names your companies, and a removed holding can be undone.
+- **Fewer typing mistakes:** impossible quantities and prices are refused, and the keyboard no longer hides the form or the result.
+- **Tables:** the stock stays in view while the other columns scroll.
+- **Home counts every signal** you see in the list, Alarm included.
+
+Not investment advice. Mo'ashir Trade never places orders.
+
 ## 4.0.0
 
 Text for the GitHub release v4.0.0 (Windows and Mac). The Google Play notes are in [mobile/play/GOOGLE-PLAY.md](mobile/play/GOOGLE-PLAY.md).

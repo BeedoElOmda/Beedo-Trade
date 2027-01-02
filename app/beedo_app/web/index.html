@@ -62,8 +62,8 @@
         <label class="level-pick" title="Your level changes what Home shows and how much it explains"><span>Your level</span>
           <select id="levelSel"><option value="rookie">Rookie</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option><option value="professional">Professional</option></select></label>
       </header>
-      <div class="today-strip" id="todayStrip" aria-label="Today"></div>
-      <div class="home-pair" id="homePair"></div>
+      <div class="today-strip" id="todayStrip" aria-label="Today"><div class="today-tile skeleton"></div><div class="today-tile skeleton"></div><div class="today-tile skeleton"></div><div class="today-tile skeleton"></div></div>
+      <div class="home-pair" id="homePair"><div class="card skeleton h160"></div><div class="card skeleton h160"></div></div>
       <div class="home-grid" id="homeGrid"></div>
       <p class="muted tiny disclaimer">Your level, holdings and budget are saved in a small database on this device only. Not investment advice.</p>
     </section>
@@ -73,18 +73,18 @@
       <header class="topbar">
         <form id="searchForm" class="search" autocomplete="off">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-          <input id="symbol" placeholder="Code or name, e.g. COMI" maxlength="60" spellcheck="false" autocomplete="off" aria-label="EGX stock code or name">
+          <input id="symbol" placeholder="Code or name" maxlength="60" spellcheck="false" autocomplete="off" aria-label="EGX stock code or name">
           <ul class="suggest hidden" id="symbolSug" role="listbox"></ul>
           <button type="submit" class="primary">Analyze</button>
         </form>
-        <button id="csvBtn" class="ghost" title="Analyse daily prices from a CSV file">Import CSV</button>
+        <button id="csvBtn" class="ghost" title="Analyze daily prices from a CSV file">Import CSV</button>
         <button id="printBtn" class="ghost hidden" title="Print this analysis, or save it as a PDF file">Save as PDF</button>
       </header>
 
       <div id="health" class="health hidden" aria-live="polite"></div>
 
       <div id="empty" class="empty">
-        <h1>Analyse an EGX stock</h1>
+        <h1>Analyze an EGX stock</h1>
         <p class="muted">Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart, and the technical and fundamental analysis.</p>
         <div id="quick" class="chips"></div>
         <div id="intro" class="card intro hidden">
@@ -251,7 +251,7 @@
       <header class="topbar">
         <form id="addForm" class="search">
           <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          <input id="addSym" placeholder="Add a code or name" maxlength="60" spellcheck="false" autocomplete="off" aria-label="Add stock by code or name">
+          <input id="addSym" placeholder="Code or name" maxlength="60" spellcheck="false" autocomplete="off" aria-label="Add stock by code or name">
           <ul class="suggest hidden" id="addSymSug" role="listbox"></ul>
           <button class="ghost" type="submit">Add</button>
         </form>
@@ -274,9 +274,10 @@
       <div class="card" style="margin-top:16px">
         <div class="card-head"><h3>Alerts</h3><button id="alertCheck" class="ghost small">Check now</button></div>
         <p class="muted tiny">Checked when the app starts and every 15 minutes while it is open, against the latest daily close. You are also told when the signal of a stock on your watchlist or in your portfolio changes. Alerts are information, not orders.</p>
+        <div class="notice alertish notify-off hidden"><b>Notifications are off on this phone.</b> Your alerts are saved, but the phone will not tell you. <button class="ghost small" type="button">Turn on notifications</button></div>
         <div id="alertHits"></div>
         <form id="alertForm" class="filters">
-          <label>Code<input id="alSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+          <label>Code<input id="alSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="e.g. COMI"></label>
           <label>Alert at or above (EGP)<input id="alAbove" type="number" min="0" step="any"></label>
           <label>Alert at or below (EGP)<input id="alBelow" type="number" min="0" step="any"></label>
           <label>Alert at score (5 or -5)<input id="alScore" type="number" min="-30" max="30" step="1"></label>
@@ -296,11 +297,11 @@
         <button id="pRefresh" class="primary pull-btn">Refresh</button></div>
       </header>
       <form id="pForm" class="card filters">
-        <label>Code<input id="pSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+        <label>Code<input id="pSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="e.g. COMI"></label>
         <label>Quantity<input id="pQty" type="number" min="0" step="any"></label>
         <label class="short-only">Type<select id="pSide"><option value="long">Owned</option><option value="short">Sold short</option></select></label>
         <label>Average buy price (EGP)<input id="pPrice" type="number" min="0" step="any"></label>
-        <button class="primary" type="submit">Add holding</button>
+        <button class="primary" type="submit">Add holding</button><button class="ghost hidden" type="button" id="pCancel">Cancel</button>
       </form>
       <div class="filters short-only" id="shortCosts">
         <label>Borrow fee for shorts, % a year<input id="sFee" type="number" min="0" max="50" step="0.1" placeholder="0"></label>
@@ -310,7 +311,7 @@
       <div class="stats" id="pTotals"></div>
       <div class="card table-wrap" style="margin-top:16px">
         <table class="table" id="pTable">
-          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Buy price</th><th class="num">Close</th><th class="num">Cost</th><th class="num">Value</th><th class="num">Profit / loss</th><th class="num">%</th><th>Signal</th><th>What to do</th></tr></thead>
+          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Buy price</th><th class="num">Close</th><th class="num">Cost</th><th class="num">Value</th><th class="num">Profit / loss</th><th class="num">Return</th><th>Signal</th><th>What to do</th></tr></thead>
           <tbody><tr><td colspan="10" class="muted center">Add what you own above. Use GOLD or SILVER with a quantity in grams for metals.</td></tr></tbody>
         </table>
       </div>
@@ -318,7 +319,7 @@
         <div class="card-head"><h3>Practice portfolio</h3><span class="muted tiny">Pretend money: try the signals without risk</span></div>
         <div class="stats" id="paperTotals"></div>
         <div class="table-wrap"><table class="table" id="paperTable">
-          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Close</th><th class="num">Stop</th><th class="num">Target</th><th class="num">%</th><th>Status</th></tr></thead>
+          <thead><tr><th>Stock</th><th class="num">Quantity</th><th class="num">Entry</th><th class="num">Close</th><th class="num">Stop</th><th class="num">Target</th><th class="num">Return</th><th>Status</th></tr></thead>
           <tbody></tbody>
         </table></div>
         <p class="muted tiny" id="paperDone"></p>
@@ -327,7 +328,7 @@
         <div class="card-head"><h3>Trade journal</h3><button class="ghost small" data-export="#jTable" data-name="Moashir-Trade-journal">Export to Excel</button></div>
         <p class="muted tiny">Write down each trade and why you made it. When you close it, add the exit price: the app then shows how often you win, your average gain and loss, and which signals worked best for you.</p>
         <form id="jForm" class="filters">
-          <label>Code<input id="jSym" maxlength="6" spellcheck="false" placeholder="COMI"></label>
+          <label>Code<input id="jSym" aria-label="Code" maxlength="6" spellcheck="false" placeholder="e.g. COMI"></label>
           <label class="short-only">Type<select id="jSide"><option value="long">Bought</option><option value="short">Sold short</option></select></label>
           <label>Quantity<input id="jQty" type="number" min="0" step="any"></label>
           <label>Entry price<input id="jEntry" type="number" min="0" step="any"></label>
@@ -530,18 +531,14 @@
         </div>
         <div class="grid">
           <div class="card span3 whatsnew">
-            <h3>What's new in 4.0</h3>
+            <h3>What's new in 4.1</h3>
             <ul class="plain">
-              <li><b>Easier to start:</b> a short welcome tour, Rookie or Pro, risk questions one at a time, and sample data to try the app.</li>
-              <li><b>Find stocks by name:</b> type a code or a company name, in Arabic or English, with your recent searches.</li>
-              <li><b>Several watchlists:</b> make, rename and sort lists; swipe a row to remove it or set an alert.</li>
-              <li><b>Clearer signals:</b> a plain-words reason for each signal, a (?) guide, tap a term to learn it, and each signal's track record on the stock.</li>
-              <li><b>Plan this trade:</b> add the plan to your portfolio or to a new practice portfolio with pretend money.</li>
-              <li><b>Share a picture</b> of the chart, signal and plan, open the stock's live page on the EGX website, and view the chart full screen.</li>
-              <li><b>Alerts your way:</b> choose what notifies you, set quiet hours, get a daily summary, and alerts at support, resistance, targets and stops.</li>
-              <li><b>More for short sellers:</b> a collateral gauge, a trailing stop, squeeze and daily-limit warnings, the running cost and break-even, and a hedge amount.</li>
-              <li><b>A new Settings page and tidier pages:</b> all settings in one place, Screener tools in tabs, and the Calendar by CBE, US Fed or Egypt debt.</li>
-              <li><b>Also:</b> compare stocks on one chart, dividends a year per holding, a news language filter, feedback on WhatsApp, and a small EGX30 widget.</li>
+              <li><b>Portfolio fits your phone:</b> each holding, practice trade and journal entry is a card with every number on screen, and you can edit a holding.</li>
+              <li><b>The reason adds up:</b> each signal shows the points of every indicator behind it, and Alarm is called what it is: an early sign.</li>
+              <li><b>Better Arabic:</b> a new install opens in your phone's language, company names are in Arabic, and dates and amounts read in the right order.</li>
+              <li><b>Easier to read:</b> large phone text fits, colours are darker on the light theme, and labels are calmer.</li>
+              <li><b>Notifications you can trust:</b> the app asks when you set an alert, and tells you if your phone has them switched off.</li>
+              <li><b>Also:</b> the Back button closes what is open, pages start at the top, news only names your companies, and a removed holding can be undone.</li>
             </ul>
           </div>
           <div class="card span3" id="aboutWhat">
@@ -618,6 +615,7 @@
           </div>
           <div class="card span3">
             <h3>Notifications</h3>
+            <div class="notice alertish notify-off hidden"><b>Notifications are off on this phone.</b> Your alerts are saved, but the phone will not tell you. <button class="ghost small" type="button">Turn on notifications</button></div>
             <div class="filters settings-row" id="notifyRow">
               <label class="check"><input type="checkbox" id="nSummary"> A short summary after the close</label>
               <label class="check"><input type="checkbox" id="nSignals"> When a signal changes</label>
@@ -652,7 +650,7 @@
 </div>
 <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-body">
-    <div class="modal-head"><h3 id="modalTitle"></h3><button class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
+    <div class="modal-head"><h3 id="modalTitle" tabindex="-1"></h3><button class="icon-btn" id="modalClose" aria-label="Close">✕</button></div>
     <div class="progress" aria-hidden="true"><span id="modalBar"></span></div>
     <p class="muted tiny" id="modalCount"></p>
     <div id="modalStep"></div>

@@ -31,6 +31,8 @@ def _engine(app, ctx):
         from java import jclass  # 3.2: ad-consent "Privacy choices" and Play's rating box (mobile/android/*.java)
         ads, review = jclass("io.github.beedoelomda.beedotrade.AdBanner"), jclass("io.github.beedoelomda.beedotrade.Review")
         main.PRIVACY = (lambda: ads.privacyNeeded(app._impl.native), lambda: ads.showPrivacy(app._impl.native))
+        shell = jclass("io.github.beedoelomda.beedotrade.Shell")  # 4.1: asked when an alert is set, not at the first start
+        main.NOTIFY_STATE = (lambda: shell.notificationsOn(ctx), lambda: shell.askNotifications(app._impl.native))
         main.RATE = lambda: review.ask(app._impl.native)
         main.serve(port=PORT)
     except Exception:
@@ -201,10 +203,14 @@ class BeedoTrade(toga.App):
         except Exception:
             traceback.print_exc()
         self.loop.create_task(self._open())  # never block the screen while the engine starts
-        try:  # alerts: notification permission (Android 13+) and the daily check after the close
+        try:  # 4.1: Android's Back button and the status bar colour (mobile/android/Shell.java)
+            from java import jclass
+            jclass("io.github.beedoelomda.beedotrade.Shell").install(self._impl.native, self.web._impl.native)
+        except Exception:
+            traceback.print_exc()
+        try:  # alerts: the daily check after the close
             from java import jclass
             worker = jclass("io.github.beedoelomda.beedotrade.AlertWorker")
-            worker.askPermission(self._impl.native)
             worker.schedule(ctx)
             flag = Path(ctx.getFilesDir().getPath()) / "beedo_test_alerts"  # put there by the emulator test
             if flag.exists():

@@ -313,10 +313,12 @@ def verdict(quality_level, rung):
         return {"tone": "neutral", "short": "No rating", "text": "No fundamentals rating: rely on the technical signal, and keep positions small."}
     if quality_level == 2:
         if rung >= 2: return {"tone": "good", "short": "Best setup", "text": "Best setup: a strong company with a buy signal."}
+        if rung == 1: return {"tone": "neutral", "short": "Early sign", "text": "Strong company with an early buy sign only: watch it and wait for First or Confirm."}
         if rung >= 0: return {"tone": "neutral", "short": "Watch", "text": "Strong company, but no buy signal yet: put it on your watchlist and wait."}
         return {"tone": "warn", "short": "Wait", "text": "Strong company in a falling trend: wait for the chart to turn before buying."}
     if quality_level == 1:
         if rung >= 2: return {"tone": "neutral", "short": "Acceptable", "text": "Acceptable: a fair company with a buy signal. Consider a smaller position."}
+        if rung == 1: return {"tone": "neutral", "short": "Early sign", "text": "Fair company with an early buy sign only: wait for First or Confirm."}
         if rung >= 0: return {"tone": "neutral", "short": "No edge", "text": "Fair company with no clear signal: no edge right now."}
         return {"tone": "warn", "short": "Stay out", "text": "Fair company in a falling trend: stay out for now."}
     if rung >= 2: return {"tone": "warn", "short": "Speculative", "text": "Speculative: the chart says buy but the business is weak. Use a small size, or skip it."}

@@ -8,12 +8,12 @@ const AR = {
   "Design:": "التصميم:",
   "a Today strip and side-by-side Portfolio and Watchlist on Home, the signal first on Analyze, arrows beside the colours, a grouped menu with the market status, and five tabs at the bottom on the phone.": "شريط اليوم والمحفظة وقائمة المتابعة جنبًا إلى جنب في الرئيسية، والإشارة أولًا في التحليل، وأسهم بجانب الألوان، وقائمة مجمّعة مع حالة السوق، وخمسة تبويبات أسفل شاشة الهاتف.",
   "Calendar reminders:": "تذكيرات التقويم:", "Past rate decisions:": "قرارات الفائدة السابقة:", "Readable dates:": "تواريخ أوضح:",
-  "press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.": "اضغط الجرس على أي موعد، أو فعّل التذكير بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي: تصلك التذكرة قبله بيوم وفي يومه.",
+  "press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.": "اضغط الجرس على أي موعد، أو فعّل التذكير بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي: يصلك التذكير قبله بيوم وفي يومه.",
   "the Calendar shows each CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with the source.": "يعرض التقويم كل قرار للبنك المركزي المصري والفيدرالي الأمريكي في 2025 و2026 (خفض أو تثبيت أو رفع) والسعر بعده، مع المصدر.",
   "dates read 11 Dec 2026, in Arabic too, and indicator 13 shows Company quality on its own line under Fundamentals.": "تظهر التواريخ بصيغة 11 ديسمبر 2026، ويعرض المؤشر 13 جودة الشركة في سطر مستقل تحت التحليل الأساسي.",
   /* 3.0: calendar reminders and past rate decisions */
   "Remind me of every CBE and US Fed rate decision": "ذكّرني بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي",
-  "A reminder comes the day before and on the day: a notification on the phone, and an alert in the app on the computer. Press the bell on any date to be reminded of just that one.": "تصلك التذكرة قبل الموعد بيوم وفي يومه: إشعار على الهاتف، وتنبيه داخل التطبيق على الكمبيوتر. اضغط الجرس على أي موعد لتُذكَّر به وحده.",
+  "A reminder comes the day before and on the day: a notification on the phone, and an alert in the app on the computer. Press the bell on any date to be reminded of just that one.": "يصلك التذكير قبل الموعد بيوم وفي يومه: إشعار على الهاتف، وتنبيه داخل التطبيق على الكمبيوتر. اضغط الجرس على أي موعد لتُذكَّر به وحده.",
   "Past rate decisions": "قرارات الفائدة السابقة", "Central Bank of Egypt": "البنك المركزي المصري", "US Fed": "الفيدرالي الأمريكي",
   "Date": "التاريخ", "Decision": "القرار", "Rate after": "السعر بعده",
   // menu and common buttons
@@ -21,7 +21,7 @@ const AR = {
   "Analyze": "تحليل", "Watchlist": "قائمة المتابعة", "Portfolio": "المحفظة", "Gold & Silver": "الذهب والفضة", "Screener": "فرز الأسهم", "Headlines from Google News. Tap one to read it on the publisher's site. Mo'ashir Trade doesn't check or endorse the news.": "العناوين من أخبار Google. اضغط على أي عنوان لقراءته في موقع الناشر. مؤشر تريد لا يراجع الأخبار ولا يتبناها.", "Interest-rate decisions and Egypt's debt repayments that move the EGX, the pound and gold, with the latest headlines.": "قرارات الفائدة ومواعيد سداد ديون مصر التي تحرّك البورصة المصرية والجنيه والذهب، مع آخر العناوين.", "Signals in the 3 days before or after a rate decision carry more risk: prices can swing sharply. Dates come from the Federal Reserve and the Central Bank of Egypt; bond repayments are Egypt's listed Eurobonds and can change if a bond is bought back early.": "الإشارات خلال 3 أيام قبل قرار الفائدة أو بعده تحمل مخاطرة أعلى لأن الأسعار قد تتحرك بقوة. المواعيد من الاحتياطي الفيدرالي والبنك المركزي المصري، ومواعيد السداد هي سندات مصر الدولية المدرجة وقد تتغير إذا اشترت مصر سندًا قبل موعده.", "Calendar": "التقويم", "Calendar & News": "التقويم والأخبار", "Coming up": "المواعيد القادمة", "News": "الأخبار", "EGX": "البورصة المصرية", "About": "عن البرنامج",
   "EGX technical analysis": "التحليل الفني للبورصة المصرية", "User guide": "دليل المستخدم", "Open the user guide": "فتح دليل المستخدم", "Privacy choices": "خيارات الخصوصية", "What's new in 3.2": "الجديد في 3.2", "Added in 3.1": "أضيف في 3.1", "Trade journal": "سجل الصفقات", "Write down each trade and why you made it. When you close it, add the exit price: the app then shows how often you win, your average gain and loss, and which signals worked best for you.": "سجّل كل صفقة وسبب دخولها. عند إغلاقها أضف سعر الخروج: يعرض التطبيق بعدها نسبة صفقاتك الرابحة ومتوسط ربحك وخسارتك وأي الإشارات نجحت معك أكثر.", "Entry price": "سعر الدخول", "Exit price": "سعر الخروج", "Signal at entry": "الإشارة عند الدخول", "Not noted": "غير مسجلة", "Why": "السبب", "Add trade": "أضف صفقة", "Opened": "تاريخ الفتح", "Exit": "الخروج", "No trades yet.": "لا توجد صفقات بعد.", "Compare stocks": "قارن الأسهم", "Two to four stocks side by side: price, signal, score, company quality and the main ratios.": "من سهمين إلى أربعة جنبًا إلى جنب: السعر والإشارة والنقاط وجودة الشركة وأهم النسب.", "Codes": "الرموز", "Compare": "قارن", "Or keep a backup file: it also holds your trade journal. Load it on any PC or phone to restore everything.": "أو احتفظ بملف نسخة احتياطية: يضم سجل صفقاتك أيضًا. افتحه على أي كمبيوتر أو هاتف لاستعادة كل شيء.", "Save backup file": "احفظ ملف النسخة الاحتياطية", "Load backup file": "افتح ملف النسخة الاحتياطية", "Neutral": "محايد", "If you short": "إن بعت على المكشوف", "Can be sold short only": "القابلة للبيع على المكشوف فقط", "Type": "النوع", "Owned": "مملوك", "Sold short": "مباع على المكشوف",
   "Special thanks to": "شكر خاص إلى", "Dr. Ahmed El Otefy": "د. احمد العطيفي", "Score": "النقاط", "Alert at score (5 or -5)": "تنبيه عند النقاط (5 أو -5)", "Weekly candles:": "الشموع الأسبوعية:",
-  "· The daily and weekly signals disagree: be careful.": "· الإشارة اليومية والأسبوعية مختلفتان: توخَّ الحذر.",
+  "The daily and weekly signals disagree: be careful.": "الإشارة اليومية والأسبوعية مختلفتان: توخَّ الحذر.",
   "Enter a price or a score to be alerted at": "أدخل سعرًا أو نقاطًا للتنبيه عندها",
   "Copy your settings to another device": "انقل إعداداتك إلى جهاز آخر", "Show my code": "اعرض الرمز", "Apply pasted code": "طبّق الرمز الملصق",
   "Your watchlist, alerts, portfolio, level, budget, moving averages and ticked indicators as one code. Press \"Show my code\", copy it, paste it into this box on your other PC or phone, and press \"Apply pasted code\".": "قائمة المتابعة والتنبيهات والمحفظة والمستوى والميزانية والمتوسطات المتحركة والمؤشرات المحددة في رمز واحد. اضغط «اعرض الرمز» وانسخه، ثم الصقه في هذا المربع على جهازك الآخر واضغط «طبّق الرمز الملصق».",
@@ -73,7 +73,7 @@ const AR = {
   "Sell part of the position (reduce).": "بِع جزءًا من الكمية (تخفيف).", "Sell.": "بِع.",
 
   // analyze page
-  "Analyse an EGX stock": "حلّل سهمًا في البورصة المصرية",
+  "Analyze an EGX stock": "حلّل سهمًا في البورصة المصرية",
   "Type a 4-letter code, or pick one below. You get the signal, the actions for your position, the chart, and the technical and fundamental analysis.": "اكتب رمز السهم أو اختر من الأسماء أدناه. ستحصل على الإشارة، وما يجب فعله، والرسم البياني، والتحليل الفني والأساسي.",
   "Volume": "حجم التداول", "Support": "الدعم", "Resistance": "المقاومة", "vs 20-day average": "مقارنة بمتوسط 20 يومًا",
   "none below": "لا يوجد دعم أدنى", "none above": "لا توجد مقاومة أعلى",
@@ -184,7 +184,7 @@ const AR = {
   // 2.2.2: tooltips and labels
   "Switch theme: dark, light or follow Windows / macOS": "تبديل المظهر: داكن أو فاتح أو حسب ويندوز / ماك", "EGX stock code": "رمز السهم في البورصة المصرية",
   "Official US dollar rate (Yahoo Finance)": "سعر الدولار الرسمي (Yahoo Finance)", "Open the Mo'ashir Trade user guide": "فتح دليل مستخدم مؤشر تريد",
-  "Open the download page": "فتح صفحة التحميل", "New alerts": "تنبيهات جديدة", "Analyse daily prices from a CSV file": "حلّل الأسعار اليومية من ملف CSV",
+  "Open the download page": "فتح صفحة التحميل", "New alerts": "تنبيهات جديدة", "Analyze daily prices from a CSV file": "حلّل الأسعار اليومية من ملف CSV",
   "Print this analysis, or save it as a PDF file": "اطبع هذا التحليل أو احفظه ملف PDF", "Signal ladder": "سلّم الإشارات", "Chart period": "فترة الرسم البياني",
   "Charting by TradingView": "الرسوم البيانية من TradingView", "Add stock": "إضافة سهم", "Remove alert": "حذف التنبيه", "Settings code": "رمز الإعدادات",
   "Total of the ticked indicators: 9 = Confirm, 5 = First, 2 = Alarm": "مجموع نقاط المؤشرات المحددة: 9 = تأكيد، 5 = أولي، 2 = تنبيه",
@@ -447,6 +447,10 @@ const GROUP = { industry: "النشاط", sector: "القطاع", market: "ال�
 const tx = (s) => tr(s) || s;
 // Sentences assembled from parts
 const AR_RULES = [
+  [/^Your stop \((\S+)\) is above the margin-call price \((\S+)\): add margin early or keep the short smaller\.$/, (m) => `وقف الخسارة (${m[1]}) أعلى من سعر طلب الهامش (${m[2]}): أضف هامشًا مبكرًا أو اجعل مركز البيع أصغر.`],
+  [/^A dividend is usually paid around (\S+): while you are short you pay it to the lender\.$/, (m) => `تُصرف التوزيعات عادةً نحو ${m[1]}: أثناء البيع على المكشوف تدفعها أنت للمُقرض.`],
+  [/^Short (\S+) is up (\S+)% today, close to the exchange's daily limit: check your stop and margin$/, (m) => `مركز البيع على ${m[1]} ارتفع سعره ${m[2]}% اليوم واقترب من الحد اليومي للبورصة: راجع وقف الخسارة والهامش`],
+  [/^Short (\S+) jumped (\S+)% today: a possible short squeeze, check your stop$/, (m) => `سعر ${m[1]} قفز ${m[2]}% اليوم: قد يكون ضغطًا على البائعين، راجع وقف الخسارة`],
   // 3.1: chart patterns (steps 10 and 11)
   [/^(.+?) at (.+); neckline (\S+)\. (?:Price closed (below|above) the neckline: the course's First (Sell|Buy) sign; a failed retest of the neckline confirms it|Not broken yet: a close (below|above) (\S+) on good volume would be the signal)$/,
     (m) => `${AR[m[1]] || m[1]} عند ${m[2]}؛ خط العنق ${m[3]}. ` + (m[4]
@@ -582,10 +586,12 @@ function tr(text) {
   for (const [re, fn] of AR_RULES) { const m = k.match(re); const v = m && fn(m); if (v) return v; }
   return null;
 }
+// A signed number inside an Arabic sentence keeps its sign on the left (+8, -5)
+const signs = (t) => (/[\u0600-\u06FF]/.test(t) ? t.replace(/(^|[\s(:،])([+-]\d(?:[\d.,]*\d)?%?)/g, "$1\u2066$2\u2069") : t);
 function trNode(n) {
   if (n.nodeType === 3) {
     const v = tr(n.nodeValue);
-    if (v && v !== n.nodeValue.trim()) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), v);
+    if (v && v !== n.nodeValue.trim()) n.nodeValue = n.nodeValue.replace(n.nodeValue.trim(), () => signs(/\d.*جنيه$/.test(v) ? `\u2067${v}\u2069` : v));
   } else if (n.nodeType === 1 && !["SCRIPT", "STYLE", "CANVAS"].includes(n.tagName)) {
     for (const a of ["placeholder", "title", "aria-label"]) { const v = n.hasAttribute(a) && tr(n.getAttribute(a)); if (v) n.setAttribute(a, v); }
     n.childNodes.forEach(trNode);
@@ -705,4 +711,30 @@ Object.assign(AR, {
     "تحليل فني وأساسي لأسهم البورصة المصرية بالطريقة نفسها في كل مرة: 11 مؤشرًا على الرسم و MACD وأساسيات الشركة، وإشارة واحدة، ونصيحة منفصلة لمن معه نقد ولمن يملك السهم.",
   "A new Settings page and tidier pages:": "صفحة إعدادات جديدة وصفحات أكثر ترتيبًا:",
   "all settings in one place, Screener tools in tabs, and the Calendar by CBE, US Fed or Egypt debt.": "كل الإعدادات في مكان واحد، وأدوات الفلتر في تبويبات، والتقويم حسب البنك المركزي المصري أو الفيدرالي الأمريكي أو ديون مصر.",
+});
+/* 4.1 */
+Object.assign(AR, {
+  "Notifications are off on this phone.": "الإشعارات متوقفة على هذا الهاتف.",
+  "Your alerts are saved, but the phone will not tell you.": "تنبيهاتك محفوظة، لكن الهاتف لن يخبرك بها.",
+  "Turn on notifications": "شغّل الإشعارات", "Screener tools": "أدوات فرز الأسهم", "Early sign": "علامة مبكرة", "My list": "قائمتي",
+  "Strong company with an early buy sign only: watch it and wait for First or Confirm.": "شركة قوية مع علامة شراء مبكرة فقط: راقبها وانتظر إشارة أولى أو مؤكدة.",
+  "Fair company with an early buy sign only: wait for First or Confirm.": "شركة متوسطة مع علامة شراء مبكرة فقط: انتظر إشارة أولى أو مؤكدة.",
+});
+Object.assign(AR, {
+  "What's new in 4.1": "الجديد في 4.1",
+  "Portfolio fits your phone:": "المحفظة تناسب هاتفك:",
+  "The reason adds up:": "السبب واضح بالأرقام:",
+  "Better Arabic:": "عربية أفضل:",
+  "Easier to read:": "أسهل في القراءة:",
+  "Notifications you can trust:": "إشعارات يمكنك الاعتماد عليها:",
+  "each holding, practice trade and journal entry is a card with every number on screen, and you can edit a holding.": "كل سهم وصفقة تجريبية وسجل في بطاقة تظهر كل أرقامها، ويمكنك تعديل ما تملكه.",
+  "each signal shows the points of every indicator behind it, and Alarm is called what it is: an early sign.": "كل إشارة تعرض نقاط كل مؤشر وراءها، والتنبيه يوصف كما هو: علامة مبكرة.",
+  "a new install opens in your phone's language, company names are in Arabic, and dates and amounts read in the right order.": "التثبيت الجديد يفتح بلغة هاتفك، وأسماء الشركات بالعربية، والتواريخ والمبالغ بالترتيب الصحيح.",
+  "large phone text fits, colours are darker on the light theme, and labels are calmer.": "الخط الكبير يناسب الشاشة، والألوان أوضح في المظهر الفاتح، والعناوين أهدأ.",
+  "the app asks when you set an alert, and tells you if your phone has them switched off.": "يسألك التطبيق عند ضبط تنبيه، ويخبرك إن كانت الإشعارات متوقفة على هاتفك.",
+  "the Back button closes what is open, pages start at the top, news only names your companies, and a removed holding can be undone.": "زر الرجوع يغلق المفتوح أولًا، والصفحات تبدأ من أعلاها، والأخبار عن شركاتك فقط، ويمكن التراجع عن حذف سهم.",
+});
+Object.assign(AR, {
+  "The support below is less than 1R away: poor risk-reward for a short.": "أقرب دعم على مسافة أقل من 1R: العائد ضعيف مقارنة بالمخاطرة في البيع على المكشوف.",
+  "Code or name": "الرمز أو الاسم", "e.g. COMI": "مثل COMI", "Return": "العائد", "Cancel": "إلغاء",
 });
