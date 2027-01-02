@@ -4,7 +4,7 @@ adb shell settings put system font_scale $FONT
 [ "$FONT" = 2.0 ] && adb shell settings put secure high_text_contrast_enabled 1
 adb logcat -b all -c; adb logcat -b all -G 16M
 adb root; sleep 3; adb wait-for-device; adb shell settings put system font_scale $FONT
-for off in 2 4 6 9 13 20; do
+for off in 3 4 5 6 7 8 9 11; do
   adb shell pm clear $P >/dev/null; sleep 5; adb shell pm grant $P android.permission.POST_NOTIFICATIONS
   adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
   sleep $off; A=$(adb shell pidof $P)

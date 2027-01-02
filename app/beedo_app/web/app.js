@@ -467,7 +467,9 @@ function drawCharts(d, chart = d.chart) {
     const c = chart.candles, n = c.length, last = new Date(c[n - 1].time);
     const cut = new Date(last - rangeDays * 864e5).toISOString().slice(0, 10);
     const shown = c.filter((x) => x.time > cut).length;
-    pc.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - Math.max(shown, 2)) - 0.5, to: n + 1 });
+    // room on the right, so the S1/R1 labels don't cover the newest candles (about 44 px on any screen)
+    const wide = Math.max(200, $("#priceChart").clientWidth - 70), gap = Math.max(1, Math.max(shown, 2) * 44 / (wide - 44));
+    pc.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - Math.max(shown, 2)) - 0.5, to: n + gap });
   };
   fit(); requestAnimationFrame(fit);  // again after the RSI and MACD panes settle, or their first layout resets the range
   charts = {
@@ -1821,15 +1823,14 @@ $("#modalNext").addEventListener("click", async () => {
 $("#modalClose").addEventListener("click", closeSteps);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && stepRun) closeSteps(); });
 
-/* the six risk questions, one per screen; picking an answer moves on */
+/* the six risk questions, one per screen */
 function riskWizard() {
   const ans = [...((settings.profile && settings.profile.answers) || [0, 0, 0, 0, 0, 0])];
   openSteps(L("Your risk profile", "مستوى المخاطرة الخاص بك"), QUESTIONS.map(([q, opts], i) => ({
     html: () => `<fieldset class="wiz-q"><legend>${esc(q)}</legend>${opts.map((o, j) =>
       `<label class="opt big"><input type="radio" name="wq" value="${j + 1}" ${ans[i] === j + 1 ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</fieldset>`,
-    after: () => $$("#modalStep input").forEach((x) => x.addEventListener("change", () => { ans[i] = +x.value;
-      // the last answer waits for the button: closing by itself let a tap on the button land on the page behind
-      if (i < QUESTIONS.length - 1) setTimeout(() => { if (stepRun && stepRun.i === i) $("#modalNext").click(); }, 180); })),
+    // Next is the only way on: when a tap on an answer also moved on, people still tapped Next and were told off for it
+    after: () => $$("#modalStep input").forEach((x) => x.addEventListener("change", () => { ans[i] = +x.value; })),
     valid: () => { const c = $("#modalStep input:checked"); if (!c) { toast(L("Pick one answer.", "اختر إجابة واحدة.")); return false; } ans[i] = +c.value; return true; },
     next: i === QUESTIONS.length - 1 ? L("See my profile", "اعرض ملفي") : null,
   })), async () => {

@@ -7,16 +7,23 @@ permissions: { actions: read, contents: read }
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2]
+        n: [1, 2, 3]
         font: ["2.0"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: Beedo-Trade-android, path: out, run-id: 53263624851, github-token: "${{ github.token }}" }
+      - name: Wait for this commit's Android build
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for i in $(seq 1 40); do
+            R=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=20" -q '[.workflow_runs[]|select(.name=="Build Android app")][0].id')
+            [ -n "$R" ] && gh run download "$R" -R "$GITHUB_REPOSITORY" -n Beedo-Trade-android -D out 2>/dev/null && break
+            sleep 15
+          done
+          ls out/*.apk
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm

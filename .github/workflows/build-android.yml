@@ -57,6 +57,11 @@ jobs:
           # 3.1: keep rules for R8 code shrinking (classes Python reaches by name)
           cat android/proguard-rules.pro >> build/beedotrade/android/gradle/app/proguard-rules.pro
           M=build/beedotrade/android/gradle/app/src/main/AndroidManifest.xml
+          # 4.1: no emoji font download at start. While it waits on Google Play services, Android closes this app if Play
+          # services restarts (an update, for example). The page draws its own emoji, so nothing is lost.
+          grep -q 'xmlns:tools=' "$M" || sed -i 's|<manifest |<manifest xmlns:tools="http://schemas.android.com/tools" |; s|<manifest$|<manifest xmlns:tools="http://schemas.android.com/tools"|' "$M"
+          grep -q 'xmlns:tools=' "$M"
+          sed -i 's|</application>|    <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" android:exported="false" tools:node="merge">\n            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" tools:node="remove" />\n        </provider>\n    </application>|' "$M"
           sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application|' "$M"
           grep -n "POST_NOTIFICATIONS" "$M"
           # The small ad banner (android/AdBanner.java): the AdMob app ID and banner unit
