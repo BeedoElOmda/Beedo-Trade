@@ -8,12 +8,12 @@ const AR = {
   "Design:": "التصميم:",
   "a Today strip and side-by-side Portfolio and Watchlist on Home, the signal first on Analyze, arrows beside the colours, a grouped menu with the market status, and five tabs at the bottom on the phone.": "شريط اليوم والمحفظة وقائمة المتابعة جنبًا إلى جنب في الرئيسية، والإشارة أولًا في التحليل، وأسهم بجانب الألوان، وقائمة مجمّعة مع حالة السوق، وخمسة تبويبات أسفل شاشة الهاتف.",
   "Calendar reminders:": "تذكيرات التقويم:", "Past rate decisions:": "قرارات الفائدة السابقة:", "Readable dates:": "تواريخ أوضح:",
-  "press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.": "اضغط الجرس على أي موعد، أو فعّل التذكير بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي: تصلك التذكرة قبله بيوم وفي يومه.",
+  "press the bell on a date, or remind me of every CBE and US Fed rate decision: a reminder comes the day before and on the day.": "اضغط الجرس على أي موعد، أو فعّل التذكير بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي: يصلك التذكير قبله بيوم وفي يومه.",
   "the Calendar shows each CBE and US Fed decision of 2025 and 2026 (cut, hold or hike) and the rate after it, with the source.": "يعرض التقويم كل قرار للبنك المركزي المصري والفيدرالي الأمريكي في 2025 و2026 (خفض أو تثبيت أو رفع) والسعر بعده، مع المصدر.",
   "dates read 11 Dec 2026, in Arabic too, and indicator 13 shows Company quality on its own line under Fundamentals.": "تظهر التواريخ بصيغة 11 ديسمبر 2026، ويعرض المؤشر 13 جودة الشركة في سطر مستقل تحت التحليل الأساسي.",
   /* 3.0: calendar reminders and past rate decisions */
   "Remind me of every CBE and US Fed rate decision": "ذكّرني بكل قرار فائدة من البنك المركزي المصري والفيدرالي الأمريكي",
-  "A reminder comes the day before and on the day: a notification on the phone, and an alert in the app on the computer. Press the bell on any date to be reminded of just that one.": "تصلك التذكرة قبل الموعد بيوم وفي يومه: إشعار على الهاتف، وتنبيه داخل التطبيق على الكمبيوتر. اضغط الجرس على أي موعد لتُذكَّر به وحده.",
+  "A reminder comes the day before and on the day: a notification on the phone, and an alert in the app on the computer. Press the bell on any date to be reminded of just that one.": "يصلك التذكير قبل الموعد بيوم وفي يومه: إشعار على الهاتف، وتنبيه داخل التطبيق على الكمبيوتر. اضغط الجرس على أي موعد لتُذكَّر به وحده.",
   "Past rate decisions": "قرارات الفائدة السابقة", "Central Bank of Egypt": "البنك المركزي المصري", "US Fed": "الفيدرالي الأمريكي",
   "Date": "التاريخ", "Decision": "القرار", "Rate after": "السعر بعده",
   // menu and common buttons

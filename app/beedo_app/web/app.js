@@ -58,7 +58,7 @@ function sharBadge(sym) {
 /* 3.2: stocks that can be sold short on the EGX get a "Short" badge (hidden at the Rookie level) */
 let SHORTS = new Set(), shortInfo = null;
 const rookie = () => (settings.level || "rookie") === "rookie";
-const applyLevel = () => { document.body.classList.toggle("no-short", rookie()); document.body.classList.toggle("rookie", rookie()); };
+const applyLevel = () => { document.body.classList.toggle("no-short", rookie()); document.body.classList.toggle("rookie", rookie()); $("#levelSel").value = settings.level || "rookie"; };
 function shortBadge(sym) {
   if (!SHORTS.has(sym) || rookie()) return "";
   return ` <span class="halal short-badge" title="${esc(L("Can be sold short on the EGX (covered short selling)", "يمكن بيعه على المكشوف في البورصة المصرية"))}">${L("Short", "مكشوف")}</span>`;
@@ -635,6 +635,7 @@ $("#scanBtn").addEventListener("click", async () => {
     const rows = await api("scan", settings.watchlist);
     rows.sort((a, b) => (b.score ?? -99) - (a.score ?? -99) || (b.quality_score ?? -1) - (a.quality_score ?? -1));
     fillTable("#wTable", rows); scanAt = Date.now();
+    if (innerWidth <= 760 && $("#page-watchlist").classList.contains("active")) $("#wTable").scrollIntoView({ block: "start" });  // the results sit below the chips on a phone
   } finally { btn.disabled = false; btn.textContent = "Scan all"; }
 });
 const ratio = (v) => (v == null ? "–" : fmt(v, 2));
@@ -1013,6 +1014,7 @@ const AR_UI = () => settings.lang === "ar";
 const dayFmt = (iso) => new Intl.DateTimeFormat(LOC(), { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date(`${iso}T12:00:00`));
 const L = (en, ar) => (AR_UI() ? ar : en);
 const kindLabel = (k) => ({ fed: L("US Fed", "الفيدرالي الأمريكي"), cbe: L("CBE", "البنك المركزي المصري"), debt: L("Egypt debt", "ديون مصر") })[k] || k;
+const arHours = (n) => (n === 1 ? "منذ ساعة" : n === 2 ? "منذ ساعتين" : `منذ ${n} ${n <= 10 ? "ساعات" : "ساعة"}`);
 const arDays = (n) => (n === 1 ? "منذ يوم" : n === 2 ? "منذ يومين" : `منذ ${n} ${n <= 10 ? "أيام" : "يومًا"}`);
 function whenText(n) { return n === 0 ? L("Today", "اليوم") : n === 1 ? L("Tomorrow", "غدًا") : n === 2 && AR_UI() ? "بعد يومين" : L(`In ${n} days`, `بعد ${n} ${n <= 10 ? "أيام" : "يومًا"}`); }
 function renderEventNote(list) {
@@ -1131,7 +1133,7 @@ async function loadNews() {
   if (ask !== (newsKind === "mine" ? "mine" : newsTopic)) return;  // the user switched tabs while this was loading
   if (!n || n.error) { err.innerHTML = `<b>${esc(L("Couldn't load the news", "تعذّر تحميل الأخبار"))}</b>${esc(L("Check the internet connection and press Refresh.", "تحقق من الاتصال بالإنترنت واضغط تحديث."))}`; err.classList.remove("hidden"); list.innerHTML = ""; return; }
   const ago = (iso) => { if (!iso) return ""; const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
-    return m < 60 ? L(`${m} min ago`, `منذ ${m} دقيقة`) : m < 1440 ? L(`${Math.round(m / 60)} h ago`, `منذ ${Math.round(m / 60)} ساعة`) : L(`${Math.round(m / 1440)} d ago`, arDays(Math.round(m / 1440))); };
+    return m < 60 ? L(`${m} min ago`, `منذ ${m} دقيقة`) : m < 1440 ? L(`${Math.round(m / 60)} h ago`, arHours(Math.round(m / 60))) : L(`${Math.round(m / 1440)} d ago`, arDays(Math.round(m / 1440))); };
   if (mine && !(n.stocks || []).length) {
     list.innerHTML = `<p class="muted">${esc(L("Add stocks to your watchlist or portfolio to see their news here.", "أضف أسهمًا إلى قائمة المتابعة أو المحفظة لترى أخبارها هنا."))}</p>`;
     return;

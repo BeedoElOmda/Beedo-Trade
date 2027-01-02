@@ -549,7 +549,7 @@ td.num, .num, .price, .badge { font-variant-numeric: tabular-nums; }
     display: flex !important; flex-direction: column; align-items: flex-start; text-align: start; background: var(--panel-2); border-radius: 8px; padding: 8px; }
   #sTable tr.click.open > td[data-label]::before, #wTable tr.click.open > td[data-label]::before { content: attr(data-label); font-size: 12px; color: var(--muted); font-weight: 600; }
   #sTable tr.click.open > td:nth-child(15), #wTable tr.click.open > td:nth-child(15) { display: block !important; grid-column: 1 / -1; }
-  .more-btn { display: grid; place-items: center; position: absolute; inset-inline-end: 0; top: -4px; width: 40px; height: 40px; min-height: 40px;
+  .more-btn { display: grid; place-items: center; position: absolute; right: 0; top: -4px; width: 40px; height: 40px; min-height: 40px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; }
 }
 
@@ -719,6 +719,11 @@ html[data-theme="light"] .disagree, html[data-theme="light"] .stamp-bar.off, htm
   .as-cards td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 500; color: var(--muted); }
   [dir="rtl"] .as-cards td.num { direction: rtl; text-align: right; }
   .table-wrap .as-cards tr > :first-child::before, .table-wrap .as-cards tr > :first-child::after { display: none !important; }
+  [dir="rtl"] .more-btn { right: auto; left: 0; }
+  /* phone rows are cards: no pinned-column divider, and with large text the signal gets its own line */
+  #sTable tr > :first-child::before, #sTable tr > :first-child::after, #wTable tr > :first-child::before, #wTable tr > :first-child::after { display: none !important; }
+  .big-text #sTable tr.click, .big-text #wTable tr.click { grid-template-areas: "stock stock price" "sig sig score" "q q q"; }
+  #wTable { scroll-margin-top: 90px; }
   .as-cards .ellipsis { max-width: none; white-space: normal; }
   #pTable td:nth-child(9) { order: 1; } #pTable td:nth-child(8) { order: 2; } #pTable td:nth-child(7) { order: 3; } #pTable td:nth-child(6) { order: 4; }
   #pTable td:nth-child(2) { order: 5; } #pTable td:nth-child(3) { order: 6; } #pTable td:nth-child(4) { order: 7; } #pTable td:nth-child(5) { order: 8; } #pTable td:nth-child(10) { order: 9; }
