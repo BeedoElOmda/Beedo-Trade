@@ -6,7 +6,7 @@ Text for the GitHub release v4.1.0 (Windows and Mac). The Google Play notes are 
 
 **Mo'ashir Trade 4.1: fits every phone, better Arabic, and a reason that adds up.**
 
-Six test users tried 4.0 on different phones and a tablet, in English and Arabic. This version fixes what they found.
+Six AI testers tried 4.0 on different phones and a tablet, in English and Arabic. This version fixes what they found.
 
 - **Portfolio fits your phone:** each holding, practice trade and journal entry is a card with every number on screen, and you can edit a holding.
 - **The reason adds up:** each signal shows the points of every indicator behind it, and Alarm is called what it is: an early sign.
